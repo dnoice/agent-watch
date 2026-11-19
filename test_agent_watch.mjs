@@ -6,7 +6,7 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.16.0
+ *     - Version: 1.16.1
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,12 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for clarity: every text tone and status colour at 4.5:1 on its
+ *       backgrounds in both themes, read from app.css's theme blocks; what is
+ *       chosen ringed in ink; no gold or orange words in bold; a run saved as
+ *       "killed" reads stopped and is no failure on Done, and continuedBy()
+ *       names the run of its session that carried it on. 442 checks.
  *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for reviews, from an invented review: validation and its messages,
  *       ids, the atomic write and the lock, answers, the hand-off with its
@@ -1029,6 +1035,31 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     return !inTheme && !l.trim().startsWith('/*') && /#[0-9A-Fa-f]{3,8}\b|rgba?\(/.test(l);
   });
   check('no colour is written outside the two theme blocks', literals.length === 0, literals.slice(0, 3).join(' | '));
+  // Every text tone and status colour clears WCAG AA (4.5:1) on the card, the surface and the
+  // alternate background in both themes, and on the tag background all but the subtlest grey.
+  const tokensOf = (re) => Object.fromEntries([...((re.exec(css) || [])[1] || '').matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})\b/g)].map((m) => [m[1], m[2]]));
+  const parchment = tokensOf(/\n:root \{\n([\s\S]*?)\n\}/);
+  const sentinel = { ...parchment, ...tokensOf(/\n\[data-theme="sentinel"\] \{\n([\s\S]*?)\n\}/) };
+  const lum = (h) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const short = [];
+  for (const [name, t] of [['Parchment', parchment], ['Sentinel', sentinel]]) {
+    for (const fg of ['fg', 'fg-body', 'fg-muted', 'fg-subtle', 'ok', 'bad', 'warn', 'info', 'brand']) {
+      for (const bg of ['bg-card', 'bg-surface', 'bg-alt', ...(fg === 'fg-subtle' ? [] : ['bg-tag'])]) {
+        const r = t[fg] && t[bg] ? ratio(t[fg], t[bg]) : 0;
+        if (!(r >= 4.5)) short.push(`${name} --${fg} on --${bg}: ${r.toFixed(2)}`);
+      }
+    }
+  }
+  check('every text tone and status colour clears 4.5:1 on its backgrounds, in both themes', short.length === 0 && sentinel.ok !== parchment.ok, short.join(' | '));
+  check('what is chosen is ringed in ink, not a status colour: the session card, the run\'s row, the agent tab',
+    /\.sess-card\[aria-pressed="true"\] \{[^}]*var\(--select\)/.test(css) && /tbody tr\[aria-current="true"\] \{[^}]*var\(--select\)/.test(css)
+    && /\.agent-tab\[aria-selected="true"\] \{[^}]*var\(--select\)/.test(css) && !/\.sess-card\[aria-pressed="true"\] \{[^}]*--brand/.test(css));
+  const boldWarm = css.split('\n').filter((l) => /color: var\(--(brand|warn)\)/.test(l) && /font(-weight)?: (600|700|bold)/.test(l));
+  check('no gold or orange words in bold', boldWarm.length === 0, boldWarm.slice(0, 2).join(' | '));
   // The fallback for browsers that cannot style the list sits in its own exclusive block: written
   // unconditionally, appearance: none outranked the enhancement and stopped the masthead's list opening.
   const fallback = (/@supports not \(appearance: base-select\) \{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
@@ -1236,6 +1267,18 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     b.next.length === 1 && b.next[0].steps.map((p) => `${p.title} ${p.index}/${p.of}`).join(',') === 'Review 2/3,Integrate 3/3' && b.next[0].waiting.join() === 'build:P4b #2' && b.counts.next === 3);
   check('Done holds what finished since the boundary, newest first, a failure marked, older runs left to the Archive',
     b.done.map((d) => d.id).join() === 'x2,wf_done-2,wf_done-1' && b.done[1].bad === true && b.done[2].bad === false && b.done[1].took === 3600e3 && b.done[1].agents === 2 && b.done[1].identity === 'build:P2b · review:P2b', JSON.stringify(b.done.map((d) => d.id)));
+  // A run the lead stopped is saved as "killed": the page says stopped, and names the run that carried it on.
+  const stopped = { id: 'wf_stop-1', session: 's9', name: 'wave-3', title: 'wave-3', status: 'killed', started: T - 3600e3, ended: T - 1800e3, phases: [], agents: [] };
+  const after = [stopped,
+    { id: 'wf_stop-2', session: 's9', status: 'completed', started: T - 1800e3 + 120e3 },
+    { id: 'wf_other', session: 's8', status: 'running', started: T - 1800e3 + 30e3 },
+    { id: 'wf_later', session: 's9', status: 'running', started: T - 1800e3 + 20 * 60e3 }];
+  check('a run saved as "killed" reads stopped, with what Claude Code saved in its note, and is no failure on Done',
+    M.statusWord('killed') === 'stopped' && M.statusWord('stopped') === 'unfinished' && M.statusWord('failed') === 'failed' && /"killed"/.test(M.statusNote('killed')) && M.statusNote('completed') === ''
+    && M.boardOf({ runs: [stopped], work: { since: T - 7200e3, items: [] } }, T).done[0]?.bad === false);
+  check('a stopped run names the run of its session that started within five minutes of its end, and no other',
+    M.continuedBy(stopped, after)?.id === 'wf_stop-2' && M.continuedBy({ ...stopped, status: 'failed' }, after) === null
+    && M.continuedBy(stopped, after.filter((r) => r.id !== 'wf_stop-2')) === null && M.continuedBy({ ...stopped, session: null }, after) === null);
   const away = M.elsewhereOf(st, T);
   check('Elsewhere lists live projects first, then those done in the last hour; a private one never',
     away.map((e) => e.slug).join() === 'B,C' && away[0].live === 1 && away[1].ended === T - 600e3, JSON.stringify(away));

@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.16.0
+    - Version: 1.16.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
+      1.16.1, clarity, and the header entries that rolled out of app.css,
+      app.js, sessions.js and index.html.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
       1.16.0, reviews, and the header entries that rolled out of app.js,
       index.html and sessions.js.
@@ -79,6 +82,69 @@
 -->
 
 # agent-watch changelog
+
+## 1.16.1 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Clarity, from a review of the dark theme: green beside
+gold read muddy, gold and orange words in bold blew out on the dark ground, and the gold and
+green washes behind a status turned brown and olive. A patch: colours, weights and words.
+
+- **The status tones.** On Sentinel they are light and calm: a cooler green, a lighter and
+  warmer gold, an apricot orange in place of the saturated one, and a rose red, set apart in hue
+  and in lightness so green and gold no longer meet as one olive. On Parchment the green is
+  cooler and the gold warmer to match, and the orange and blue a step deeper so they hold 4.5:1
+  on the tag background as well. Contrast on the card, and on the tag background where it was
+  short:
+
+  | Token | Sentinel before | Sentinel after | Parchment before | Parchment after |
+  | ----- | --------------- | -------------- | ---------------- | --------------- |
+  | `--ok` | #5FB573 6.94 | #67CC9A 8.88 | #3D7A45 4.87 (tag 4.22) | #1F744F 5.40 (tag 4.68) |
+  | `--bad` | #CC6449 4.56 (tag 3.87) | #ED737B 6.10 (tag 5.17) | #8B2D2D 7.89 | unchanged |
+  | `--warn` | #FF7A1A 6.69 | #F59B62 8.10 | #B85000 4.73 (tag 4.10) | #A7490D 5.50 (tag 4.77) |
+  | `--info` | #7FB6E0 8.04 | unchanged | #4A6FA5 4.82 (tag 4.18) | #42679C 5.42 (tag 4.70) |
+  | `--brand` | #D4B15C 8.52 | #EFC880 11.01 | #8B6914 4.80 (tag 4.16) | #855E11 5.49 (tag 4.76) |
+  | `--fg-muted` | #8E8676 4.84 (tag 4.10) | #A09787 6.05 (tag 5.12) | #6B5D4F 6.00 | #615244 7.08 |
+  | `--fg-subtle` | #6B6454 2.97 | #8C8577 4.77 | #9C8E7C 3.01 | #746656 5.24 |
+  | `--select` (new) | | #CFC5B0 10.20 | | #3D3328 11.64 |
+
+- **No washes on the dark ground.** Sentinel's `-muted` tokens are near-neutral, 6 to 8 % where
+  they were 12 to 14 %: the gold wash over the card was #302F2A and is #222428, the orange
+  #362721 and is #252326. A status sits on the plain card and a border, a left rule or a dot
+  carries it: the now line in Sessions, callouts, the warning line, the status pills (outlined
+  everywhere now, as they were on the board), a review's chosen approval or check, the unread
+  notice, a prompt in a feed.
+- **Ink words with a gold mark** where gold words were bold: the eyebrow over a title has a short
+  gold rule, the phase on a Live card a gold flag, the tab shown a gold underline under ink, the
+  desktop's session marks and a card's review mark ink in a gold outline. A session card's state
+  and a review item's state are ink, their colour in the dot and the left edge. Nothing gold or
+  orange is bold.
+- **What is chosen is ringed in ink** (`--select`, on a neutral `--sel-wash`), two pixels and no
+  glow: the session card, the Live card shown below, the run's row, an agent's tab, a pressed
+  chip or switch, the incident, a review's chosen option. A status colour means a status only;
+  gold stays the page's own chrome (the tab underline, the buttons, the focus ring).
+- **Every text tone at 4.5:1.** The greys rose, as above. On the masthead's navy, Parchment's
+  label grey (#A0B0C0, 3.81:1 at the navy's lightest corner) is #B4C2D0 (4.66), the Not
+  answering word (#E8957C, 3.63) is #FFA8AA (4.61), and the notices count's white on red
+  (#CC6449, 3.83) sits on #C43E45 (5.09). The suite reads both theme blocks and checks every
+  tone against the card, the surface, the alternate and the tag backgrounds.
+- **A run the lead stopped** is saved by Claude Code as `killed`, which read like a crash. The
+  page says stopped, in grey (the pill, the Done card's edge, the stopped phase in the rail),
+  with Claude Code's word in the tooltip, in Live, Done, Sessions, the Archive and Compare; the
+  Archive's filter says stopped. When a later run of the same session started within five
+  minutes of its end, the Runs table and the run's status sentence say **continued as** that
+  run, and its name opens it. An agent or command still going when its session closed, which
+  the service calls stopped, reads unfinished. All of it in the page: the API already carries
+  each run's session, start and end.
+- **Fixed on the way:** the Elsewhere strip ran 89 px past a 390 px window; it wraps inside it.
+- **Checked in a browser:** headless Edge at 2560 × 1440 in both themes and at 390 px dark, on a
+  seeded instance (a working and an idle session, a desktop chat, a running, a stopped, a
+  continued and a failed run, notices and an open review): no console errors, nothing wider
+  than the window.
+- **Left as they were:** the chart palette (its validated categorical slots), the masthead's gold
+  and the logo, and the notices' own words, which the service writes ("ended as killed").
+- **Headers:** the entries that rolled out of app.css, app.js, sessions.js and index.html are in
+  the closing section.
+- Suite: 442 checks, all passing.
 
 ## 1.16.0 (11/19/2026)
 
@@ -821,6 +887,10 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.js
 
+- 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Sessions view joins the views; openRun() opens a run in the Live view
+  of its own project, so a session's workflow is one click away; the
+  Live view of a project with no run yet points to Sessions.
 - 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
   fitBrand() sets the line to the name's width and lets its words and
   arrows spread across it.
@@ -865,6 +935,11 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Sessions view: the machine's session cards with a ring that breathes
+  while a session works, the now line in the colour of what it is doing,
+  prompts set apart in the feed, the lanes' and runs' side lists, and the
+  kind chips; all in the theme tokens, and still under reduced motion.
 - 1.11.4 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Cascade
   tidied: dropdown fallbacks in an exclusive @supports not block,
   Activity's height and the feed's cap per width range, the notices'
@@ -927,6 +1002,12 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/index.html
 
+- 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  focus board at the top of the Live view (Live, Up next and Done under
+  a line naming the project), the Elsewhere rail, the Activity
+  elsewhere pill in the masthead; the Live and Runs regions wrapped for
+  the wide layout; the tabs as Now and Sessions, then the analysis
+  views as a quieter group.
 - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Sessions tab and view: the machine's sessions, the one in focus,
   its activity with a session or machine scope, lanes and turns.
@@ -988,5 +1069,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/sessions.js
 
+- 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  elapsed figure and the now line's "for" count on the page's one
+  clock instead of a timer of the view's own; the Artifact Type reads
+  javascript, the medium's canonical name.
 - 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
   version, for the Sessions view.

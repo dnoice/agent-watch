@@ -4,7 +4,7 @@
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.16.0
+    - Version: 1.16.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+      1.16.1, clarity.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.16.0, reviews; the description names them.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version

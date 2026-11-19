@@ -4,7 +4,7 @@
     - File Name: reviews.css
     - Relative Path: web/reviews.css
     - Artifact Type: stylesheet
-    - Version: 1.0.0
+    - Version: 1.0.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,11 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.0.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Clarity on
+      the dark ground: the session card's review mark ink in a gold outline;
+      the open and handed-off pills outlined; a chosen option ringed in ink; a
+      chosen approval or check outlined in its colour, in medium weight; an
+      item's state in ink, its colour on the left edge.
     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
       version: the Reviews view, the masthead's pill, the tab's count and a
       session card's mark.
@@ -24,8 +29,8 @@
 
 ✒ Key Features:
     - Every colour from app.css's two theme blocks; none written here
-    - Option cards ringed in the brand colour when chosen, the default
-      badged; a chosen approval green, a flag amber, a deferral blue
+    - Option cards ringed in ink when chosen, the default badged; a chosen
+      approval outlined green, a flag orange, a deferral blue
     - Each item's left edge says where it stands: answered, on its default,
       flagged, or needing a note
     - The dock beside the review from 1400 px, sticky under the masthead
@@ -58,17 +63,17 @@
   font: 600 0.625rem/16px var(--font-mono); text-align: center;
 }
 
-/* A session card whose session asked for decisions. */
+/* A session card whose session asked for decisions: ink words in a gold outline, its icon gold. */
 .sess-review {
-  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 1px 8px; border-radius: var(--r-full);
-  background: var(--brand-muted); color: var(--brand); font: 600 0.625rem/1.7 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 0 8px; border-radius: var(--r-full);
+  border: 1px solid var(--brand); color: var(--fg-body); font: 500 0.625rem/1.7 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
 }
-.sess-review i { font-size: 13px; }
+.sess-review i { font-size: 13px; color: var(--brand); }
 
 /* ---------- shared ---------- */
 
-.status-pill.is-open { background: var(--brand-muted); color: var(--brand); border-color: transparent; }
-.status-pill.is-handed-off { background: var(--ok-muted); color: var(--ok); border-color: transparent; }
+.status-pill.is-open { background: transparent; color: var(--brand); border-color: currentColor; }
+.status-pill.is-handed-off { background: transparent; color: var(--ok); border-color: currentColor; }
 .rv-bar { display: block; height: 4px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
 .rv-bar > span { display: block; height: 100%; width: 0; background: var(--brand); transition: width 0.4s var(--ease); }
 .rv-page .link-btn.plain { padding: 2px 6px; font: 500 0.75rem var(--font-body); }
@@ -128,10 +133,9 @@
 .rv-legend { float: left; display: flex; align-items: baseline; gap: 8px; padding: 0; font: 600 1rem/1.35 var(--font-body); color: var(--fg); overflow-wrap: anywhere; }
 .rv-kind i { color: var(--brand); font-size: 17px; position: relative; top: 2px; }
 .rv-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
-.rv-state { font: 600 0.625rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-subtle); }
-.rv-item.is-answered .rv-state { color: var(--ok); }
-.rv-item.is-default .rv-state { color: var(--brand); }
-.rv-item.is-flagged .rv-state { color: var(--warn); }
+.rv-state { font: 500 0.625rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-subtle); }
+/* The item's left edge carries its state's colour; the words stay ink, but a missing note is red. */
+.rv-item.is-answered .rv-state, .rv-item.is-default .rv-state, .rv-item.is-flagged .rv-state { color: var(--fg-body); }
 .rv-item.is-needs .rv-state { color: var(--bad); }
 .rv-saved { min-height: 1.2em; font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
 .rv-saved.is-saved { color: var(--ok); }
@@ -143,7 +147,7 @@
 .rv-links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; }
 .rv-links a { display: inline-flex; align-items: center; gap: 4px; color: var(--info); overflow-wrap: anywhere; }
 
-/* A question's options as cards; the one chosen ringed in the brand colour. */
+/* A question's options as cards; the one chosen ringed in ink, its radio gold. */
 /* Options and notes stop at a reading width, so a note on a 2560 px screen is not a single line
    a metre long. */
 .rv-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; max-width: 1080px; margin-top: 12px; }
@@ -153,7 +157,7 @@
 }
 .rv-opt:hover { border-color: var(--brand); }
 .rv-opt.is-other { border-style: dashed; }
-.rv-opt:has(input:checked) { border-style: solid; border-color: var(--brand); background: var(--brand-muted); box-shadow: 0 0 0 1px var(--brand); }
+.rv-opt:has(input:checked) { border-style: solid; border-color: var(--select); background: var(--sel-wash); box-shadow: inset 0 0 0 1px var(--select); }
 .rv-opt:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .rv-opt input { flex: none; margin: 3px 0 0; accent-color: var(--brand); cursor: inherit; }
 .rv-opt-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -164,7 +168,8 @@
 .rv-item[disabled] .rv-opt:hover { border-color: var(--border); }
 .rv-item[disabled] .rv-opt:not(:has(input:checked)) { opacity: 0.6; }
 
-/* An approval's and a check's choices: a segmented row of radios, each one's colour its meaning. */
+/* An approval's and a check's choices: a segmented row of radios, the one chosen outlined in
+   its meaning's colour on a neutral lift, in medium weight. */
 .rv-seg { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; margin-top: 12px; padding: 2px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-card); }
 .rv-seg-opt { position: relative; display: inline-flex; }
 .rv-seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -173,10 +178,10 @@
   font: 500 0.8125rem var(--font-body); color: var(--fg-muted); pointer-events: none;
 }
 .rv-seg-opt:hover span { color: var(--fg); }
-.rv-seg-opt input:checked + span { font-weight: 600; background: var(--brand-muted); color: var(--brand); }
-.rv-seg-opt.is-approve input:checked + span, .rv-seg-opt.is-yes input:checked + span { background: var(--ok-muted); color: var(--ok); }
-.rv-seg-opt.is-flag input:checked + span, .rv-seg-opt.is-no input:checked + span { background: var(--warn-muted); color: var(--warn); }
-.rv-seg-opt.is-defer input:checked + span { background: var(--info-muted); color: var(--info); }
+.rv-seg-opt input:checked + span { background: var(--sel-wash); color: var(--brand); box-shadow: inset 0 0 0 1px currentColor; }
+.rv-seg-opt.is-approve input:checked + span, .rv-seg-opt.is-yes input:checked + span { color: var(--ok); }
+.rv-seg-opt.is-flag input:checked + span, .rv-seg-opt.is-no input:checked + span { color: var(--warn); }
+.rv-seg-opt.is-defer input:checked + span { color: var(--info); }
 .rv-seg-opt input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
 .rv-item[disabled] .rv-seg-opt input { cursor: default; }
 .rv-item[disabled] .rv-seg-opt:hover span { color: var(--fg-muted); }

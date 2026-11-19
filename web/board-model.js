@@ -5,7 +5,7 @@
  *     - File Name: board-model.js
  *     - Relative Path: web/board-model.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
+ *     - Version: 1.1.1
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run
+ *       or command saved as "killed" reads stopped (statusWord, statusNote)
+ *       and is no failure on Done; one its session closed on reads
+ *       unfinished; continuedBy() finds the run of the same session that
+ *       carried a stopped one on.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A session
  *       at work is a Live card of kind session: its title, action, the turn's
  *       clock and tokens, or a desktop chat's last change. liveIn(), Elsewhere
@@ -43,6 +48,10 @@
  *     - pickerLabel(): a project's name, its runs and a live marker
  *     - sessionKind(): a terminal session, a desktop session or a desktop
  *       chat, in words
+ *     - statusWord() and statusNote(): "killed" shown as stopped, an agent
+ *       its session closed on as unfinished, with what was saved in the
+ *       tooltip; continuedBy(): the run of the same session that carried a
+ *       stopped one on within five minutes
  *
  * ✒ Usage Instructions:
  *     import { boardOf, identityLine } from './board-model.js';
@@ -52,6 +61,8 @@
  *     identityLine(['build:P2b', 'review:P2b'], 'wf_1384104d-e84')   // 'build:P2b · review:P2b'
  *     identityLine([], 'wf_1384104d-e84')                            // '1384104d-e84'
  *     pickerLabel({ name: 'Desktop', runs: 9 }, true)                // 'Desktop · 9 runs · ● live'
+ *     statusWord('killed')                                           // 'stopped'
+ *     continuedBy(stoppedRun, state.runs)                            // the next run, or null
  *
  * ✒ Other Important Information:
  *     - Dependencies: none; the shapes of /api/state's runs, work, elsewhere,
@@ -67,10 +78,43 @@ export const LONG_MS = 30 * 60 * 1000;
 /** The Elsewhere rail keeps a project whose work ended this recently. */
 export const RECENT_MS = 60 * 60 * 1000;
 
-const BAD = new Set(['failed', 'killed', 'unfinished', 'stopped', 'error']);
+// A run the lead stopped is saved as "killed" and is no failure, so it is not among these.
+const BAD = new Set(['failed', 'unfinished', 'stopped', 'error']);
 
 /** A run id without its wf_ prefix: the short form people read. */
 export const shortId = (id) => String(id || '').replace(/^wf_/, '');
+
+/**
+ * Claude Code saves a run or command the lead stopped as "killed", which reads like a crash, so
+ * the page says stopped; an agent or command still going when its session closed, which the
+ * service calls stopped, never finished, so the page says unfinished, as for a run.
+ */
+const STATUS_WORDS = { killed: 'stopped', stopped: 'unfinished' };
+const STATUS_NOTES = {
+  killed: 'Claude Code saved this as "killed": it was stopped before it finished, which is not a failure.',
+  stopped: 'It was still going when its session closed, so it never finished.',
+};
+/** A status in the words the page shows; any other status as Claude Code wrote it. */
+export const statusWord = (status) => STATUS_WORDS[status] || status || '';
+/** For a status shown in other words, what it was saved as and what it means; else ''. */
+export const statusNote = (status) => STATUS_NOTES[status] || '';
+
+/** A later run of the same session that starts within this long of a stopped run's end continues it. */
+export const CONTINUE_MS = 5 * 60 * 1000;
+
+/**
+ * The run that carried on a stopped one: the first run of the same session to start after it
+ * ended (a minute's overlap allowed, for how the record rounds) and within CONTINUE_MS of that
+ * end. null when the run was not stopped or nothing followed it.
+ */
+export function continuedBy(run, runs) {
+  if (!run || run.status !== 'killed' || !run.session) return null;
+  const end = run.ended || run.last || run.started;
+  if (!Number.isFinite(end)) return null;
+  const after = (runs || []).filter((r) => r && r.id !== run.id && r.session === run.session && r.started > (run.started || 0)
+    && r.started >= end - 60000 && r.started - end <= CONTINUE_MS);
+  return after.sort((a, b) => a.started - b.started)[0] || null;
+}
 
 /**
  * A run's identity: its distinct agent labels in the order they started ("build:P2b ·
