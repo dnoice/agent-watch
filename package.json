@@ -1,13 +1,13 @@
 {
   "name": "digispace-agent-watch",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "private": true,
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/dnoice/agent-watch.git" },
   "homepage": "https://github.com/dnoice/agent-watch#readme",
   "bugs": { "url": "https://github.com/dnoice/agent-watch/issues" },
   "type": "module",
-  "description": "Follow Claude live in a local page: every Claude session on the machine, the desktop app's included, and its workflow runs. See the header in agent-watch.mjs; npm cannot carry comments, so the house header lives in the sibling file package.metadata.md.",
+  "description": "Follow Claude live in a local page: every Claude session on the machine, the desktop app's included, its workflow runs, and the reviews sessions ask you to answer. See the header in agent-watch.mjs; npm cannot carry comments, so the house header lives in the sibling file package.metadata.md.",
   "bin": { "agent-watch": "agent-watch.mjs" },
   "engines": { "node": ">=20" },
   "scripts": {

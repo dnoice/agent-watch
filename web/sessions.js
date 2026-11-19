@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.2)
+ *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.3)
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.0
+ *     - Version: 1.3.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.3.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+ *       session's card says when a review it asked for waits on the person
+ *       here.
  *     - 1.2.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Every
  *       Claude on the machine in one list, each card marked CLI, Desktop or
  *       Desktop chat, with the desktop app's own line; a desktop chat's
@@ -22,8 +25,7 @@
  *       elapsed figure and the now line's "for" count on the page's one
  *       clock instead of a timer of the view's own; the Artifact Type reads
  *       javascript, the medium's canonical name.
- *     - 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, for the Sessions view.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     The Sessions view: everything Claude is doing on this machine, live.
@@ -35,7 +37,8 @@
  *
  * ✒ Key Features:
  *     - One list of every Claude here, working first, then idle, then
- *       closed, each card marked CLI, Desktop or Desktop chat
+ *       closed, each card marked CLI, Desktop or Desktop chat, and marked
+ *       again while a review it asked for waits on you
  *     - A desktop chat, whose conversation runs in the cloud, shown by its
  *       work here: where, its last change, and each bridge action
  *     - Follows the work: with nothing chosen, the open session that is
@@ -225,6 +228,7 @@ export function createSessionsView(ctx) {
         s.branch,
       ].filter(Boolean).join(' · ');
       const [markText, markTip] = MARK[s.via] || MARK.terminal;
+      const asks = ctx.reviewsWaiting?.(s.id) || 0;
       return el('li', {}, el('button', {
         type: 'button',
         class: `sess-card is-${s.state} from-${s.source || 'cli'}`,
@@ -240,6 +244,8 @@ export function createSessionsView(ctx) {
         el('span', { class: `sess-mark is-${s.via || 'terminal'}`, title: markTip, text: markText }),
         el('span', { class: 'sess-state', text: stateText(s) })),
       el('span', { class: 'sess-card-title', text: s.title || s.lastPrompt || (chat ? 'A chat in the desktop app; its conversation runs in the cloud' : 'No prompt yet') }),
+      // This session asked for decisions and is waiting on the person here: Reviews has them.
+      asks ? el('span', { class: 'sess-review', title: 'This session asked you for decisions. Open Reviews to answer them.' }, icon('list-checks', 'ph-duotone'), asks === 1 ? 'Waiting on you: 1 review' : `Waiting on you: ${asks} reviews`) : null,
       el('span', { class: 'sess-card-meta', text: meta })));
     };
     keepFocus($('sess-list'), () => fill($('sess-list'),

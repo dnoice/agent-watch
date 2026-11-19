@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (dd1 Tools Edition - v1.15)
+    - Title: Agent Watch Readme (dd1 Tools Edition - v1.16)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.15.0
+    - Version: 1.16.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reviews:
+      the section, the review command and its exit codes, the Reviews tab
+      and pill, the page's guarded writes in Security, reviews/ in State,
+      the new files and the skill.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Every
       Claude on the machine: sessions at work on the board, the rail and its
       pill, the desktop app's Code sessions and chats, the kind marks in
@@ -86,6 +90,8 @@
     - Running it where Claude Code runs: a container, WSL or a cloud
       environment
     - The page, region by region
+    - Reviews: a session's questions for you, answered on the page and read
+      back by the session
     - Where every figure comes from, and what is read incrementally
     - The security model and the limits
     - The license
@@ -108,8 +114,11 @@ running agent is doing tool call by tool call, the commits on its branch, its la
 and the machine's load. Every earlier run of the project is listed below it and can be opened
 the same way.
 
-It reads what Claude Code already writes to disk. It changes nothing, and it listens on
-127.0.0.1 only.
+A session that needs decisions from you can ask for them in a review: questions, approvals and
+checks you answer on the page when you are back, which the session then reads.
+
+It reads what Claude Code already writes to disk and changes none of it. What it writes stays in
+its own state folder, and it listens on 127.0.0.1 only.
 
 ## What it needs
 
@@ -144,6 +153,7 @@ node agent-watch.mjs search ...   runs that match words or field:value
 node agent-watch.mjs notices      what the watchpoints noticed, newest first
 node agent-watch.mjs handoff      a run against its completion criteria, as a report
 node agent-watch.mjs criteria     where a workflow's criteria live; writes a starter set to edit
+node agent-watch.mjs review ...   ask the person at the page for decisions; see Reviews
 node agent-watch.mjs test         the suite
 ```
 
@@ -165,6 +175,11 @@ collection, where it began, `digi agent-watch <command>` runs them.
 | `--format md\|json` | `handoff`: Markdown (the default) or JSON. |
 | `--out <file>` | `handoff`: write the report to a file instead of the terminal. |
 | `--workflow <name>` | `criteria`: the workflow. The current run's unless given. |
+| `--json` | `review new`, `list`, `show` and `wait`: JSON instead of text. |
+| `--timeout <s>` | `review wait`: give up after this many seconds, 43200 (12 hours) unless given; 0 waits for good. |
+| `--session <id>` | `review new`: the session asking. This Claude Code session (`CLAUDE_CODE_SESSION_ID`) unless given. |
+
+For `review list`, `--open` lists only the reviews still open rather than opening a browser.
 
 The page itself can switch projects from the picker in its header, and its choice of project and
 theme is kept in the browser. The address keeps the view, the run and the agent, so a link opens
@@ -200,7 +215,8 @@ well. It still listens on 127.0.0.1 only.
   service's state (Live with a beating green dot and the time of the last answer, red as Not
   answering when it stops), the CPU and memory meters, the notices bell, and the theme switch
   between Parchment and Sentinel. The header and the view tabs stay at the top together as the
-  page scrolls, except on a phone.
+  page scrolls, except on a phone. While a review waits on you, a gold pill beside the project
+  says how many do and opens them.
 - **The project**: each project in the menu reads its name, its runs and `● live` while
   something runs in it. A project chosen is pinned: it is kept in the address (`#project=<slug>`)
   and in this browser, and the page never moves to another by itself. **Follow activity**, the
@@ -270,17 +286,20 @@ well. It still listens on 127.0.0.1 only.
 - **Runs**: the newest runs of the project, with how many there are in all. Choosing one shows
   it; choosing the live run again follows it. **Every run** opens the Archive.
 
-The tab bar under the header switches views. Now and Sessions come first; the views that look
-closer at one run follow in a quieter group:
+The tab bar under the header switches views. Now, Sessions and Reviews come first; the views that
+look closer at one run follow in a quieter group:
 
 - **Now**: everything above. The address still calls it `live`, so old links keep working.
+- **Reviews**: the decisions sessions asked you for, open first, and one review to answer. See
+  [Reviews](#reviews).
 - **Sessions**: every Claude on the machine, not only workflow runs, in one list: working first,
   then idle, then, one switch away, those closed in the last day. Each card is marked **CLI**
   (Claude Code in a terminal), **Desktop** (the desktop app's Code tab, which runs Claude Code on
   this machine) or **Desktop chat** (a chat in the desktop app working in this machine's
   folders), with its project, its name, its title, whether it is working or waiting for you (a
-  ring breathes while it works), and how many agents and workflows it has going. A line under
-  the cards says whether the desktop app is running. Under them, the
+  ring breathes while it works), and how many agents and workflows it has going; a card whose
+  session asked for a review that still waits on you says so. A line under the cards says
+  whether the desktop app is running. Under them, the
   session in focus: by default the one working now, following the work as it moves, or the one
   chosen. Its now line says what it is doing this second and for how long: the tool it is
   running, the agent or workflow it is waiting on, thinking, or waiting for you (and, when a
@@ -465,6 +484,69 @@ only after the panel's button asks the browser and it agrees. The service keeps 
 notices in `notices.json` in the state folder; `notices` lists them in the terminal. Watching
 only reads: it never stops, restarts or reruns anything. `--no-watch` turns it off.
 
+## Reviews
+
+A Claude session that needs several decisions from you can post them as a review, and you answer
+them on the page whenever you are back. A review holds questions (each with its options, one of
+them the default, and **Something else** with a note), approvals (approve, flag or defer) and
+checks (yes or no), each with a note. Every answer is saved as you give it. **Hand off** tells the
+session you are done: any question left open takes its default, and the record says which did.
+The session, waiting in the background, wakes and reads every answer back.
+
+```text
+node agent-watch.mjs review new review.json      validate and post it; prints its id and its page
+node agent-watch.mjs review new -                the same, the JSON piped in
+node agent-watch.mjs review wait <id>            block until it is handed off, then print the answers
+node agent-watch.mjs review show <id> --json     the answers as they stand, defaults applied
+node agent-watch.mjs review list --open          the reviews still open
+node agent-watch.mjs review close <id>           done with it
+```
+
+The commands work whether or not the service is running. Each review is one file,
+`reviews/<id>.json` in the state folder, written whole (a temporary file renamed into place) under
+a lock, so the page and the command line never lose each other's change. Its id is the local date
+and time and a slug from its title, such as `2026-11-19-1205-hub-layout`, and its page is
+`http://127.0.0.1:4300/#reviews/<id>`. `review new` takes the session from Claude Code's own
+environment (`CLAUDE_CODE_SESSION_ID`) and the project from the folder that holds that session's
+transcript; `--session` and `--project` say otherwise. A review is checked before it is written:
+its input is 256 KB at most, with 20 sections, 100 items, 12 options a question and exactly one
+default, and every error names where it is.
+
+| Exit | Meaning |
+| ---- | ------- |
+| 0 | Done: written, listed, shown, handed off or closed |
+| 1 | An error, or no such review |
+| 2 | A usage error: a missing or malformed id, an unknown command or option |
+| 3 | `new`: the review does not validate, or is not JSON; each error is listed |
+| 4 | `wait`: still open after `--timeout` seconds (12 hours unless given; 0 waits for good) |
+| 5 | `wait`: the review was closed without being handed off |
+
+`review wait` watches the reviews folder (`fs.watch`) rather than polling it, with a look once a
+minute as a backstop; where the file system cannot be watched it looks at the file every two
+seconds. Run in the background, it wakes its session the moment the review is handed off.
+
+On the page:
+
+- **The masthead pill**, filled gold, counts the reviews waiting on you and opens the list; the
+  **Reviews** tab carries the same count. A session's card in Sessions says when its review waits.
+- **The list**: open reviews first, each with its project, how many items are answered and when
+  it was asked, then those handed off; closed ones fold under a line of their own.
+- **A review**: its sections, each item a group of choices. A question's options are cards, the
+  default marked, with Something else last; an approval's or a check's choices sit in a row. A
+  choice saves at once; a note 0.6 seconds after the typing stops, and at once when the field is
+  left. Arrow keys move within a group, and each group is named by its title for a screen reader.
+- **The dock** holds the progress line (answered of all, the questions that will take their
+  defaults, flags), **Accept remaining defaults**, and **Hand off**, which asks first and names
+  what goes back unanswered. From 1400 px wide it sits beside the review with an index of the
+  sections; narrower, it rides the window's foot.
+- Once handed off or closed, a review is read-only and says which questions took their defaults.
+  Changes made elsewhere, in another window or from the command line, arrive with the page's
+  regular poll; an item being answered here is never overwritten by an older copy.
+
+The review's format, an example, and how a session waits and reads the answers back are in
+[the review skill](skills/agent-watch-review/SKILL.md). Copied into a Claude Code skills folder
+(`~/.claude/skills/agent-watch-review/`), it teaches every session on the machine to ask this way.
+
 ## The archive
 
 The service keeps an index of every run of each project it shows, in
@@ -486,8 +568,14 @@ and the home folder written as `~`).
 - A request whose `Host` is not 127.0.0.1 or localhost on its own port, or a name given with
   `--allow-host`, is refused, so a web page cannot reach it through a renamed host. The refusal
   names the host it was sent.
-- It answers GET, and one POST: `/api/stop`, which needs the token written to the state folder
-  when the service started. `stop` sends that token; nothing stops it by process id.
+- It answers GET, and two kinds of POST. `/api/stop` needs the token written to the state folder
+  when the service started; `stop` sends that token, and nothing stops it by process id.
+- The page's answers to reviews (`/api/review/answer`, `/handoff` and `/close`) are its only
+  writes. Each is refused unless it comes from the page's own origin (another site's request
+  carries that site's `Origin`, or a cross-site `Sec-Fetch-Site`), as JSON (which another site
+  cannot send without a preflight the service never answers), with a token the service makes
+  fresh at each start and hands only to its page, and 64 KB at most. A write changes one review's
+  answers or status and nothing else.
 - Its files are served from an allow list, never from a path in the URL.
 - The page's Content Security Policy allows scripts from the service only. Fonts come from
   Google Fonts and the icons from jsdelivr, pinned by hash.
@@ -500,9 +588,10 @@ Transcripts hold your prompts and the tools' output. The page shows them only to
 The state folder is `%LOCALAPPDATA%\agent-watch` on Windows and `~/.local/state/agent-watch`
 elsewhere. It holds `state.json` (the background service's process id, port and stop token),
 `agent-watch.log` (its output), `archive/` (the index of every run, one file per project),
-`notices.json` (the last 200 notices) and `criteria/` (completion criteria, one file per
-workflow). Nothing is written in the checkout. The desktop app's log and records are read where
-the app keeps them and never copied, so following it adds no file here.
+`notices.json` (the last 200 notices), `criteria/` (completion criteria, one file per
+workflow) and `reviews/` (one file per review). Nothing is written in the checkout. The desktop
+app's log and records are read where the app keeps them and never copied, so following it adds
+no file here.
 
 `private.json` in the same folder, which agent-watch reads but never writes, names projects
 kept off the page's Elsewhere rail, its pill and its notices, and out of Follow activity, such as
@@ -544,7 +633,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 
 | File | What it is |
 | ---- | ---------- |
-| `agent-watch.mjs` | The command line: serve, start, stop, status, sessions, projects, index, runs, search, notices, handoff, criteria |
+| `agent-watch.mjs` | The command line: serve, start, stop, status, sessions, projects, index, runs, search, notices, handoff, criteria, review |
+| `lib/reviews.mjs` | Reviews: validation, the file per review written whole under a lock, answers, the hand-off with its defaults, close, the list, the wait, and the answers read back |
 | `lib/collect.mjs` | Assembles runs, agents, git, ports, logs and the machine into one state |
 | `lib/read.mjs` | Reads JSONL a few new bytes at a time, and keeps the health register |
 | `lib/claude.mjs` | Claude Code's files: transcripts into events and counts, Workflow calls, journals |
@@ -562,8 +652,9 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/insights.mjs` | The run in focus as series to chart, and the project's runs as trends |
 | `lib/sessions.mjs` | Every Claude on the machine: the registry, the process check, the desktop app's Code sessions and chats, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
 | `lib/desktop.mjs` | The Claude desktop app: where it keeps its log and data, its log read as bridge events (never their words), its chats' folders and projects, and its Code sessions' records |
-| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/projects`, `/api/health`, `/api/stop` |
-| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js` |
+| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/review`, `/api/projects`, `/api/health`, `/api/stop`, and the page's review writes behind their guard |
+| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css` |
+| `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
 | `package.json`, `package.metadata.md` | The manifest (no dependencies) and its header |
@@ -580,9 +671,12 @@ turns, background commands, subagents, the now line and the route), the focus bo
 identity line, the lanes, Elsewhere, Follow activity, the work and rail the state carries and
 `private.json`), every Claude on the machine (the desktop app's log, chats and Code sessions
 from invented fixtures, registry entries from another machine, a working session's action and
-tokens, Elsewhere with working sessions, the workflow count agreeing with its run), the server's
-guards and the command line. It prints one line
-per check and ends with `<n> passed, <m> failed`.
+tokens, Elsewhere with working sessions, the workflow count agreeing with its run), reviews
+(validation, the atomic write, answers, the hand-off and its defaults, the wait woken by a change
+and timing out, every exit code of the `review` command, the API and its write guard, and the
+Reviews view drawn into a small DOM of the suite's own and answered against a running service),
+the server's guards and the command line. It prints one line per check and ends with
+`<n> passed, <m> failed`.
 
 ## License
 

@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
 ✒ Metadata
-    - Title: Agent Watch Page (dd1 Tools Edition - v1.15)
+    - Title: Agent Watch Page (dd1 Tools Edition - v1.16)
     - File Name: index.html
     - Relative Path: web/index.html
     - Artifact Type: markup
-    - Version: 1.15.0
+    - Version: 1.16.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Reviews tab and view (the list, one review, a live region for what
+      saves), the masthead's pill for reviews waiting, reviews.css.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       desktop app's line under the Sessions list.
     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -21,9 +24,6 @@
       elsewhere pill in the masthead; the Live and Runs regions wrapped for
       the wide layout; the tabs as Now and Sessions, then the analysis
       views as a quieter group.
-    - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      Sessions tab and view: the machine's sessions, the one in focus,
-      its activity with a session or machine scope, lanes and turns.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -43,10 +43,12 @@
     - Side cards: the agent's counts, the branch's commits, main's latest,
       the test logs and the test ports
     - Every run of the project in a table; choosing one shows it
+    - Reviews: decisions sessions asked for, a pill in the masthead while
+      any wait, answered in the page and handed back
     - A strict Content Security Policy: scripts from this server only
 
 ✒ Other Important Information:
-    - Dependencies: app.css, app.js; Google Fonts (Crimson Pro, Inter,
+    - Dependencies: app.css, reviews.css, app.js; Google Fonts (Crimson Pro, Inter,
       JetBrains Mono) and Phosphor Icons 2.1.2 from jsdelivr, pinned by hash
     - Compatible platforms: current evergreen browsers
 -->
@@ -65,6 +67,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" integrity="sha384-pPVoXE8ft+zxKtxIDDI7SfTK6y95NHm4qa+hKEg/hs8VkjW5IP+9/dGOPCbDpUPl" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="reviews.css">
 </head>
 <body>
 <div class="masthead">
@@ -84,6 +87,7 @@
       <span class="context-value"><select id="project" aria-label="Project"></select><i class="ph ph-caret-down" aria-hidden="true"></i></span>
     </label>
     <span class="else-pill-wrap" role="status"><button type="button" class="else-pill" id="elsewhere-pill" hidden></button></span>
+    <span class="rv-pill-wrap" role="status"><button type="button" class="rv-pill" id="review-pill" hidden></button></span>
     <div class="top-right">
       <div class="meter service">
         <span class="meter-label">Service</span>
@@ -124,6 +128,7 @@
       <div class="views-group views-home" role="group" aria-label="What is happening">
       <button type="button" data-view="live"><i class="ph-duotone ph-broadcast" aria-hidden="true"></i> Now</button>
       <button type="button" data-view="sessions"><i class="ph-duotone ph-terminal-window" aria-hidden="true"></i> Sessions</button>
+      <button type="button" data-view="reviews"><i class="ph-duotone ph-list-checks" aria-hidden="true"></i> Reviews <span class="tab-count" id="reviews-tab-count" hidden></span></button>
       </div>
       <div class="views-group views-tools" role="group" aria-label="A closer look at a run">
       <span class="views-label" aria-hidden="true">Look closer</span>
@@ -471,6 +476,19 @@
     <div class="card-head"><h3 id="ho-title"><i class="ph-duotone ph-handshake" aria-hidden="true"></i> Handoff</h3><span class="muted" id="ho-run"></span></div>
     <div id="ho-body"></div>
   </section>
+</main>
+
+<main class="page page-one rv-page" id="view-reviews" hidden>
+  <div id="rv-list-view">
+    <section class="card" aria-labelledby="rv-list-title">
+      <div class="card-head"><h3 id="rv-list-title"><i class="ph-duotone ph-list-checks" aria-hidden="true"></i> Reviews</h3><span class="muted" id="rv-list-count"></span></div>
+      <p class="hint">Decisions Claude sessions on this machine asked you for. Each answer saves as you give it; Hand off tells the session you are done, and any question left open takes its default.</p>
+      <ul class="rv-list" id="rv-list" aria-label="Reviews open or handed off"></ul>
+      <details class="rv-closed" id="rv-closed" hidden><summary id="rv-closed-sum">Closed</summary><ul class="rv-list" id="rv-closed-list" aria-label="Closed reviews"></ul></details>
+    </section>
+  </div>
+  <div id="rv-review-view" hidden></div>
+  <p class="sr-only" id="reviews-live" aria-live="polite"></p>
 </main>
 
 <footer class="status-bar">

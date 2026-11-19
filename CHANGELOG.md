@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.15)
+    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.16)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.15.0
+    - Version: 1.16.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
+      1.16.0, reviews, and the header entries that rolled out of app.js,
+      index.html and sessions.js.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
       1.15.0, every Claude on the machine, and the header entries that
       rolled out of core.js, app.css and index.html.
@@ -76,6 +79,69 @@
 -->
 
 # agent-watch changelog
+
+## 1.16.0 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Reviews. A session that needed several decisions had
+to ask in its own terminal and wait there, so anyone away from that terminal held the work up
+without knowing it, and the answers lived in one scrollback. Now any Claude session on the
+machine can post its questions to agent-watch, the person answers them on the page when they are
+back, and the session, waiting in the background, reads every answer.
+
+- **A review** is questions (each with its options, exactly one the default, and **Something
+  else**, which needs a note saying what), approvals (approve, flag or defer) and checks (yes or
+  no), in sections, each item with a note. It is one file, `reviews/<id>.json` in the state
+  folder, so the command line and the service share it whether or not the service runs. Its id
+  is the local date and time and a slug, such as `2026-11-19-1205-hub-layout`, never reused: a
+  new review is linked into place, so two posted in the same minute cannot take one id. Every
+  write goes to a temporary file, flushed, then renamed over the review, under a lock file, so
+  the page and the command line never lose each other's change. A review is validated before it
+  is written (256 KB of input, 20 sections, 100 items, 12 options), each error naming where it
+  is, and validated again when read, so a file edited by hand into a shape the page cannot draw
+  is reported and skipped rather than guessed at.
+- **Hand off** applies the rule the whole feature rests on: a question left open takes its
+  default, and the hand-off record lists the ones that did, beside the approvals and checks that
+  went back with no answer. "Something else" without its note refuses the hand-off, naming the
+  item, since the note is the answer.
+- **The command:** `review new <file.json | ->` validates and posts a review and prints its id and
+  its page; `review wait <id>` blocks until it is handed off and prints every answer;
+  `review show <id>` gives the answers as they stand, an open question on its default;
+  `review list` and `review close`. `--json` for programs, `--timeout` for the wait (12 hours
+  unless given), `--session` for the asker. Exit codes: 0 done, 1 an error or no such review,
+  2 usage, 3 a review that does not validate, 4 a wait timed out, 5 a review closed without a
+  hand-off. The session is read from Claude Code's own `CLAUDE_CODE_SESSION_ID`, and its project
+  from the folder that holds that session's transcript.
+- **The wait does not poll.** It watches the reviews folder with `fs.watch` (the folder, since a
+  rename replaces the file), looks again once a minute as a backstop, and falls back to watching
+  the file every two seconds where the file system cannot be watched. A session runs it in the
+  background and is woken the moment the review is handed off.
+- **The page's first writes.** agent-watch only ever answered GET and its own stop. Answers now
+  POST to `/api/review/answer`, `/handoff` and `/close`, and each is refused unless it comes from
+  the page's own origin (and no cross-site `Sec-Fetch-Site`), as JSON, with a token the service
+  makes fresh at each start and hands only to its page, and 64 KB at most. A service restarted
+  under an open page makes a new token; the page fetches it once and tries again. `/api/state`
+  carries the reviews' count, newest change and askers, so the page learns of a new review on
+  the poll it already makes; nothing new is polled.
+- **The Reviews view:** a tab beside Now and Sessions, and a gold pill in the masthead while any
+  review waits. The list puts open reviews first with their projects and counts. A review shows
+  its questions as option cards with the default marked, approvals and checks as segmented
+  choices, and a note under each; a choice saves at once, a note 0.6 s after the typing stops and
+  at once when the field is left, and anything unsaved goes out as the page closes. The dock
+  holds the progress line, **Accept remaining defaults** and **Hand off**, which asks first and
+  names what goes back unanswered; from 1400 px it sits beside the review with an index of the
+  sections, narrower it rides the window's foot. Items are native radio groups in fieldsets, so
+  arrow keys move between choices and a screen reader names each group. A session's card in
+  Sessions says when its review waits. The address `#reviews/<id>` opens a review.
+- **The skill**, `skills/agent-watch-review/SKILL.md`, teaches a Claude Code session when to ask
+  through a review, the format with an example the suite validates, the commands, the background
+  wait, and what each answer means for the work that follows.
+- **Checked in a browser:** headless Edge at 2560 × 1440 and at 390 px, in both themes: the pill,
+  the list, a review answered by keyboard and by tap, the refusal for a missing note, the
+  hand-off, a `review wait` woken by it, an answer from another window arriving through the poll,
+  nothing wider than the window on a phone, and no console errors.
+- **Headers:** the entries that rolled out of app.js, index.html and sessions.js are in the
+  closing section.
+- Suite: 437 checks, all passing.
 
 ## 1.15.0 (11/19/2026)
 
@@ -755,6 +821,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.js
 
+- 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
+  fitBrand() sets the line to the name's width and lets its words and
+  arrows spread across it.
 - 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
   fitBrand(): tracks the line under the name to the name's measured
   width, again once the fonts load.
@@ -858,6 +927,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/index.html
 
+- 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Sessions tab and view: the machine's sessions, the one in focus,
+  its activity with a session or machine scope, lanes and turns.
 - 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The line
   under the name carries the logo's arrowheads between its words.
 - 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Live moves
@@ -913,3 +985,8 @@ the two before it. The entries that rolled out of them are kept here as they wer
 - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First version, when the page
   became modules for its views: the element builder, the house date and time forms, the
   browser store, and a fetch that numbers its requests so an older answer is dropped.
+
+### web/sessions.js
+
+- 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version, for the Sessions view.

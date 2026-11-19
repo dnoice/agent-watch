@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.14)
+ *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.15)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.14.0
+ *     - Version: 1.15.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       Reviews view joins the views, its pill and tab count follow every
+ *       state answer, a review's own address #reviews/<id> is read and
+ *       written, and the Sessions view can ask whether a session's review
+ *       waits.
  *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       focus board heads the Live view, called Now in the tabs. The project
  *       chosen stays chosen, kept in the address and this browser; Follow
@@ -25,9 +30,6 @@
  *       Sessions view joins the views; openRun() opens a run in the Live view
  *       of its own project, so a session's workflow is one click away; the
  *       Live view of a project with no run yet points to Sessions.
- *     - 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
- *       fitBrand() sets the line to the name's width and lets its words and
- *       arrows spread across it.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
@@ -48,14 +50,15 @@
  *       page's one clock
  *     - The address holds the project, the view and the run:
  *       #project=<slug>, #view=archive, #run=wf_...; the Sessions view adds
- *       the session, lane and scope
+ *       the session, lane and scope; a review is #reviews/<id>
  *     - A project chosen is pinned: the page never moves to another by
  *       itself; Follow activity is the one choice that moves
  *     - Dates month/day/year, times on the 12-hour clock
  *
  * ✒ Other Important Information:
  *     - Dependencies: index.html's elements, core.js, board.js,
- *       board-model.js, the views' modules, the server's /api/state
+ *       board-model.js, reviews-model.js, the views' modules, the server's
+ *       /api/state
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------
  */
@@ -74,6 +77,8 @@ import { createProfileView } from './profile.js';
 import { createInsightsView } from './insights.js';
 import { createHandoffView } from './handoff.js';
 import { createSessionsView } from './sessions.js';
+import { createReviewsView } from './reviews.js';
+import { routeOf } from './reviews-model.js';
 
 const POLL_MS = 2500;
 /** The project menu's first choice, and its value in the address and the store. */
@@ -101,7 +106,9 @@ const ui = {
 /* ---------- the address: #view=...&run=...&agent=... ---------- */
 
 function readHash() {
-  const p = new URLSearchParams(location.hash.slice(1));
+  // A review's own address, #reviews/<id>, as the review command prints it.
+  const review = routeOf(location.hash);
+  const p = review ? new URLSearchParams(review.id ? { view: 'reviews', review: review.id } : { view: 'reviews' }) : new URLSearchParams(location.hash.slice(1));
   ui.params = p;
   const pj = p.get('project');
   if (pj === FOLLOW) ui.follow = true;
@@ -115,6 +122,12 @@ function readHash() {
   ui.agent = p.get('agent') || null;
 }
 function writeHash(replace = false) {
+  if (ui.view === 'reviews') {
+    const id = ui.params.get('review');
+    const h = `#reviews${id ? `/${id}` : ''}`;
+    if (h !== location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', h);
+    return;
+  }
   const p = new URLSearchParams();
   if (ui.follow) p.set('project', FOLLOW);
   else if (ui.project) p.set('project', ui.project);
@@ -214,6 +227,7 @@ document.addEventListener('visibilitychange', () => {
 function draw() {
   const s = ui.state;
   notices.onState(s);
+  reviews.pulse(s);
   drawHeader(s);
   drawFoot(s);
   const v = views[ui.view];
@@ -536,9 +550,13 @@ const ctx = {
 };
 const board = createBoard(ctx);
 const notices = createNotices(ctx);
+const reviews = createReviewsView(ctx);
+// A session's card in Sessions says when that session's review waits on the person here.
+ctx.reviewsWaiting = (session) => reviews.waitingFor(session);
 const views = {
   live,
   sessions: createSessionsView(ctx),
+  reviews,
   insights: createInsightsView(ctx),
   archive: createArchiveView(ctx),
   investigate: createInvestigateView(ctx),

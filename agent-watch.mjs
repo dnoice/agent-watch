@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.15)
+ *     - Title: Agent Watch (dd1 Tools Edition - v1.16)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.15.0
+ *     - Version: 1.16.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,12 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.16.0, reviews: review new, list, show, wait and
+ *       close let any Claude session ask the person at the page for
+ *       decisions and read the answers back, with or without the service
+ *       running; --json, --timeout and --session; exit codes 3 to 5 for an
+ *       invalid review, a wait timed out and a review closed unanswered.
  *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.15.0, every Claude on the machine: a session at work counts as live
  *       work on the board, the rail and its pill, and the desktop app is
@@ -103,6 +109,10 @@
  *     - notices: what the service's watchpoints noticed, newest first; the
  *       service watches every project while it runs (--no-watch turns it off,
  *       --quiet-alert sets the minutes before a quiet agent is noticed)
+ *     - review: a session posts questions, approvals and checks for the
+ *       person at the page (review new), waits for the hand-off without
+ *       polling (review wait), and reads every answer back, each open
+ *       question on its default (review show); list and close the rest
  *     - --allow-host: answer a preview pane or port forward that reaches
  *       the page under another name, for Claude Code in a container, WSL
  *       or a cloud environment; it still listens on 127.0.0.1 only
@@ -128,11 +138,16 @@
  *     node agent-watch.mjs index --project my-project
  *     node agent-watch.mjs runs --status killed
  *     node agent-watch.mjs search file:shader.js status:completed
+ *     node agent-watch.mjs review new review.json
+ *     node agent-watch.mjs review wait 2026-11-19-1205-hub-layout --timeout 7200
+ *     node agent-watch.mjs review show 2026-11-19-1205-hub-layout --json
  *
  * ✒ Command-Line Arguments:
  *     Commands:
  *         serve | start | stop | status | sessions | projects | index | runs
  *         | search <words> | notices | handoff | criteria
+ *         | review new <file.json | -> | review list | review show <id>
+ *         | review wait <id> | review close <id>
  *     Input:
  *         --project <slug|path>  The project to open on (default: the one
  *                                with the newest workflow activity)
@@ -158,6 +173,15 @@
  *         --quiet-alert <min>    Minutes an agent may write nothing before it
  *                                is noticed (default 10; 0 turns it off)
  *         --no-watch             Raise no notices at all
+ *     Reviews (review):
+ *         --open                 list: only the reviews still open
+ *         --json                 new, list, show, wait: JSON, not text
+ *         --timeout <s>          wait: give up after this many seconds
+ *                                (default 43200; 0 waits for good)
+ *         --session <id>         new: the asking session (default:
+ *                                CLAUDE_CODE_SESSION_ID)
+ *         Exits 0 done, 1 an error or no such review, 2 usage, 3 the review
+ *         does not validate, 4 wait timed out, 5 closed, never handed off
  *     Other:
  *         --help, --version
  *
@@ -168,7 +192,8 @@
  *     - State: %LOCALAPPDATA%\agent-watch on Windows, ~/.local/state/
  *       agent-watch elsewhere, or AGENT_WATCH_STATE (state.json with the
  *       pid, port and stop token; agent-watch.log; private.json, the
- *       projects kept off the page's Elsewhere rail), outside the checkout
+ *       projects kept off the page's Elsewhere rail; reviews/, one file per
+ *       review), outside the checkout
  *     - Security: listens on 127.0.0.1 only and answers a Host of
  *       127.0.0.1, localhost or a name given with --allow-host; it reads
  *       Claude's transcripts, which hold prompts and tool output
@@ -184,7 +209,8 @@ import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './lib/server.mjs';
 import { listProjects, listAllProjects, createCollector } from './lib/collect.mjs';
-import { createSessions } from './lib/sessions.mjs';
+import { createSessions, slugFor, readRegistry, SESSION_ID } from './lib/sessions.mjs';
+import { create as createReview, read as readReview, list as listReviews, close as closeReview, waitFor, showText, showJson, validId, LIMITS as REVIEW_LIMITS, when as reviewWhen } from './lib/reviews.mjs';
 import { createDesktop, desktopPaths } from './lib/desktop.mjs';
 import { createArchive } from './lib/archive.mjs';
 import { createHealth } from './lib/read.mjs';
@@ -193,7 +219,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.15.0';
+export const VERSION = '1.16.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'
@@ -201,6 +227,10 @@ const STATE_DIR = process.env.AGENT_WATCH_STATE
     : path.join(os.homedir(), '.local', 'state', 'agent-watch'));
 const STATE = path.join(STATE_DIR, 'state.json');
 const LOG = path.join(STATE_DIR, 'agent-watch.log');
+const REVIEWS = path.join(STATE_DIR, 'reviews');
+/** What review exits with: 0 done, 1 an error or no such review, 2 a usage error, 3 a review that
+ *  does not validate, 4 wait timed out, 5 the review was closed without being handed off. */
+export const REVIEW_EXIT = { ok: 0, error: 1, usage: 2, invalid: 3, timeout: 4, closed: 5 };
 
 const HELP = `
   agent-watch ${VERSION}: follow Claude Code live in a local page: every terminal
@@ -226,6 +256,15 @@ const HELP = `
     handoff     A run against its workflow's completion criteria, as a report
     criteria    Where a workflow's criteria are kept; writes a starter set to
                 edit when there is none
+    review      Ask the person at the page for decisions, and read the answers:
+                  review new <file.json | ->   validate and post a review; prints
+                                               its id and its page
+                  review list [--open] [--json]  every review, open first
+                  review show <id> [--json]    its answers, defaults applied
+                  review wait <id> [--timeout <s>]  until it is handed off
+                  review close <id>            done with it
+                Exits 0 done, 1 error or no such review, 2 usage, 3 the review
+                does not validate, 4 wait timed out, 5 closed, never handed off
 
   Options
     --project <slug|path|name>  The project (default: newest activity)
@@ -245,11 +284,17 @@ const HELP = `
     --format md|json        handoff: the report's form (default md)
     --out <file>            handoff: write the report to a file
     --workflow <name>       criteria: the workflow (default: the current run's)
+    --open                  review list: only the reviews still open
+    --json                  review new, list, show, wait: JSON instead of text
+    --timeout <s>           review wait: give up after this many seconds
+                            (default 43200, 12 hours; 0 waits for good)
+    --session <id>          review new: the asking session (default: this
+                            Claude Code session, from CLAUDE_CODE_SESSION_ID)
     --help, --version
 `;
 
 function parseArgs(argv) {
-  const out = { cmd: null, port: 4300, project: null, root: path.join(os.homedir(), '.claude', 'projects'), open: false, lines: null, status: null, words: [], quietAlert: null, watch: true, run: null, format: 'md', out: null, workflow: null, allowHosts: [] };
+  const out = { cmd: null, port: 4300, project: null, root: path.join(os.homedir(), '.claude', 'projects'), open: false, lines: null, status: null, words: [], quietAlert: null, watch: true, run: null, format: 'md', out: null, workflow: null, allowHosts: [], json: false, timeout: null, session: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {
@@ -272,11 +317,17 @@ function parseArgs(argv) {
     else if (a === '--format') out.format = val();
     else if (a === '--out') out.out = path.resolve(val());
     else if (a === '--workflow') out.workflow = val();
+    else if (a === '--json') out.json = true;
+    else if (a === '--timeout') out.timeout = Number(val());
+    else if (a === '--session') out.session = val();
+    else if (a === '-' && out.cmd === 'review') out.words.push(a);
     else if (a.startsWith('-')) throw new Error(`Unknown option ${a}. See --help.`);
     else if (!out.cmd) out.cmd = a;
-    else if (out.cmd === 'search') out.words.push(a);
+    else if (out.cmd === 'search' || out.cmd === 'review') out.words.push(a);
     else throw new Error(`Unexpected argument ${a}. See --help.`);
   }
+  if (out.timeout !== null && (!Number.isInteger(out.timeout) || out.timeout < 0 || out.timeout > 604800)) throw new Error('--timeout takes a whole number of seconds from 0 to 604800 (a week); 0 waits for good.');
+  if (out.session !== null && !SESSION_ID.test(out.session)) throw new Error('--session takes a Claude Code session id, a UUID.');
   for (const h of String(process.env.AGENT_WATCH_HOSTS || '').split(',').map((x) => x.trim()).filter(Boolean)) out.allowHosts.push(hostArg(h, 'AGENT_WATCH_HOSTS'));
   out.allowHosts = [...new Set(out.allowHosts)];
   if (!Number.isInteger(out.port) || out.port < 1 || out.port > 65535) throw new Error('--port takes a whole number from 1 to 65535.');
@@ -632,6 +683,218 @@ async function criteria(opts) {
   return 0;
 }
 
+/* ---------- reviews ---------- */
+
+const REVIEW_USAGE = '  Usage: review new <file.json | ->, review list [--open] [--json], review show <id> [--json], review wait <id> [--timeout <s>], review close <id>';
+
+/** Everything piped in, up to limit bytes. */
+function readStdin(limit) {
+  return new Promise((resolve, reject) => {
+    if (process.stdin.isTTY) {
+      reject(new Error('review new - reads the review from a pipe; give it a file, or pipe the JSON in.'));
+      return;
+    }
+    const chunks = [];
+    let size = 0;
+    process.stdin.on('data', (d) => {
+      size += d.length;
+      if (size <= limit) chunks.push(d);
+    });
+    process.stdin.on('end', () => (size > limit ? reject(new Error(`The review is ${size} bytes; the most is ${limit}.`)) : resolve(Buffer.concat(chunks).toString('utf8'))));
+    process.stdin.on('error', reject);
+  });
+}
+
+/**
+ * Who is asking: the session (--session, else the review's own, else this Claude Code session
+ * from CLAUDE_CODE_SESSION_ID) and its project (--project, else the review's own, else the
+ * project folder holding that session's transcript, else the folder this runs in).
+ */
+function askerOf(opts, input) {
+  const env = String(process.env.CLAUDE_CODE_SESSION_ID || '');
+  if (opts.session) input.session = opts.session.toLowerCase();
+  const session = typeof input.session === 'string' ? input.session : SESSION_ID.test(env) ? env.toLowerCase() : null;
+  if (opts.project) {
+    input.project = resolveProject(opts.root, opts.project);
+    return { session, projectName: listAllProjects(opts.root).find((p) => p.slug === input.project)?.name || null };
+  }
+  // The session's own folder, from Claude Code's registry entry for the process running it.
+  const pid = Number(process.env.CLAUDE_PID);
+  const own = Number.isInteger(pid) && pid > 0 ? readRegistry(path.join(os.homedir(), '.claude', 'sessions')).find((e) => e.pid === pid && (!session || e.sessionId.toLowerCase() === session)) : null;
+  const cwd = own?.cwd || process.cwd();
+  if (input.project) return { session, projectName: null };
+  let project = null;
+  if (session) {
+    try {
+      project = fs.readdirSync(opts.root).find((d) => fs.existsSync(path.join(opts.root, d, `${session}.jsonl`))) || null;
+    } catch { /* no projects folder */ }
+  }
+  return { session, project: project || slugFor(cwd), projectName: path.basename(cwd) || null };
+}
+
+/** The page's address for a review: the running service's port, else the one given. */
+async function reviewUrl(opts, id) {
+  const st = readState();
+  const h = st ? await health(st.port) : null;
+  return { url: `http://127.0.0.1:${h ? st.port : opts.port}/#reviews/${id}`, running: !!h };
+}
+
+const countLine = (c, status) => `${c.answered} of ${c.items} answered${c.toDefault ? `, ${c.toDefault} ${status === 'open' ? `to take ${c.toDefault === 1 ? 'its default' : 'their defaults'}` : `on ${c.toDefault === 1 ? 'its default' : 'their defaults'}`}` : ''}${c.flagged ? `, ${c.flagged} flagged` : ''}`;
+
+async function reviewNew(opts, src) {
+  let text;
+  if (src === '-') text = await readStdin(REVIEW_LIMITS.input);
+  else {
+    const file = path.resolve(src);
+    let st;
+    try {
+      st = fs.statSync(file);
+    } catch {
+      throw new Error(`No file ${file}.`);
+    }
+    if (st.size > REVIEW_LIMITS.input) {
+      console.error(`  The review is ${st.size} bytes; the most is ${REVIEW_LIMITS.input}.`);
+      return REVIEW_EXIT.invalid;
+    }
+    text = fs.readFileSync(file, 'utf8');
+  }
+  let input;
+  try {
+    input = JSON.parse(text.replace(/^﻿/, ''));
+  } catch (err) {
+    console.error(`  The review is not valid JSON: ${err.message}`);
+    return REVIEW_EXIT.invalid;
+  }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    console.error('  A review is a JSON object with a title and sections.');
+    return REVIEW_EXIT.invalid;
+  }
+  let r;
+  try {
+    r = createReview(REVIEWS, input, askerOf(opts, input));
+  } catch (err) {
+    if (err.code === 'invalid') {
+      console.error(`  ${err.message}`);
+      return REVIEW_EXIT.invalid;
+    }
+    throw err;
+  }
+  const { url, running } = await reviewUrl(opts, r.id);
+  if (opts.json) {
+    console.log(JSON.stringify({ id: r.id, url, file: path.join(REVIEWS, `${r.id}.json`), status: r.status, project: r.project, session: r.session, service: running }, null, 2));
+    return REVIEW_EXIT.ok;
+  }
+  const kinds = { question: 0, approval: 0, check: 0 };
+  for (const s of r.sections) for (const it of s.items) kinds[it.kind]++;
+  console.log(`  Review ${r.id} is waiting: ${[['question', 'questions'], ['approval', 'approvals'], ['check', 'checks']].filter(([k]) => kinds[k]).map(([k, many]) => `${kinds[k]} ${kinds[k] === 1 ? k : many}`).join(', ')}.`);
+  console.log(`  Page: ${url}`);
+  if (!running) console.log('  agent-watch is not running, so nobody sees it yet. Start it with: node agent-watch.mjs start');
+  console.log(`  Wait for the hand-off: node agent-watch.mjs review wait ${r.id}`);
+  return REVIEW_EXIT.ok;
+}
+
+function reviewList(opts) {
+  const bad = [];
+  const rows = listReviews(REVIEWS, { onBad: (file, err) => bad.push(`${file}: ${err.message.split('\n')[0]}`) }).filter((r) => !opts.open || r.status === 'open');
+  for (const b of bad) console.error(`  Skipped, unreadable: ${b}`);
+  if (opts.json) {
+    console.log(JSON.stringify(rows, null, 2));
+    return REVIEW_EXIT.ok;
+  }
+  if (!rows.length) {
+    console.log(opts.open ? '  No review is waiting.' : '  No reviews yet. A session posts one with: review new <file.json>');
+    return REVIEW_EXIT.ok;
+  }
+  const open = rows.filter((r) => r.status === 'open').length;
+  console.log(`  ${rows.length} ${rows.length === 1 ? 'review' : 'reviews'}${opts.open ? '' : `, ${open} open`}, open first`);
+  for (const r of rows) {
+    const at = r.status === 'open' ? `asked ${reviewWhen(r.createdAt)}` : r.status === 'handed-off' ? `handed off ${reviewWhen(r.handedOffAt)}` : `closed ${reviewWhen(r.closedAt)}`;
+    console.log(`  ${r.status.padEnd(10)} ${r.id}\n             ${r.title}\n             ${countLine(r.counts, r.status)} · ${r.projectName || r.project || 'no project'} · ${at}`);
+  }
+  return REVIEW_EXIT.ok;
+}
+
+/** A review by id from the command line, or the exit code that says why there is none. */
+function reviewById(id, sub) {
+  if (!id) {
+    console.error(`  review ${sub} needs a review's id. List them with: review list`);
+    return REVIEW_EXIT.usage;
+  }
+  if (!validId(id)) {
+    console.error(`  "${String(id).slice(0, 80)}" is no review id; one looks like 2026-11-19-1205-a-slug.`);
+    return REVIEW_EXIT.usage;
+  }
+  const r = readReview(REVIEWS, id);
+  if (!r) {
+    console.error(`  No review ${id}. List them with: review list`);
+    return REVIEW_EXIT.error;
+  }
+  return r;
+}
+
+const printReview = (opts, r) => console.log(opts.json ? JSON.stringify(showJson(r), null, 2) : showText(r));
+
+async function reviewWait(opts, id) {
+  const r0 = reviewById(id, 'wait');
+  if (typeof r0 === 'number') return r0;
+  const seconds = opts.timeout ?? 43200;
+  if (r0.status === 'open') console.error(`  Waiting for review ${id} to be handed off${seconds ? `, for up to ${ago(seconds * 1000)}` : ''}...`);
+  const { state, review } = await waitFor(REVIEWS, id, { timeoutMs: seconds * 1000 });
+  if (state === 'timeout') {
+    console.error(`  Review ${id} is still open after ${ago(seconds * 1000)}. Run review wait again, or read it as it stands with review show.`);
+    return REVIEW_EXIT.timeout;
+  }
+  if (state === 'missing') {
+    console.error(`  Review ${id} is gone from ${REVIEWS}.`);
+    return REVIEW_EXIT.error;
+  }
+  printReview(opts, review);
+  if (state === 'closed' && !review.handoff) {
+    console.error(`  Review ${id} was closed without being handed off.`);
+    return REVIEW_EXIT.closed;
+  }
+  return REVIEW_EXIT.ok;
+}
+
+async function reviewCmd(opts) {
+  const [sub, arg, extra] = opts.words;
+  if (extra !== undefined || (['list'].includes(sub) && arg !== undefined)) {
+    console.error(`  Unexpected argument ${extra ?? arg}.\n${REVIEW_USAGE}`);
+    return REVIEW_EXIT.usage;
+  }
+  switch (sub) {
+    case 'new':
+      if (!arg) {
+        console.error('  review new needs a file, or - to read the JSON from a pipe.');
+        return REVIEW_EXIT.usage;
+      }
+      return reviewNew(opts, arg);
+    case 'list':
+      return reviewList(opts);
+    case 'show': {
+      const r = reviewById(arg, 'show');
+      if (typeof r === 'number') return r;
+      printReview(opts, r);
+      return REVIEW_EXIT.ok;
+    }
+    case 'wait':
+      return reviewWait(opts, arg);
+    case 'close': {
+      const r = reviewById(arg, 'close');
+      if (typeof r === 'number') return r;
+      if (r.status === 'closed') console.log(`  Review ${r.id} was closed already, ${reviewWhen(r.closedAt)}.`);
+      else {
+        closeReview(REVIEWS, r.id);
+        console.log(`  Review ${r.id} is closed${r.handoff ? '' : ' without a hand-off'}.`);
+      }
+      return REVIEW_EXIT.ok;
+    }
+    default:
+      console.error(`  ${sub ? `Unknown review command ${sub}.` : 'review needs a command.'}\n${REVIEW_USAGE}`);
+      return REVIEW_EXIT.usage;
+  }
+}
+
 async function main(argv) {
   let opts;
   try {
@@ -654,6 +917,7 @@ async function main(argv) {
       case 'notices': return await notices(opts);
       case 'handoff': return await handoff(opts);
       case 'criteria': return await criteria(opts);
+      case 'review': return await reviewCmd(opts);
       case 'version': console.log(VERSION); return 0;
       case 'help': case null: console.log(HELP); return 0;
       default: console.error(`  Unknown command ${opts.cmd}. See --help.`); return 2;

@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.15)
+ *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.16)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.15.0
+ *     - Version: 1.16.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,15 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for reviews, from an invented review: validation and its messages,
+ *       ids, the atomic write and the lock, answers, the hand-off with its
+ *       defaults and its refusal, close, a strict reader, waitFor woken by a
+ *       change and timing out; the review command's every exit code and a
+ *       background wait woken by a hand-off; the API and its write guard
+ *       (origin, cross-site, token, type, size); reviews.js drawn into a
+ *       small DOM and answered against the service; reviews.css, the tab and
+ *       pill, and the skill's example. 437 checks.
  *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for every Claude on the machine, from invented fixtures: the desktop
  *       app's log read as events and never words, its chats' state, project
@@ -128,6 +137,8 @@
  *     - The command line: --version, --help, a bad option, projects, a
  *       project given by its path
  *     - The page script writes transcript text as text, never as HTML
+ *     - Reviews: the file, the command line, the service's writes behind
+ *       their guard, and the page's view in a small DOM of the suite's own
  *
  * ✒ Usage Instructions:
  *     node test_agent_watch.mjs        (or: digi agent-watch test)
@@ -144,7 +155,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { metaOf, toolSummary, readNew, listProjects, createCollector, facts, listeningPorts, procListening } from './lib/collect.mjs';
 import { readNewAsync, createHealth, readJson } from './lib/read.mjs';
@@ -163,7 +174,9 @@ import { runInsights, projectTrends, bucketFor, KINDS } from './lib/insights.mjs
 import { loadCriteria, writeStarter, evaluate, report, STARTER } from './lib/handoff.mjs';
 import { startServer, webFiles, hostName } from './lib/server.mjs';
 import { slugFor, readRegistry, alivePids, userKind, taskNote, freshSession, sessionLineFilter, ingestSessionLine, peek, createSessions } from './lib/sessions.mjs';
-import { resolveProject, stamp, VERSION } from './agent-watch.mjs';
+import { resolveProject, stamp, VERSION, REVIEW_EXIT } from './agent-watch.mjs';
+import * as RV from './lib/reviews.mjs';
+import * as RM from './web/reviews-model.js';
 import { drawingOf, inlineOf, figureOf, sync as logoSync } from './logo-sync.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1557,6 +1570,389 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const sjs = fs.readFileSync(path.join(HERE, 'web', 'sessions.js'), 'utf8');
   const bjs = fs.readFileSync(path.join(HERE, 'web', 'board.js'), 'utf8');
   check('the page marks each session with where it runs, and says what the desktop app is doing', /MARK\[s\.via\]/.test(sjs) && /id="sess-desktop"/.test(fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8')) && /drawChatHero/.test(sjs) && /iconOf\(c\)/.test(bjs) && /actOf\(e\)/.test(bjs));
+}
+
+/* ---------- reviews: a session's questions, answered at the page ---------- */
+
+{
+  const RD = path.join(TMP, 'reviews-lib');
+  const until = async (fn, ms = 4000) => {
+    for (const t = Date.now(); Date.now() - t < ms;) {
+      if (await fn()) return true;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    return false;
+  };
+  const threw = (fn) => {
+    try {
+      fn();
+      return null;
+    } catch (err) {
+      return err;
+    }
+  };
+  // An invented review: two questions, two approvals and a check, nothing from a real project.
+  const SAMPLE = () => ({
+    title: 'Plate layout before the build',
+    summary: 'Calls needed before the plate pages are built.',
+    extra: 'dropped',
+    sections: [
+      { title: 'Layout', blurb: 'How the pages open.', items: [
+        { id: 'columns', kind: 'question', title: 'How many columns?', why: 'Two leave wide gutters.', hint: 'Three matches the board.', options: [{ k: 'two', label: 'Two columns', default: true }, { k: 'three', label: 'Three columns', detail: 'Tighter cards' }] },
+        { id: 'legend', kind: 'question', title: 'Where does the legend sit?', why: 'It can float or take a strip.', options: [{ k: 'strip', label: 'A strip', default: true }, { k: 'float', label: 'Floating' }] },
+      ] },
+      { title: 'Changes', items: [
+        { id: 'rename', kind: 'approval', title: 'Rename plates.js', detail: 'It draws one plate now.', depends: ['columns'], links: ['https://example.com/plan', 'docs/PLATES.md'] },
+        { id: 'drop', kind: 'approval', title: 'Remove the print stylesheet', detail: 'Nothing links it.' },
+        { kind: 'check', title: 'The sample data is backed up?' },
+      ] },
+    ],
+  });
+
+  const good = RV.validate(SAMPLE());
+  check('validate: a well-formed review passes, unknown fields are dropped and an item without an id gets one', good.ok && !('extra' in good.review) && good.review.sections[1].items[2].id === 's2-3' && good.review.sections[0].items[0].other === true, JSON.stringify(good.errors));
+  const bad = (mut) => {
+    const s = SAMPLE();
+    mut(s);
+    return RV.validate(s).errors.join(' | ');
+  };
+  check('validate: every broken field is named with where it is', [
+    [bad((s) => { delete s.title; }), /title is required/],
+    [bad((s) => { delete s.sections[0].items[0].why; }), /sections\[0\]\.items\[0\]\.why is required/],
+    [bad((s) => { s.sections[0].items[0].options = [{ k: 'a', label: 'A', default: true }]; }), /options needs at least 2/],
+    [bad((s) => { s.sections[0].items[0].options[1].default = true; }), /exactly one option is marked "default": true; 2 are/],
+    [bad((s) => { s.sections[0].items[0].options[1].k = 'other'; }), /cannot be "other"/],
+    [bad((s) => { s.sections[0].items[1].id = 'columns'; }), /"columns" is used twice/],
+    [bad((s) => { s.sections[1].items[0].kind = 'poll'; }), /kind must be question, approval or check, not "poll"/],
+    [bad((s) => { s.sections[1].items[0].depends = ['nowhere']; }), /names "nowhere", which is no item/],
+    [bad((s) => { s.title = 'x'.repeat(201); }), /201 characters long; the most is 200/],
+    [bad((s) => { s.sections[1].items[0].links = ['https://exa mple']; }), /not one/],
+    [bad((s) => { s.sections[0].items = Array.from({ length: 101 }, (_, i) => ({ kind: 'check', title: `c${i}` })); }), /the most is 100/],
+    [bad((s) => { s.session = 'not-a-uuid'; }), /session must be/],
+  ].every(([text, re]) => re.test(text)));
+  check('validate: what is no object is refused in a sentence', !RV.validate([]).ok && /JSON object/.test(RV.validate('x').errors[0]));
+
+  const T0 = new Date(2026, 10, 19, 12, 5).getTime();
+  const r1 = RV.create(RD, SAMPLE(), { now: T0, project: 'C--fixture-work-plates', projectName: 'plates', session: '0a1b2c3d-1111-4222-8333-944455556666' });
+  const r2 = RV.create(RD, SAMPLE(), { now: T0 });
+  check('create: the id is the local date and time and a slug, never reused within the minute', r1.id === '2026-11-19-1205-plate-layout-before-the-build' && r2.id === `${r1.id}-2` && RM.validId(r1.id));
+  check('create: the file is the review, open with no answers, and no temporary file is left', JSON.parse(fs.readFileSync(path.join(RD, `${r1.id}.json`), 'utf8')).status === 'open' && fs.readdirSync(RD).every((f) => f.endsWith('.json')) && r1.session === '0a1b2c3d-1111-4222-8333-944455556666');
+  const invalid = threw(() => RV.create(RD, { title: 'x' }));
+  check('create: an invalid review is refused with its errors and writes nothing', invalid?.code === 'invalid' && invalid.errors.length > 0 && fs.readdirSync(RD).length === 2);
+  {
+    const f = path.join(RD, 'atomic.txt');
+    fs.writeFileSync(f, 'old');
+    RV.writeAtomic(f, 'new and whole');
+    check('writeAtomic: the file is replaced whole, and its temporary file is gone', fs.readFileSync(f, 'utf8') === 'new and whole' && !fs.readdirSync(RD).some((x) => x.endsWith('.tmp')));
+    fs.rmSync(f);
+  }
+
+  const a1 = RV.answer(RD, r1.id, 'columns', { pick: 'three', note: 'tighter is fine' }, { now: T0 + 1000 });
+  check('answer: a pick and a note are saved with their time, and the lock is let go', a1.answers.columns.pick === 'three' && a1.answers.columns.note === 'tighter is fine' && RV.read(RD, r1.id).updatedAt === T0 + 1000 && !fs.readdirSync(RD).some((x) => x.endsWith('.lock')));
+  RV.answer(RD, r1.id, 'columns', { pick: 'two' });
+  check('answer: the latest write wins', RV.read(RD, r1.id).answers.columns.pick === 'two' && RV.read(RD, r1.id).answers.columns.note === '');
+  RV.answer(RD, r1.id, 'columns', { pick: null, note: '' });
+  check('answer: an empty answer clears the item', !RV.read(RD, r1.id).answers.columns);
+  check('answer: a pick the item does not take, an unknown item, a long note and an unknown review are refused', threw(() => RV.answer(RD, r1.id, 'rename', { pick: 'two' }))?.status === 400
+    && threw(() => RV.answer(RD, r1.id, 'nope', { pick: 'yes' }))?.status === 404 && threw(() => RV.answer(RD, r1.id, 'drop', { note: 'x'.repeat(4001) }))?.code === 'bad-note'
+    && threw(() => RV.answer(RD, '2026-01-01-0000-none', 'drop', { pick: 'flag' }))?.code === 'missing');
+
+  RV.answer(RD, r1.id, 'legend', { pick: 'other' });
+  const nn = threw(() => RV.handOff(RD, r1.id));
+  check('hand-off: "something else" without its note refuses it, naming the item', nn?.code === 'needs-note' && nn.items.join() === 'legend' && /Where does the legend sit\?$/.test(nn.message) && RV.read(RD, r1.id).status === 'open', nn?.message);
+  RV.answer(RD, r1.id, 'legend', { pick: 'other', note: 'Under the title' });
+  RV.answer(RD, r1.id, 'rename', { pick: 'approve' });
+  RV.answer(RD, r1.id, 'drop', { pick: 'flag', note: 'Keep it a release' });
+  check('the model: progress counts the answered, the defaults to come and the flags', RM.progressText(RM.progress(RV.read(RD, r1.id))) === '3 of 5 answered · 1 question takes its default at hand-off · 1 with no answer · 1 flagged', RM.progressText(RM.progress(RV.read(RD, r1.id))));
+  const shownOpen = RV.showJson(RV.read(RD, r1.id));
+  check('show, open: an unanswered question already reads as its default, marked as such', shownOpen.answers.columns.pick === 'two' && shownOpen.answers.columns.source === 'default' && shownOpen.answers['s2-3'].pick === null && shownOpen.answers.legend.label === 'Something else');
+  const h1 = RV.handOff(RD, r1.id, { now: T0 + 5000 });
+  check('hand-off: an open question takes its default, and the record says which did and what went unanswered', h1.status === 'handed-off' && h1.answers.columns.pick === 'two' && h1.answers.columns.defaulted === true && h1.handoff.defaulted.join() === 'columns' && h1.handoff.unanswered.join() === 's2-3' && h1.handoff.at === T0 + 5000);
+  check('hand-off: the review then takes no answers and no second hand-off', threw(() => RV.answer(RD, r1.id, 'drop', { pick: 'approve' }))?.code === 'not-open' && threw(() => RV.handOff(RD, r1.id))?.status === 409);
+  const txt = RV.showText(RV.read(RD, r1.id));
+  check('show, as text: each answer, the default taken at hand-off and the notes', /answer: two \(Two columns\) \(the default, taken at hand-off\)/.test(txt) && /note: Under the title/.test(txt) && /answer: \(no answer\)/.test(txt) && /Took their defaults at hand-off: columns/.test(txt) && /1 took its default at hand-off/.test(txt), txt);
+  check('close: a review closes once, and closing it again changes nothing', RV.close(RD, r1.id, { now: T0 + 9000 }).status === 'closed' && RV.close(RD, r1.id).closedAt === T0 + 9000);
+
+  // Reading is strict: a file broken by hand is reported and skipped, never guessed at.
+  fs.writeFileSync(path.join(RD, '2026-11-19-1300-broken.json'), '{ "schema": 1, "id": "2026-11-19-1300-broken"');
+  fs.writeFileSync(path.join(RD, '2026-11-19-1301-wrong.json'), JSON.stringify({ schema: 1, id: '2026-11-19-1301-wrong', status: 'open', createdAt: 1, title: 'x', sections: [{ title: 's', items: [{ kind: 'question', title: 'q' }] }] }));
+  fs.writeFileSync(path.join(RD, 'not-a-review.json'), '{}');
+  const reported = [];
+  const rows = RV.list(RD, { onBad: (f) => reported.push(path.basename(f)) });
+  check('list: open first, the broken files reported and skipped, files of another name ignored', rows.map((r) => r.status).join() === 'open,closed' && rows[0].id === r2.id && reported.sort().join() === '2026-11-19-1300-broken.json,2026-11-19-1301-wrong.json' && rows[0].counts.items === 5);
+  check('read: a malformed review is an error that says so, a missing one is null', threw(() => RV.read(RD, '2026-11-19-1300-broken'))?.code === 'malformed' && RV.read(RD, '2026-11-19-1302-none') === null && RV.read(RD, '../x') === null);
+
+  // wait: woken by the change, not by looking again and again.
+  {
+    const w = RV.waitFor(RD, r2.id, { timeoutMs: 5000 });
+    setTimeout(() => RV.handOff(RD, r2.id), 150);
+    const t = Date.now();
+    const got = await w;
+    check('waitFor: resolves as soon as another writer hands the review off', got.state === 'handed-off' && got.review.handoff.defaulted.join() === 'columns,legend' && Date.now() - t < 3000, `${got.state} after ${Date.now() - t} ms`);
+    const r3 = RV.create(RD, SAMPLE(), { now: T0 + 120000 });
+    const to = await RV.waitFor(RD, r3.id, { timeoutMs: 200 });
+    check('waitFor: times out on a review still open', to.state === 'timeout' && to.review.status === 'open');
+    const cw = RV.waitFor(RD, r3.id, { timeoutMs: 5000 });
+    setTimeout(() => RV.close(RD, r3.id), 100);
+    check('waitFor: a review closed without a hand-off ends the wait as closed', (await cw).state === 'closed' && !(await cw).review.handoff);
+    check('waitFor: a review that is not there is missing', (await RV.waitFor(RD, '2026-11-19-1302-none', { timeoutMs: 1000 })).state === 'missing');
+  }
+  check('the model: an address #reviews/<id> opens a review, #reviews the list, anything else neither', RM.routeOf(`#reviews/${r1.id}`)?.id === r1.id && RM.routeOf('#reviews')?.id === null && RM.routeOf('#reviews/..%2Fx')?.id === null && RM.routeOf('#view=live') === null);
+  check('the model: open reviews sort first, newest first within each status', RM.sortReviews([{ status: 'closed', createdAt: 9 }, { status: 'open', createdAt: 1 }, { status: 'handed-off', createdAt: 5 }, { status: 'open', createdAt: 3 }]).map((x) => `${x.status}${x.createdAt}`).join() === 'open3,open1,handed-off5,closed9');
+
+  /* The command line, whether or not the service runs. */
+  const RS = path.join(TMP, 'state-rv');
+  const RROOT = path.join(TMP, 'projects-rv');
+  const RSID = '0b1c2d3e-5555-4666-8777-988899990000';
+  write(path.join(RROOT, 'C--fixture-work-atlas', `${RSID}.jsonl`), line({ type: 'user', message: { content: 'hi' } }));
+  const renv = { ...process.env, AGENT_WATCH_STATE: RS };
+  delete renv.CLAUDE_CODE_SESSION_ID;
+  delete renv.CLAUDE_PID;
+  const rcli = (args, { env = {}, input } = {}) => spawnSync(process.execPath, [path.join(HERE, 'agent-watch.mjs'), 'review', ...args], { encoding: 'utf8', input, env: { ...renv, ...env } });
+  const sampleFile = path.join(TMP, 'sample-review.json');
+  fs.writeFileSync(sampleFile, `﻿${JSON.stringify(SAMPLE())}`);
+  const made = rcli(['new', sampleFile, '--root', RROOT], { env: { CLAUDE_CODE_SESSION_ID: RSID } });
+  const madeId = (/Review (\S+) is waiting/.exec(made.stdout) || [])[1];
+  check('review new: validates, writes, prints the id and the page\'s link, exit 0', made.status === 0 && RM.validId(madeId) && made.stdout.includes(`http://127.0.0.1:4300/#reviews/${madeId}`) && /2 questions, 2 approvals, 1 check/.test(made.stdout) && fs.existsSync(path.join(RS, 'reviews', `${madeId}.json`)), made.stdout + made.stderr);
+  const madeRec = RV.read(path.join(RS, 'reviews'), madeId);
+  check('review new: the session comes from CLAUDE_CODE_SESSION_ID and the project from the folder holding its transcript', madeRec.session === RSID && madeRec.project === 'C--fixture-work-atlas');
+  const piped = rcli(['new', '-', '--json', '--port', '4399'], { input: JSON.stringify({ ...SAMPLE(), title: 'From a pipe' }) });
+  const pj = JSON.parse(piped.stdout || '{}');
+  check('review new -: reads the review from a pipe; --json gives the id, link and file', piped.status === 0 && /from-a-pipe$/.test(pj.id) && pj.url === `http://127.0.0.1:4399/#reviews/${pj.id}` && pj.service === false && pj.session === null, piped.stdout + piped.stderr);
+  const inv = rcli(['new', '-'], { input: JSON.stringify({ title: 'Broken', sections: [{ title: 's', items: [{ kind: 'question', title: 'q', options: [] }] }] }) });
+  check('review new: a review that does not validate exits 3, listing what is wrong', inv.status === REVIEW_EXIT.invalid && /why is required/.test(inv.stderr) && /options needs at least 2/.test(inv.stderr), inv.stderr);
+  check('review new: JSON that does not parse exits 3, a missing file 1, no file 2', rcli(['new', '-'], { input: '{ nope' }).status === 3 && rcli(['new', path.join(TMP, 'nowhere.json')]).status === 1 && rcli(['new']).status === 2);
+  const lst = rcli(['list']);
+  check('review list: every review, open first, with its counts', lst.status === 0 && lst.stdout.includes(madeId) && lst.stdout.includes('From a pipe') && /0 of 5 answered, 2 to take their defaults/.test(lst.stdout), lst.stdout);
+  RV.close(path.join(RS, 'reviews'), pj.id);
+  const lj = JSON.parse(rcli(['list', '--open', '--json']).stdout);
+  check('review list --open --json: only the open ones, as JSON', lj.length === 1 && lj[0].id === madeId && lj[0].status === 'open');
+  const sh = rcli(['show', madeId]);
+  check('review show: the answers as text, defaults applied', sh.status === 0 && /Status: open/.test(sh.stdout) && /answer: two \(Two columns\) \(the default; it stands unless answered\)/.test(sh.stdout), sh.stdout);
+  check('review show: an id of the wrong form exits 2, one that names nothing 1', rcli(['show', '../x']).status === 2 && rcli(['show', '2026-01-01-0000-none']).status === 1);
+  const wt = rcli(['wait', madeId, '--timeout', '1']);
+  check('review wait: a review still open times out with exit 4', wt.status === REVIEW_EXIT.timeout && /still open after 1 s/.test(wt.stderr), wt.stderr);
+  {
+    const waiter = spawn(process.execPath, [path.join(HERE, 'agent-watch.mjs'), 'review', 'wait', madeId, '--timeout', '30', '--json'], { env: renv });
+    let out = '';
+    waiter.stdout.on('data', (d) => { out += d; });
+    const code = new Promise((r) => waiter.on('exit', r));
+    await new Promise((r) => setTimeout(r, 600));
+    RV.answer(path.join(RS, 'reviews'), madeId, 'rename', { pick: 'defer', note: 'after the release' });
+    RV.handOff(path.join(RS, 'reviews'), madeId);
+    const exit = await Promise.race([code, new Promise((r) => setTimeout(() => r('still waiting'), 8000))]);
+    const body = exit === 0 ? JSON.parse(out) : null;
+    check('review wait: a waiting process wakes on the hand-off, exits 0 and prints every answer', exit === 0 && body.status === 'handed-off' && body.answers.rename.pick === 'defer' && body.answers.columns.source === 'default' && body.defaulted.join() === 'columns,legend', `${exit} ${out.slice(0, 200)}`);
+    if (exit !== 0) waiter.kill();
+  }
+  const cl = rcli(['close', madeId]);
+  check('review close: closes it, exit 0; wait on it then reads back the hand-off, exit 0', cl.status === 0 && /is closed\./.test(cl.stdout) && rcli(['wait', madeId]).status === 0);
+  check('review wait: a review closed without a hand-off exits 5', rcli(['wait', pj.id]).status === REVIEW_EXIT.closed);
+  check('review: no command, an unknown one, a bad --timeout or --session exit 2', rcli([]).status === 2 && rcli(['vote']).status === 2 && rcli(['wait', madeId, '--timeout', '-1']).status === 2 && rcli(['new', '-', '--session', 'abc']).status === 2 && rcli(['list', 'extra']).status === 2);
+
+  /* The service: the list, one review, and the page's writes behind their guard. */
+  const rsrv = await startServer({ port: 0, root: RROOT, version: VERSION, stateDir: path.join(TMP, 'state-rv-srv'), indexDelayMs: 60000, watch: false, registryDir: path.join(TMP, 'no-registry') });
+  const RP = rsrv.port;
+  const SRD = path.join(TMP, 'state-rv-srv', 'reviews');
+  const open1 = RV.create(SRD, SAMPLE(), { session: RSID, project: 'C--fixture-work-atlas' });
+  const send = (p, body, headers = {}) => new Promise((resolve) => {
+    const data = typeof body === 'string' ? body : JSON.stringify(body);
+    const req = http.request({ host: '127.0.0.1', port: RP, path: p, method: 'POST', headers: { 'Content-Length': Buffer.byteLength(data), ...headers } }, (res) => {
+      let b = '';
+      res.on('data', (d) => { b += d; });
+      res.on('end', () => {
+        let j = null;
+        try {
+          j = JSON.parse(b);
+        } catch { /* text */ }
+        resolve({ status: res.statusCode, body: j, text: b });
+      });
+    });
+    req.on('error', () => resolve({ status: 0 }));
+    req.end(data);
+  });
+  const lr = JSON.parse((await get(RP, '/api/reviews')).body);
+  const TOKEN = lr.token;
+  const ORIGIN = `http://127.0.0.1:${RP}`;
+  const ok = { Origin: ORIGIN, 'Content-Type': 'application/json', 'X-Agent-Watch-Write': TOKEN };
+  check('/api/reviews: the reviews, open first, and the token the page writes with', lr.reviews.length === 1 && lr.reviews[0].id === open1.id && lr.reviews[0].counts.items === 5 && typeof TOKEN === 'string' && TOKEN.length >= 32);
+  const one = JSON.parse((await get(RP, `/api/review?id=${open1.id}`)).body);
+  check('/api/review: one review in full; a bad id 400, an unknown one 404', one.review.sections.length === 2 && one.token === TOKEN && (await get(RP, '/api/review?id=..%2Fx')).status === 400 && (await get(RP, '/api/review?id=2026-01-01-0000-none')).status === 404);
+  const st = JSON.parse((await get(RP, '/api/state')).body);
+  check('/api/state carries the reviews: how many wait, the newest change and the session that asked', st.reviews?.waiting === 1 && st.reviews.sessions[RSID] === 1 && st.reviews.latest === open1.updatedAt && st.reviews.open[0].title === 'Plate layout before the build');
+  const ans = { id: open1.id, item: 'rename', answer: { pick: 'flag', note: 'Not yet' } };
+  check('the write guard: another site\'s Origin, none at all, or a cross-site fetch is refused', (await send('/api/review/answer', ans, { ...ok, Origin: 'https://evil.example' })).status === 403
+    && (await send('/api/review/answer', ans, { 'Content-Type': 'application/json', 'X-Agent-Watch-Write': TOKEN })).body?.code === 'origin'
+    && (await send('/api/review/answer', ans, { ...ok, 'Sec-Fetch-Site': 'cross-site' })).status === 403
+    && (await send('/api/review/answer', ans, { ...ok, Origin: `http://localhost:${RP + 1}` })).status === 403);
+  const wrongToken = await send('/api/review/answer', ans, { ...ok, 'X-Agent-Watch-Write': 'nope' });
+  check('the write guard: a wrong token is refused and says to reload; text/plain is refused', wrongToken.status === 403 && wrongToken.body.code === 'token' && (await send('/api/review/answer', ans, { ...ok, 'Content-Type': 'text/plain' })).status === 415);
+  check('the write guard: a body over 64 KB is refused, and so is JSON that does not parse', (await send('/api/review/answer', { ...ans, pad: 'x'.repeat(70000) }, ok)).status === 413 && (await send('/api/review/answer', '{ nope', ok)).status === 400);
+  check('nothing was written past the guard', !RV.read(SRD, open1.id).answers.rename);
+  const good1 = await send('/api/review/answer', ans, ok);
+  check('POST /api/review/answer: saved, and the review comes back', good1.status === 200 && good1.body.review.answers.rename.pick === 'flag' && RV.read(SRD, open1.id).answers.rename.note === 'Not yet');
+  check('POST /api/review/answer: a pick the item does not take is a 400 with the reason', (await send('/api/review/answer', { id: open1.id, item: 'rename', answer: { pick: 'two' } }, ok)).body.code === 'bad-pick');
+  const ho = await send('/api/review/handoff', { id: open1.id }, ok);
+  check('POST /api/review/handoff: the defaults applied, the record kept', ho.status === 200 && ho.body.review.status === 'handed-off' && ho.body.review.handoff.defaulted.join() === 'columns,legend');
+  check('after the hand-off an answer is a 409, and /api/state counts none waiting', (await send('/api/review/answer', ans, ok)).status === 409 && JSON.parse((await get(RP, '/api/state')).body).reviews.waiting === 0);
+  check('POST /api/review/close closes it; any other POST is still refused', (await send('/api/review/close', { id: open1.id }, ok)).body.review.status === 'closed' && (await send('/api/review/nope', {}, ok)).status === 405 && (await get(RP, '/api/reviews', { method: 'DELETE' })).status === 405);
+
+  /* The page: reviews.js drawn into a small DOM, talking to the service above. */
+  {
+    const BOOL = new Set(['hidden', 'disabled', 'checked']);
+    const PROP = new Set(['id', 'value', 'name', 'type', 'title', 'href']);
+    const doc = { activeElement: null, title: '', hidden: true, addEventListener() {} };
+    const tokens = (s) => [...s.matchAll(/([a-z]+)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/gi)];
+    class El {
+      constructor(tag) {
+        Object.assign(this, { nodeType: 1, tagName: tag.toUpperCase(), children: [], attrs: {}, on: {}, style: {}, dataset: {}, parent: null, hidden: false, disabled: false, checked: false, value: '', id: '', title: '', name: '', type: '' });
+      }
+      get className() { return this.attrs.class || ''; }
+      set className(v) { this.attrs.class = String(v); }
+      get classList() {
+        const list = () => this.className.split(/\s+/).filter(Boolean);
+        const cl = { contains: (c) => list().includes(c), add: (...c) => { this.className = [...new Set([...list(), ...c])].join(' '); }, remove: (...c) => { this.className = list().filter((x) => !c.includes(x)).join(' '); } };
+        cl.toggle = (c, f = !cl.contains(c)) => ((f ? cl.add(c) : cl.remove(c)), f);
+        return cl;
+      }
+      get textContent() { return this.children.map((c) => (c.nodeType === 3 ? c.data : c.textContent)).join(''); }
+      set textContent(v) { this.replaceChildren(String(v)); }
+      get firstChild() { return this.children[0] || null; }
+      setAttribute(k, v) {
+        this.attrs[k] = String(v);
+        if (BOOL.has(k)) this[k] = true;
+        else if (PROP.has(k)) this[k] = String(v);
+        else if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = String(v);
+      }
+      getAttribute(k) { return BOOL.has(k) ? (this[k] ? '' : null) : k in this.attrs ? this.attrs[k] : null; }
+      hasAttribute(k) { return this.getAttribute(k) !== null; }
+      removeAttribute(k) { delete this.attrs[k]; if (BOOL.has(k)) this[k] = false; }
+      toggleAttribute(k, f = !this.hasAttribute(k)) { if (f) this.setAttribute(k, ''); else this.removeAttribute(k); return f; }
+      append(...kids) {
+        for (const k of kids) {
+          const n = k?.nodeType ? k : { nodeType: 3, data: String(k) };
+          if (n.parent) n.parent.children = n.parent.children.filter((c) => c !== n);
+          n.parent = this;
+          this.children.push(n);
+        }
+      }
+      replaceChildren(...kids) { this.children = []; this.append(...kids); }
+      addEventListener(t, fn) { (this.on[t] ||= []).push(fn); }
+      fire(t) { for (const fn of this.on[t] || []) fn({ type: t, target: this, preventDefault() {} }); }
+      focus() { doc.activeElement = this; }
+      scrollIntoView() {}
+      contains(n) { for (let x = n; x; x = x.parent) if (x === this) return true; return false; }
+      matches(sel) {
+        return tokens(sel).every(([, tag, id, cls, attr, val]) => (tag ? this.tagName === tag.toUpperCase() : id ? this.id === id : cls ? this.classList.contains(cls) : val === undefined ? this.hasAttribute(attr) : this.getAttribute(attr) === val));
+      }
+      closest(sel) { for (let x = this; x?.nodeType === 1; x = x.parent) if (x.matches(sel)) return x; return null; }
+      all() { return this.children.filter((c) => c.nodeType === 1).flatMap((c) => [c, ...c.all()]); }
+      querySelectorAll(sel) {
+        const parts = sel.trim().split(/\s+/);
+        return this.all().filter((n) => {
+          if (!n.matches(parts.at(-1))) return false;
+          let i = parts.length - 2;
+          for (let x = n.parent; x && i >= 0; x = x.parent) if (x.nodeType === 1 && x.matches(parts[i])) i--;
+          return i < 0;
+        });
+      }
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    }
+    const body = new El('body');
+    Object.assign(doc, { body, createElement: (t) => new El(t), createTextNode: (s) => ({ nodeType: 3, data: String(s) }), getElementById: (id) => body.all().find((n) => n.id === id) || null, querySelector: (s) => body.querySelector(s), querySelectorAll: (s) => body.querySelectorAll(s) });
+    for (const id of ['rv-list-view', 'rv-review-view', 'rv-list', 'rv-closed', 'rv-closed-sum', 'rv-closed-list', 'rv-list-count', 'review-pill', 'reviews-tab-count', 'reviews-live']) {
+      const n = new El(/list$/.test(id) ? 'ul' : 'div');
+      n.setAttribute('id', id);
+      body.append(n);
+    }
+    const realFetch = globalThis.fetch;
+    const errors = [];
+    const saved = { document: globalThis.document, window: globalThis.window };
+    Object.assign(globalThis, {
+      document: doc, window: { addEventListener() {} }, CSS: { escape: (s) => s }, matchMedia: () => ({ matches: true }), requestAnimationFrame: (fn) => fn(),
+      // The page's own origin, as a browser sends it on a write.
+      fetch: (u, { cache, keepalive, ...o } = {}) => realFetch(new URL(u, `${ORIGIN}/`), { ...o, headers: { ...(o.headers || {}), ...(o.method === 'POST' ? { Origin: ORIGIN } : {}) } }),
+    });
+    const onRejection = (e) => errors.push(String(e));
+    process.on('unhandledRejection', onRejection);
+    try {
+      const { createReviewsView } = await import('./web/reviews.js');
+      const went = [];
+      const view = createReviewsView({ go: (v, o) => went.push([v, o?.params]), poll() {} });
+      const page = RV.create(SRD, SAMPLE(), { session: RSID, projectName: 'atlas' });
+      view.pulse(JSON.parse((await get(RP, '/api/state')).body));
+      const pill = doc.getElementById('review-pill');
+      check('page: the masthead pill and the tab count the review waiting; its session\'s card can ask', !pill.hidden && pill.textContent === '1 review waits on you' && doc.getElementById('reviews-tab-count').textContent === '1' && view.waitingFor(RSID) === 1 && view.waitingFor('0a1b2c3d-0000-4000-8000-000000000000') === 0);
+      pill.fire('click');
+      check('page: the pill opens the list', went.at(-1)?.[0] === 'reviews');
+      view.show(new URLSearchParams());
+      await until(() => doc.getElementById('rv-list').querySelectorAll('.rv-row').length === 1);
+      const row = doc.getElementById('rv-list').querySelector('.rv-row');
+      check('page: the list shows the open review with its project and counts; the closed one is folded away', row?.textContent.includes('Plate layout before the build') && row.textContent.includes('atlas') && row.textContent.includes('0 of 5 answered') && !doc.getElementById('rv-closed').hidden && doc.getElementById('rv-closed-sum').textContent === 'Closed (1)', row?.textContent);
+      view.show(new URLSearchParams({ review: page.id }));
+      const rv = doc.getElementById('rv-review-view');
+      await until(() => rv.querySelectorAll('fieldset').length === 5);
+      const fsets = rv.querySelectorAll('fieldset');
+      check('page: a review draws each item as a fieldset with its legend, none disabled while open', fsets.length === 5 && fsets.every((f) => f.querySelector('legend') && !f.disabled) && rv.querySelector('#rv-title')?.textContent === 'Plate layout before the build');
+      const colRadios = rv.querySelectorAll('#rv-item-columns input');
+      check('page: a question\'s options and "something else" as one radio group, the default badged', colRadios.length === 3 && colRadios.every((x) => x.name === 'rv-columns') && colRadios.map((x) => x.value).join() === 'two,three,other' && rv.querySelector('#rv-item-columns .rv-opt.is-default .badge')?.textContent === 'Default');
+      check('page: approvals and checks as segmented radios; a depends names its item; a web link is a link, a path is code', rv.querySelectorAll('#rv-item-rename input').map((x) => x.value).join() === 'approve,flag,defer' && rv.querySelectorAll('#rv-item-s2-3 input').map((x) => x.value).join() === 'yes,no'
+        && rv.querySelector('#rv-item-rename .rv-depends')?.textContent === 'Depends on How many columns?' && rv.querySelector('#rv-item-rename a')?.href === 'https://example.com/plan' && rv.querySelector('#rv-item-rename code')?.textContent === 'docs/PLATES.md');
+      check('page: the progress line and the default each question will take', rv.querySelector('.rv-progress')?.textContent === '0 of 5 answered · 2 questions take their defaults at hand-off · 3 with no answer' && rv.querySelector('#rv-item-columns .rv-state')?.textContent === 'default stands: Two columns');
+      const choose = (item, value) => {
+        const radios = rv.querySelectorAll(`#rv-item-${item} input`);
+        for (const x of radios) x.checked = x.value === value;
+        radios.find((x) => x.value === value).fire('change');
+      };
+      choose('rename', 'approve');
+      await until(() => RV.read(SRD, page.id).answers.rename?.pick === 'approve');
+      check('page: a choice saves at once and says so', RV.read(SRD, page.id).answers.rename?.pick === 'approve' && (await until(() => rv.querySelector('#rv-item-rename .rv-saved')?.textContent === 'Saved')));
+      const note = rv.querySelector('#rv-item-drop textarea');
+      choose('drop', 'flag');
+      note.value = 'Keep it one more release';
+      note.fire('input');
+      check('page: a note waits for the typing to stop', rv.querySelector('#rv-item-drop .rv-saved')?.textContent === 'Not saved yet' && RV.read(SRD, page.id).answers.drop?.note !== 'Keep it one more release');
+      note.fire('blur');
+      check('page: leaving the note saves it', await until(() => RV.read(SRD, page.id).answers.drop?.note === 'Keep it one more release' && RV.read(SRD, page.id).answers.drop.pick === 'flag'));
+      choose('legend', 'other');
+      const handBtn = rv.querySelector('.rv-dock .rv-actions .btn-primary');
+      handBtn.fire('click');
+      check('page: Hand off with "something else" and no note says what is missing and puts focus in that note', /needs a note saying what: Where does the legend sit\?$/.test(rv.querySelector('.rv-message')?.textContent) && doc.activeElement === rv.querySelector('#rv-item-legend textarea'));
+      const lnote = rv.querySelector('#rv-item-legend textarea');
+      lnote.value = 'Under the title';
+      lnote.fire('input');
+      check('page: answering clears the message', rv.querySelector('.rv-message')?.textContent === '');
+      rv.querySelector('.rv-dock .rv-actions .btn').fire('click');
+      check('page: Accept remaining defaults picks the default of every open question', await until(() => RV.read(SRD, page.id).answers.columns?.pick === 'two'));
+      handBtn.fire('click');
+      const confirm = rv.querySelector('.rv-confirm');
+      check('page: Hand off asks first, naming what goes back with no answer', !confirm.hidden && confirm.textContent.includes('1 approval or check goes back with no answer: The sample data is backed up?Hand off now') && RV.read(SRD, page.id).status === 'open', confirm.textContent);
+      confirm.querySelector('.btn-primary').fire('click');
+      check('page: the hand-off sends what was typed, then hands off; the review turns read-only', await until(() => RV.read(SRD, page.id).status === 'handed-off' && rv.querySelectorAll('fieldset').length === 5 && rv.querySelectorAll('fieldset').every((f) => f.disabled)));
+      const final = RV.read(SRD, page.id);
+      check('page: every answer reached the file, and the defaults were chosen, not taken', final.answers.legend.note === 'Under the title' && final.answers.columns.pick === 'two' && !final.answers.columns.defaulted && final.handoff.defaulted.length === 0 && final.handoff.unanswered.join() === 's2-3');
+      check('page: drawn and answered without an error', errors.length === 0 && !rv.textContent.includes('could not be read'), errors.join(' | '));
+    } finally {
+      process.off('unhandledRejection', onRejection);
+      globalThis.fetch = realFetch;
+      for (const k of ['CSS', 'matchMedia', 'requestAnimationFrame']) delete globalThis[k];
+      if (saved.document === undefined) delete globalThis.document;
+      if (saved.window === undefined) delete globalThis.window;
+    }
+  }
+  await rsrv.close();
+
+  const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
+  check('the page loads reviews.css after app.css and has the Reviews tab, its view and the masthead pill', /href="app\.css">\s*<link rel="stylesheet" href="reviews\.css">/.test(html) && /data-view="reviews"/.test(html) && /id="view-reviews"/.test(html) && /id="review-pill"/.test(html));
+  const rcss = fs.readFileSync(path.join(HERE, 'web', 'reviews.css'), 'utf8');
+  check('reviews.css writes no colour of its own: every one is a theme token', !rcss.split('\n').some((l) => !l.trim().startsWith('/*') && /#[0-9A-Fa-f]{3,8}\b|rgba?\(/.test(l)) && /var\(--brand\)/.test(rcss));
+  check('no page file names the Instrument Serif face', fs.readdirSync(path.join(HERE, 'web')).filter((f) => /\.(css|js|html)$/.test(f)).every((f) => !/instrument serif/i.test(fs.readFileSync(path.join(HERE, 'web', f), 'utf8'))));
+  check('a session\'s card asks whether its review waits', /ctx\.reviewsWaiting\?\.\(s\.id\)/.test(fs.readFileSync(path.join(HERE, 'web', 'sessions.js'), 'utf8')));
+  const skill = fs.readFileSync(path.join(HERE, 'skills', 'agent-watch-review', 'SKILL.md'), 'utf8');
+  const fm = /^---\nname: agent-watch-review\ndescription: (.+)\n---\n/.exec(skill.replace(/\r\n/g, '\n'));
+  check('the skill opens with its name and a description of when to use it', !!fm && /decisions/.test(fm[1]) && /away/.test(fm[1]));
+  const example = /```json\n([\s\S]*?)\n```/.exec(skill.replace(/\r\n/g, '\n'));
+  check('the skill\'s example review validates', !!example && RV.validate(JSON.parse(example[1])).ok, example ? RV.validate(JSON.parse(example[1])).errors.join(' | ') : 'no json block');
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });

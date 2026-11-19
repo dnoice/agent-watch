@@ -1,0 +1,251 @@
+/*
+✒ Metadata
+    - Title: Agent Watch Reviews Styles (dd1 Tools Edition - v1.0)
+    - File Name: reviews.css
+    - Relative Path: web/reviews.css
+    - Artifact Type: stylesheet
+    - Version: 1.0.0
+    - Date: 11/19/2026
+    - Update: Thursday, November 19, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+      version: the Reviews view, the masthead's pill, the tab's count and a
+      session card's mark.
+
+✒ Description:
+    The look of the Reviews view in the page's own tokens: the list of
+    reviews, a review's sections, its questions as option cards, its
+    approvals and checks as segmented choices, the notes, and the dock that
+    holds the progress and the hand-off.
+
+✒ Key Features:
+    - Every colour from app.css's two theme blocks; none written here
+    - Option cards ringed in the brand colour when chosen, the default
+      badged; a chosen approval green, a flag amber, a deferral blue
+    - Each item's left edge says where it stands: answered, on its default,
+      flagged, or needing a note
+    - The dock beside the review from 1400 px, sticky under the masthead
+      with the sections' index; below that, sticky at the window's foot
+    - One column on a phone, nothing wider than the window at 390 px
+    - Focus rings on every choice; no motion under reduced motion
+
+✒ Other Important Information:
+    - Dependencies: app.css (its tokens and the shared card, button, pill
+      and badge rules), loaded after it
+    - Compatible platforms: current evergreen browsers (:has() for the
+      chosen option card)
+*/
+
+/* ---------- the masthead's pill and the tab's count ---------- */
+
+/* Reviews waiting on the person at the page: filled gold, so it reads apart from the outlined
+   Activity elsewhere pill beside it. */
+.rv-pill-wrap { display: inline-flex; min-width: 0; }
+.rv-pill {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 280px; padding: 4px 12px; border-radius: var(--r-full);
+  border: 1px solid var(--head-gold); background: var(--head-gold); color: var(--head-visor);
+  font: 600 0.6875rem var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+.rv-pill i { flex: none; font-size: 14px; }
+.rv-pill:hover { filter: brightness(1.08); }
+.rv-pill:focus-visible { outline-color: var(--head-text); }
+.tab-count {
+  min-width: 18px; padding: 0 5px; border-radius: var(--r-full); background: var(--brand); color: var(--bg-surface);
+  font: 600 0.625rem/16px var(--font-mono); text-align: center;
+}
+
+/* A session card whose session asked for decisions. */
+.sess-review {
+  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 1px 8px; border-radius: var(--r-full);
+  background: var(--brand-muted); color: var(--brand); font: 600 0.625rem/1.7 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.sess-review i { font-size: 13px; }
+
+/* ---------- shared ---------- */
+
+.status-pill.is-open { background: var(--brand-muted); color: var(--brand); border-color: transparent; }
+.status-pill.is-handed-off { background: var(--ok-muted); color: var(--ok); border-color: transparent; }
+.rv-bar { display: block; height: 4px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
+.rv-bar > span { display: block; height: 100%; width: 0; background: var(--brand); transition: width 0.4s var(--ease); }
+.rv-page .link-btn.plain { padding: 2px 6px; font: 500 0.75rem var(--font-body); }
+.rv-page .link-btn.plain:hover { border-color: var(--brand); }
+
+/* ---------- the list ---------- */
+
+.rv-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+.rv-none { grid-column: 1 / -1; }
+.rv-row {
+  position: relative; overflow: hidden; width: 100%; height: 100%; display: flex; flex-direction: column; gap: 7px;
+  padding: 12px 14px 12px 17px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-surface);
+  color: var(--fg-body); text-align: left; cursor: pointer; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.rv-row::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--border); }
+.rv-row.is-open::before { background: var(--brand); }
+.rv-row.is-handed-off::before { background: var(--ok); }
+.rv-row:hover { border-color: var(--brand); box-shadow: var(--shadow); }
+.rv-row.is-closed { opacity: 0.85; }
+.rv-row-top { display: flex; align-items: flex-start; gap: 10px; }
+.rv-row-title { flex: 1; min-width: 0; font: 600 0.9375rem/1.3 var(--font-body); color: var(--fg); overflow-wrap: anywhere; }
+.rv-row-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 0.8125rem; color: var(--fg-muted); }
+.rv-row-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: auto; font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); }
+.rv-closed { margin-top: 16px; }
+.rv-closed summary { margin-bottom: 10px; cursor: pointer; font: 600 0.6875rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); }
+
+/* ---------- one review ---------- */
+
+.rv-head .rv-back { margin: -4px 0 10px -6px; }
+.rv-title { font: 600 2rem/1.15 var(--font-heading); overflow-wrap: anywhere; }
+/* The title takes focus when a review opens, so a screen reader starts there; it is no control,
+   so it shows no ring. */
+.rv-title:focus { outline: none; }
+.rv-summary { white-space: pre-line; }
+.rv-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); overflow-wrap: anywhere; }
+.rv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.rv-sections { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rv-section .card-head h3:focus { outline: none; }
+.rv-sec-count { font: 500 0.6875rem var(--font-mono); white-space: nowrap; }
+.rv-blurb { margin: -4px 0 12px; color: var(--fg-muted); max-width: 90ch; white-space: pre-line; }
+.rv-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* An item: its legend and state on one row, then what it asks, its choices and its note. The
+   legend floats so it lays out as a grid item rather than in the fieldset's border. */
+.rv-item {
+  margin: 0; min-width: 0; padding: 12px 14px 14px 15px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px;
+  border: 1px solid var(--border-muted); border-left: 3px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface);
+  scroll-margin-top: calc(var(--masthead-h, 0px) + 16px); scroll-margin-bottom: 160px;
+}
+.rv-item > * { grid-column: 1 / -1; }
+.rv-item > .rv-legend { grid-column: 1; }
+.rv-item > .rv-item-side { grid-column: 2; }
+.rv-item.is-answered { border-left-color: var(--ok); }
+.rv-item.is-default { border-left-color: var(--brand); }
+.rv-item.is-flagged { border-left-color: var(--warn); }
+.rv-item.is-needs { border-left-color: var(--bad); }
+.rv-legend { float: left; display: flex; align-items: baseline; gap: 8px; padding: 0; font: 600 1rem/1.35 var(--font-body); color: var(--fg); overflow-wrap: anywhere; }
+.rv-kind i { color: var(--brand); font-size: 17px; position: relative; top: 2px; }
+.rv-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.rv-state { font: 600 0.625rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-subtle); }
+.rv-item.is-answered .rv-state { color: var(--ok); }
+.rv-item.is-default .rv-state { color: var(--brand); }
+.rv-item.is-flagged .rv-state { color: var(--warn); }
+.rv-item.is-needs .rv-state { color: var(--bad); }
+.rv-saved { min-height: 1.2em; font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
+.rv-saved.is-saved { color: var(--ok); }
+.rv-saved.is-error { color: var(--bad); }
+.rv-why, .rv-detail { margin: 6px 0 0; max-width: 90ch; white-space: pre-line; }
+.rv-hint { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 0; max-width: 90ch; font-size: 0.75rem; color: var(--fg-muted); }
+.rv-hint i { flex: none; color: var(--brand); position: relative; top: 2px; }
+.rv-depends { margin: 6px 0 0; font-size: 0.75rem; color: var(--fg-muted); }
+.rv-links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; }
+.rv-links a { display: inline-flex; align-items: center; gap: 4px; color: var(--info); overflow-wrap: anywhere; }
+
+/* A question's options as cards; the one chosen ringed in the brand colour. */
+/* Options and notes stop at a reading width, so a note on a 2560 px screen is not a single line
+   a metre long. */
+.rv-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; max-width: 1080px; margin-top: 12px; }
+.rv-opt {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+}
+.rv-opt:hover { border-color: var(--brand); }
+.rv-opt.is-other { border-style: dashed; }
+.rv-opt:has(input:checked) { border-style: solid; border-color: var(--brand); background: var(--brand-muted); box-shadow: 0 0 0 1px var(--brand); }
+.rv-opt:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rv-opt input { flex: none; margin: 3px 0 0; accent-color: var(--brand); cursor: inherit; }
+.rv-opt-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rv-opt-label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rv-opt-label b { font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.rv-opt-detail { font-size: 0.75rem; color: var(--fg-muted); white-space: pre-line; overflow-wrap: anywhere; }
+.rv-item[disabled] .rv-opt { cursor: default; }
+.rv-item[disabled] .rv-opt:hover { border-color: var(--border); }
+.rv-item[disabled] .rv-opt:not(:has(input:checked)) { opacity: 0.6; }
+
+/* An approval's and a check's choices: a segmented row of radios, each one's colour its meaning. */
+.rv-seg { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; margin-top: 12px; padding: 2px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-card); }
+.rv-seg-opt { position: relative; display: inline-flex; }
+.rv-seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.rv-seg-opt span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--r-sm);
+  font: 500 0.8125rem var(--font-body); color: var(--fg-muted); pointer-events: none;
+}
+.rv-seg-opt:hover span { color: var(--fg); }
+.rv-seg-opt input:checked + span { font-weight: 600; background: var(--brand-muted); color: var(--brand); }
+.rv-seg-opt.is-approve input:checked + span, .rv-seg-opt.is-yes input:checked + span { background: var(--ok-muted); color: var(--ok); }
+.rv-seg-opt.is-flag input:checked + span, .rv-seg-opt.is-no input:checked + span { background: var(--warn-muted); color: var(--warn); }
+.rv-seg-opt.is-defer input:checked + span { background: var(--info-muted); color: var(--info); }
+.rv-seg-opt input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
+.rv-item[disabled] .rv-seg-opt input { cursor: default; }
+.rv-item[disabled] .rv-seg-opt:hover span { color: var(--fg-muted); }
+
+/* The note, saved as it is typed. */
+.rv-note { display: flex; align-items: flex-end; gap: 10px; max-width: 1080px; margin-top: 12px; }
+.rv-note-field { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rv-note-label { font: 600 0.625rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); }
+.rv-note-input {
+  width: 100%; min-height: 2.7em; resize: vertical; padding: 7px 10px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--fg); font: 400 0.8125rem/1.45 var(--font-body);
+}
+.rv-note-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-glow); }
+.rv-item.is-needs .rv-note-input { border-color: var(--bad); }
+.rv-item[disabled] .rv-note-input { resize: none; background: transparent; color: var(--fg-body); }
+.rv-clear { flex: none; }
+
+/* ---------- the dock: progress, defaults and the hand-off ---------- */
+
+.rv-dock { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rv-progress { margin: 0; font: 500 0.8125rem/1.45 var(--font-mono); color: var(--fg); }
+.rv-dock > .rv-bar { height: 6px; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-actions .btn { padding: 7px 14px; font-size: 0.8125rem; }
+.rv-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--brand); background: var(--brand-muted); }
+.rv-confirm p { margin: 0; }
+.rv-confirm-head { font-weight: 600; color: var(--fg); }
+.rv-confirm-line { font-size: 0.75rem; color: var(--fg-body); overflow-wrap: anywhere; }
+.rv-message { margin: 0; font-size: 0.75rem; color: var(--bad); }
+.rv-message:empty { display: none; }
+.rv-done { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--fg); }
+.rv-done i { flex: none; color: var(--ok); font-size: 18px; position: relative; top: 3px; }
+.rv-done-sub { margin: 0; font-size: 0.75rem; color: var(--fg-muted); overflow-wrap: anywhere; }
+.rv-nav h4.sub { margin-top: 4px; }
+.rv-index { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rv-page .rv-index-btn { width: 100%; justify-content: space-between; gap: 10px; text-align: left; color: var(--fg-body); }
+.rv-index-n { flex: none; font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); }
+.rv-index-n.is-done { color: var(--ok); }
+
+/* Wide: the dock in a column of its own beside the review, under the masthead as it scrolls. */
+@media (min-width: 1400px) {
+  .rv-body { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .rv-dock { position: sticky; top: calc(var(--masthead-h, 0px) + 16px); max-height: calc(100vh - var(--masthead-h, 0px) - 32px); overflow: auto; }
+}
+@media (min-width: 1800px) {
+  .rv-body { grid-template-columns: minmax(0, 1fr) 400px; }
+}
+/* Narrower: the dock rides the window's foot, with the progress and the two actions only. */
+@media (max-width: 1399px) {
+  .rv-dock { position: sticky; bottom: 0; z-index: 3; max-height: 70vh; overflow: auto; box-shadow: var(--pop-shadow); }
+  .rv-nav { display: none; }
+}
+/* A phone: the status over the title, items one column, and a dock that keeps to a strip: the
+   progress small, the two actions side by side, their words wrapping inside them. */
+@media (max-width: 600px) {
+  .rv-head .hero-head { flex-direction: column; gap: 8px; }
+  .rv-head .status-pill { order: -1; }
+  .rv-title { font-size: 1.5rem; }
+  .rv-item { padding: 10px 10px 12px 11px; grid-template-columns: minmax(0, 1fr); }
+  .rv-item > .rv-item-side { grid-column: 1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 4px; text-align: left; }
+  .rv-note { flex-direction: column; align-items: stretch; }
+  .rv-clear { align-self: flex-start; }
+  .rv-dock { gap: 8px; max-height: 60vh; padding: 10px 12px; }
+  .rv-progress { font-size: 0.6875rem; }
+  .rv-actions { flex-wrap: nowrap; }
+  .rv-actions .btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 6px 8px; font-size: 0.75rem; line-height: 1.25; text-align: center; white-space: normal; }
+  .rv-pill { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-bar > span, .rv-row, .rv-opt { transition: none; }
+}
