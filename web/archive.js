@@ -1,18 +1,21 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Archive View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Archive View (dd1 Tools Edition - v1.1)
  *     - File Name: archive.js
  *     - Relative Path: web/archive.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.1.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Each
+ *       row carries the run's identity line, its agents' labels in order,
+ *       so runs of one workflow are told apart.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the audit's archive stage (R03): every run of the
  *       project, paged and filtered by status, and a search over their
@@ -31,14 +34,17 @@
  *     - The index's progress while it builds, and runs whose files are gone
  *       marked as such
  *     - The query and the page are kept in the address
+ *     - Each run named with its identity line, from its agents' labels
  *
  * ✒ Other Important Information:
- *     - Dependencies: core.js; the server's /api/archive and /api/search
+ *     - Dependencies: core.js, board-model.js; the server's /api/archive and
+ *       /api/search
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------
  */
 
 import { $, el, icon, when, span, num, tokens, api } from './core.js';
+import { identityLine } from './board-model.js';
 
 const PAGE = 25;
 
@@ -64,7 +70,7 @@ export function createArchiveView(ctx) {
         }
       },
     },
-    el('td', {}, el('span', { class: 'run-title', text: e.title }), el('span', { class: 'run-id', text: `${e.id}${e.branch ? `  ·  ${e.branch}` : ''}` }),
+    el('td', {}, el('span', { class: 'run-title', text: e.title }), el('span', { class: 'run-ident', text: identityLine(e.labels, e.id), title: 'The run\'s agents, in the order they started' }), el('span', { class: 'run-id', text: `${e.id}${e.branch ? `  ·  ${e.branch}` : ''}` }),
       e.hits?.length ? el('ul', { class: 'hits' }, ...e.hits.map((h) => el('li', {}, el('b', { text: h.field }), ' ', h.text))) : null),
     el('td', { class: 'mono', text: e.name || '-' }),
     el('td', {}, el('span', { class: `status-pill is-${e.status}`, text: e.available === false ? `${e.status}, gone` : e.status })),

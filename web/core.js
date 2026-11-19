@@ -1,31 +1,30 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Helpers (dd1 Tools Edition - v1.3)
+ *     - Title: Agent Watch Page Helpers (dd1 Tools Edition - v1.4)
  *     - File Name: core.js
  *     - Relative Path: web/core.js
  *     - Artifact Type: javascript
- *     - Version: 1.3.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.4.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.4.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — One
+ *       clock for the whole page: every element with data-tick-from counts
+ *       up each second from one timer, paused while the tab is hidden, and
+ *       onTick() runs a view's own counters on the same beat; agoShort()
+ *       for a card's "4 min ago".
  *     - 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — how():
  *       an explanation as a closed How to read this list, one sentence a row.
  *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
  *       sourceOf(): a figure's source as the start of a sentence; whyText()
  *       reads Inferred from recent activity. rather than From the inferred
  *       from recent activity (inferred).
- *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — fill():
- *       replaces an element's children leaving out null and undefined, which
- *       replaceChildren would print as "null".
- *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, when the page became modules for its views: the element
- *       builder, the house date and time forms, the browser store, and a
- *       fetch that numbers its requests so an older answer is dropped.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     What every view of the page shares: building elements from data as
@@ -36,7 +35,10 @@
  * ✒ Key Features:
  *     - el(): elements with text, attributes and handlers; widths set through
  *       the CSSOM, since the page's policy refuses style attributes
- *     - when(), clock(), span(), ago(): the house forms for people
+ *     - when(), clock(), span(), ago(), agoShort(): the house forms for people
+ *     - One ticking clock: data-tick-from (and data-tick-to, data-tick-format
+ *       ago or quiet) on any element, and onTick() for anything else; one
+ *       timer for the page, stopped while the tab is hidden
  *     - whyText(): a provenance record as one sentence
  *     - api(): JSON from the service, numbered per key, the older answer
  *       dropped and the request it replaces cancelled
@@ -107,6 +109,15 @@ export function span(ms) {
 }
 
 export const ago = (ms) => (ms ? `${span(Date.now() - ms)} ago` : '-');
+/** A span in its largest unit, for a card's "4 min ago" or "quiet 6 min": seconds, minutes, or hours and minutes. */
+export function agoShort(ms) {
+  if (!(ms >= 0)) return '-';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h ${pad(m % 60)} min`;
+}
 export const num = (n) => (n || n === 0 ? Number(n).toLocaleString('en-US') : '-');
 export const gb = (b) => `${(b / 1024 ** 3).toFixed(1)} GB`;
 export const tokens = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)} M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)} K` : String(n || 0));
@@ -169,6 +180,51 @@ export async function api(key, pathname, params = {}) {
     if (err.name === 'AbortError' || seqs.get(key)?.seq !== seq) return undefined;
     throw err;
   }
+}
+
+/* ---------- one clock for the page ---------- */
+
+const tickers = new Set();
+let tickTimer = null;
+/** What a ticking element shows: the time since data-tick-from (to data-tick-to, when it has ended). */
+function tickText(n, t) {
+  const from = Number(n.dataset.tickFrom);
+  if (!from) return null;
+  const to = Number(n.dataset.tickTo) || t;
+  const f = n.dataset.tickFormat;
+  if (f === 'ago') return `${agoShort(to - from)} ago`;
+  if (f === 'quiet') return `quiet ${agoShort(to - from)}`;
+  return span(to - from);
+}
+function tick() {
+  const t = Date.now();
+  for (const n of document.querySelectorAll('[data-tick-from]')) {
+    const text = tickText(n, t);
+    if (text !== null && n.textContent !== text) n.textContent = text;
+  }
+  for (const fn of tickers) fn(t);
+}
+function startClock() {
+  if (tickTimer || typeof document === 'undefined' || document.hidden) return;
+  tickTimer = setInterval(tick, 1000);
+}
+/** Runs fn(now) each second with the page's one clock; returns a function that stops it. */
+export function onTick(fn) {
+  tickers.add(fn);
+  startClock();
+  return () => tickers.delete(fn);
+}
+if (typeof document !== 'undefined') {
+  startClock();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    } else {
+      tick();
+      startClock();
+    }
+  });
 }
 
 /** A status pill. */

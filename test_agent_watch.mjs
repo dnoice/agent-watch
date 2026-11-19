@@ -2,18 +2,26 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.13)
+ *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.14)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.13.1
- *     - Date: 11/16/2026
- *     - Update: Monday, November 16, 2026
+ *     - Version: 1.14.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the focus board: the identity line, the lanes and their counts,
+ *       Elsewhere and Follow activity from the page's model; against a
+ *       fixture of three projects, a registry and a fake process list,
+ *       running runs read in full with their latest action, the watch's
+ *       live and ended, a queued notification finishing its task, a Workflow
+ *       call named by its workflow, activity() and projectWork(), /api/state's
+ *       work, elsewhere and private, and the tabs' groups. 322 checks.
  *     - 1.13.1 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       from the first run in a cloud environment: ports from /proc,
  *       test scripts in a tests folder, and a background command from
@@ -1156,6 +1164,191 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const bgs = Object.fromEntries((rv.detail?.background || []).map((b) => [b.id, b.status]));
   check('a background command launched before the session\'s process started reads as stopped, a later one as running',
     bgs.bgold === 'stopped' && bgs.bgnew === 'running' && /1 background task running/.test(rv.detail?.now?.text || ''), JSON.stringify({ bgs, now: rv.detail?.now?.text }));
+}
+
+/* ---------- the focus board: a run's identity, the lanes, Elsewhere and Follow activity ---------- */
+
+{
+  const M = await import('./web/board-model.js');
+  check('a run\'s identity is its distinct agent labels in order, a step run again counted once',
+    M.identityLine(['build:P2b', 'review:P2b', 'review:P2b #2'], 'wf_1384104d-e84') === 'build:P2b · review:P2b');
+  check('a long identity is cut to what fits, the rest as +N',
+    M.identityLine(['build:P4a', 'build:P5', 'review:P4a', 'review:P5'], 'wf_x') === 'build:P4a · build:P5 · review:P4a +1'
+    && M.identityLine(['map:dd1-core-and-everything-else', 'map:designs-and-the-rest-of-it', 'map:dev'], 'wf_x') === 'map:dd1-core-and-everything-else +2');
+  check('a run with no agents is known by its short id', M.identityLine([], 'wf_1384104d-e84') === '1384104d-e84' && M.identityLine(null, 'wf_abcd') === 'abcd');
+  check('the picker reads name, runs and a live marker, and nothing about notices', M.pickerLabel({ name: 'Desktop', runs: 9 }, true) === 'Desktop · 9 runs · ● live' && M.pickerLabel({ name: 'K9', runs: 1 }, false) === 'K9 · 1 run');
+  const T = new Date(2026, 10, 19, 1, 48).getTime();
+  const NOON = new Date(2026, 10, 19, 15, 0).getTime();
+  check('Done reaches back to midnight, or twelve hours when that is longer, and says which',
+    M.doneSince(T) === T - 12 * 3600e3 && M.doneSince(NOON) === new Date(2026, 10, 19).getTime() && M.doneWord(M.doneSince(NOON), NOON) === 'today' && M.doneWord(M.doneSince(T), T) === 'in the last 12 h');
+  const agent = (id, label, status, extra = {}) => ({ id, label, phase: 'Build', status, quiet: false, last: T - 30000, latest: status === 'running' ? { t: T - 30000, kind: 'tool', tool: 'Bash', text: 'npm test' } : null, ...extra });
+  const phases = [{ title: 'Build', detail: 'make it', state: 'active' }, { title: 'Review', detail: 'check it', state: 'pending' }, { title: 'Integrate', detail: '', state: 'pending' }];
+  const st = {
+    project: { slug: 'A', name: 'Alpha' },
+    projects: [{ slug: 'A', name: 'Alpha', runs: 4, last: T }, { slug: 'B', name: 'Beta', runs: 2, last: T - 9e6 }, { slug: 'P', name: 'Client', runs: 1, last: T - 1e3 }],
+    runs: [
+      { id: 'wf_live-1', name: 'wave-3', title: 'wave-3', status: 'running', started: T - 3600e3, last: T - 30000, phases, agents: [agent('a1', 'build:P4b', 'running'), agent('a0', 'build:P4b #2', 'running', { latest: null })], totals: { tokens: 591000, tokensKind: 'output' } },
+      { id: 'wf_done-2', name: 'wave-2', title: 'wave-2', status: 'failed', started: T - 7200e3, ended: T - 3600e3, phases: [], agents: [agent('b1', 'build:P2b', 'done'), agent('b2', 'review:P2b', 'done')] },
+      { id: 'wf_done-1', name: 'wave-2', title: 'wave-2', status: 'completed', started: T - 9000e3, ended: T - 7300e3, phases: [], agents: [agent('c1', 'build:P2', 'done')] },
+      { id: 'wf_old-0', name: 'wave-1', title: 'wave-1', status: 'completed', started: T - 90000e3, ended: T - 80000e3, phases: [], agents: [] },
+    ],
+    work: {
+      since: M.doneSince(T),
+      items: [
+        { kind: 'agent', session: 's1', id: 'x1', label: 'Convert icon PDFs', background: true, type: 'general-purpose', status: 'running', quiet: true, started: T - 1200e3, last: T - 400e3, outTokens: 1200, latest: { t: T - 400e3, kind: 'edit', tool: 'Write', text: 'icons/a.svg' } },
+        { kind: 'shell', session: 's1', id: 'sh1', label: 'Serve the docs', status: 'running', started: T - 7200e3, last: T - 7000e3 },
+        { kind: 'agent', session: 's1', id: 'x2', label: 'Records pass', background: true, status: 'done', started: T - 3000e3, ended: T - 2000e3 },
+      ],
+    },
+    elsewhere: { B: { name: 'Beta', runs: 1, agents: 0, live: ['beta-run'], ended: null }, C: { name: 'Gamma', runs: 0, agents: 0, live: [], ended: T - 600e3 }, D: { name: 'Delta', runs: 0, agents: 0, live: [], ended: T - 5000e3 }, P: { name: 'Client', runs: 0, agents: 2, live: [], ended: null } },
+    private: ['P'],
+    attention: {},
+  };
+  const b = M.boardOf(st, T);
+  check('Live holds a card per running run and per running agent; a command silent for half an hour is folded',
+    b.live.length === 2 && b.live[0].kind === 'run' && b.live[1].kind === 'agent' && b.folded.length === 1 && b.folded[0].id === 'sh1' && b.counts.live === 3, JSON.stringify(b.counts));
+  const rc = b.live[0];
+  check('a run\'s card has its phase as "1 of 3", its agents going, its latest action and its tokens',
+    rc.phase?.title === 'Build' && rc.phase.index === 1 && rc.phase.of === 3 && rc.agents.length === 2 && rc.latest?.tool === 'Bash' && rc.tokens === 591000 && rc.identity === 'build:P4b' && rc.quiet === false);
+  check('an agent quiet for over five minutes is quiet on its card', b.live[1].quiet === true && b.live[1].identity === 'background agent · general-purpose · session s1');
+  check('Up next lists the live run\'s phases to come in order, and an agent started with nothing done yet',
+    b.next.length === 1 && b.next[0].steps.map((p) => `${p.title} ${p.index}/${p.of}`).join(',') === 'Review 2/3,Integrate 3/3' && b.next[0].waiting.join() === 'build:P4b #2' && b.counts.next === 3);
+  check('Done holds what finished since the boundary, newest first, a failure marked, older runs left to the Archive',
+    b.done.map((d) => d.id).join() === 'x2,wf_done-2,wf_done-1' && b.done[1].bad === true && b.done[2].bad === false && b.done[1].took === 3600e3 && b.done[1].agents === 2 && b.done[1].identity === 'build:P2b · review:P2b', JSON.stringify(b.done.map((d) => d.id)));
+  const away = M.elsewhereOf(st, T);
+  check('Elsewhere lists live projects first, then those done in the last hour; a private one never',
+    away.map((e) => e.slug).join() === 'B,C' && away[0].live === 1 && away[1].ended === T - 600e3, JSON.stringify(away));
+  check('Follow activity stays on the project it follows while its work goes on', M.followTarget(st, 'A') === 'A');
+  const quietA = { ...st, runs: st.runs.filter((r) => r.status !== 'running'), work: { since: 0, items: [] } };
+  check('Follow activity moves to a project with work going, never to a private one', M.followTarget(quietA, 'A') === 'B' && M.followTarget({ ...quietA, elsewhere: { P: st.elsewhere.P } }, 'A') === 'A');
+  check('with nothing going anywhere, Follow activity shows the project with the newest run', M.followTarget({ ...quietA, elsewhere: {}, private: ['A'] }, null) === 'B');
+}
+
+{
+  const BR = path.join(TMP, 'projects-board');
+  const BREG = path.join(TMP, 'registry-board');
+  const A = 'C--fixture-board-alpha';
+  const B = 'C--fixture-board-beta';
+  const PRIV = 'C--fixture-client-x';
+  const SA = '0b1c2d3e-1111-4222-8333-944455556666';
+  const SB = '0b1c2d3e-2222-4222-8333-944455556666';
+  const SC = '0b1c2d3e-3333-4222-8333-944455556666';
+  const ACWD = 'C:\\fixture\\board\\alpha';
+  const t0 = now - 60 * 60 * 1000;
+  const at = (ms) => iso(now - ms);
+  const said = (o) => line({ parentUuid: 'p', cwd: ACWD, ...o });
+  const SCRIPT9 = path.join(TMP, 'board-script.mjs');
+  write(SCRIPT9, "export const meta = { name: 'wave-nine', description: 'The board fixture', phases: [{ title: 'Build' }, { title: 'Review', detail: 'check it' }] }\n");
+  const OUT1 = path.join(TMP, 'tasks', 'sh1.output');
+  write(OUT1, 'serving\n');
+  fs.utimesSync(OUT1, new Date(now - 10 * 60000), new Date(now - 10 * 60000));
+  write(path.join(BR, A, `${SA}.jsonl`), [
+    said({ type: 'user', timestamp: at(50 * 60000), origin: { kind: 'human' }, message: { role: 'user', content: 'Build it' } }),
+    said({ type: 'assistant', timestamp: at(49 * 60000), message: { content: [{ type: 'tool_use', id: 'w1', name: 'Workflow', input: { scriptPath: SCRIPT9, args: {} } }] } }),
+    said({ type: 'user', timestamp: at(49 * 60000 - 1000), message: { content: [{ type: 'tool_result', tool_use_id: 'w1', content: `Workflow launched in the background. Task ID: wbg1\nRun ID: wf_board-001\nScript file: ${SCRIPT9}` }] } }),
+    said({ type: 'assistant', timestamp: at(40 * 60000), message: { content: [{ type: 'tool_use', id: 's1', name: 'Bash', input: { command: 'npm run docs', description: 'Serve the docs', run_in_background: true } }] } }),
+    said({ type: 'user', timestamp: at(40 * 60000 - 1000), message: { content: [{ type: 'tool_result', tool_use_id: 's1', content: `Command running in background with ID: sh1. Output is being written to: ${OUT1}. You will be notified when it completes.` }] } }),
+    said({ type: 'assistant', timestamp: at(30 * 60000), message: { content: [{ type: 'tool_use', id: 's2', name: 'Bash', input: { command: 'npm run build', description: 'Build the bundle', run_in_background: true } }] } }),
+    said({ type: 'user', timestamp: at(30 * 60000 - 1000), message: { content: [{ type: 'tool_result', tool_use_id: 's2', content: 'Command running in background with ID: sh2. Output is being written to: x.output' }] } }),
+    line({ type: 'queue-operation', operation: 'enqueue', timestamp: at(20 * 60000), sessionId: SA, content: '<task-notification>\n<task-id>sh2</task-id>\n<status>completed</status>\n<summary>Bundle built</summary>\n</task-notification>' }),
+    line({ type: 'queue-operation', operation: 'remove', timestamp: at(19 * 60000), sessionId: SA, content: '<task-notification>\n<task-id>sh2</task-id>\n<status>completed</status>\n</task-notification>' }),
+  ].join(''));
+  const SUB = path.join(BR, A, SA, 'subagents');
+  write(path.join(SUB, 'agent-run1.meta.json'), JSON.stringify({ agentType: 'general-purpose', description: 'Convert icon PDFs', requestShape: 'background' }));
+  write(path.join(SUB, 'agent-run1.jsonl'), [
+    line({ type: 'assistant', timestamp: at(15 * 60000), message: { usage: { output_tokens: 30 }, content: [{ type: 'text', text: 'Converting.' }] } }),
+    line({ type: 'assistant', timestamp: at(20000), message: { usage: { output_tokens: 20 }, content: [{ type: 'tool_use', id: 'r1', name: 'Bash', input: { command: 'inkscape a.pdf', description: 'Convert the first icon' } }] } }),
+  ].join(''));
+  write(path.join(SUB, 'agent-done1.jsonl'), line({ type: 'assistant', timestamp: at(2 * 3600e3), message: { content: [{ type: 'text', text: 'Records.' }] } }));
+  fs.utimesSync(path.join(SUB, 'agent-done1.jsonl'), new Date(now - 3600e3), new Date(now - 3600e3));
+  write(path.join(SUB, 'agent-done1.meta.json'), JSON.stringify({ agentType: 'general-purpose', description: 'Records pass', finished: true }));
+  fs.utimesSync(path.join(SUB, 'agent-done1.meta.json'), new Date(now - 3600e3), new Date(now - 3600e3));
+  write(path.join(SUB, 'agent-old1.jsonl'), line({ type: 'assistant', timestamp: at(40 * 3600e3), message: { content: [{ type: 'text', text: 'old' }] } }));
+  write(path.join(SUB, 'agent-old1.meta.json'), JSON.stringify({ description: 'Yesterday\'s work', finished: true }));
+  for (const f of ['agent-old1.jsonl', 'agent-old1.meta.json']) fs.utimesSync(path.join(SUB, f), new Date(now - 40 * 3600e3), new Date(now - 40 * 3600e3));
+  // The workflow run: running, its journal older than two runs that finished since.
+  const RUN9 = path.join(BR, A, SA, 'subagents', 'workflows', 'wf_board-001');
+  write(path.join(RUN9, 'journal.jsonl'), line({ type: 'started', agentId: 'bw1', phase: 'Build' }));
+  write(path.join(RUN9, 'agent-bw1.meta.json'), JSON.stringify({ description: 'build:P9', workflowPhase: 'Build' }));
+  write(path.join(RUN9, 'agent-bw1.jsonl'), line({ type: 'assistant', timestamp: at(5000), message: { usage: { output_tokens: 77 }, content: [{ type: 'tool_use', id: 'q1', name: 'Edit', input: { file_path: '/w/app.js' } }] } }));
+  for (const f of ['journal.jsonl', 'agent-bw1.meta.json']) fs.utimesSync(path.join(RUN9, f), new Date(t0), new Date(t0));
+  for (const [id, status] of [['wf_board-002', 'completed'], ['wf_board-003', 'failed']]) {
+    write(path.join(BR, A, SA, 'subagents', 'workflows', id, 'journal.jsonl'), line({ type: 'launched' }));
+    write(path.join(BR, A, SA, 'workflows', `${id}.json`), JSON.stringify({ runId: id, workflowName: 'wave-eight', status, startTime: now - 50 * 60000, durationMs: 40 * 60000, totalTokens: 10, totalToolCalls: 1, phases: [] }));
+  }
+  const agentIn = (slug, sid, cwd) => {
+    write(path.join(BR, slug, `${sid}.jsonl`), line({ type: 'user', cwd, timestamp: at(60000), message: { role: 'user', content: 'go' } }));
+    write(path.join(BR, slug, sid, 'subagents', 'agent-e1.meta.json'), JSON.stringify({ description: 'Elsewhere work', requestShape: 'background' }));
+    write(path.join(BR, slug, sid, 'subagents', 'agent-e1.jsonl'), line({ type: 'assistant', timestamp: at(10000), message: { content: [{ type: 'text', text: 'working' }] } }));
+  };
+  agentIn(B, SB, 'C:\\fixture\\board\\beta');
+  agentIn(PRIV, SC, 'C:\\fixture\\client-x');
+  write(path.join(BREG, '5001.json'), JSON.stringify({ pid: 5001, sessionId: SA, cwd: ACWD, startedAt: now - 3 * 3600e3, status: 'busy', statusUpdatedAt: now }));
+  write(path.join(BREG, '5002.json'), JSON.stringify({ pid: 5002, sessionId: SB, cwd: 'C:\\fixture\\board\\beta', startedAt: now - 3600e3, status: 'busy', statusUpdatedAt: now }));
+  write(path.join(BREG, '5003.json'), JSON.stringify({ pid: 5003, sessionId: SC, cwd: 'C:\\fixture\\client-x', startedAt: now - 3600e3, status: 'busy', statusUpdatedAt: now }));
+  const tasks = async (cmd) => (cmd === 'tasklist' ? ['5001', '5002', '5003'].map((p) => `"claude.exe","${p}","Console","1","9 K"`).join('\r\n') : '');
+
+  check('a Workflow call reads as its workflow, not its arguments as JSON',
+    toolSummary({ scriptPath: SCRIPT9, args: { a: 1 } }) === 'board-script' && toolSummary({ script: "export const meta = { name: 'dd1-wave-1' }\nphase('x')" }) === 'dd1-wave-1');
+  const bc = createCollector({ root: BR });
+  const bst = await bc.state(A);
+  const live9 = bst.runs.find((r) => r.id === 'wf_board-001');
+  check('a running run past the two newest is read in full, and its running agent carries its latest action',
+    bst.runs.indexOf(live9) === 2 && live9.status === 'running' && live9.deep === true && live9.totals.tokens === 77 && live9.agents[0].latest?.tool === 'Edit' && bst.runs[0].agents.every((a) => a.latest === null), JSON.stringify({ at: bst.runs.indexOf(live9), status: live9?.status, deep: live9?.deep, latest: live9?.agents[0]?.latest }));
+  const bw = createWatch({ collector: bc });
+  await bw.tick();
+  const att = bw.attention()[A];
+  check('the watch names a project\'s running runs and when its newest finished run ended', att.running === 1 && att.live.join() === 'wave-nine' && Math.abs(att.ended - (now - 10 * 60000)) < 2000, JSON.stringify(att));
+
+  const bs = createSessions({ root: BR, registryDir: BREG, collector: bc, platform: 'win32', execFn: tasks });
+  const sv = await bs.view({ session: SA });
+  const bgs = Object.fromEntries(sv.detail.background.map((x) => [x.id, x]));
+  check('a notification queued while Claude was busy finishes its task, once', bgs.sh2?.status === 'completed' && bgs.sh2.summary === 'Bundle built' && Math.abs(bgs.sh2.ended - (now - 20 * 60000)) < 2000 && sv.detail.feed.filter((e) => e.kind === 'notify').length === 1, JSON.stringify(bgs.sh2));
+  check('a background command keeps its output file; a workflow\'s task is named by its run', bgs.sh1?.output === OUT1 && bgs.wbg1?.label === 'wave-nine', JSON.stringify({ out: bgs.sh1?.output, wf: bgs.wbg1?.label }));
+  const act = await bs.activity({ since: now - 12 * 3600e3 });
+  check('activity() finds every project\'s subagents from their meta files, running while their session is open',
+    act.agents.some((x) => x.slug === B && x.status === 'running') && act.agents.some((x) => x.slug === PRIV && x.status === 'running') && !act.agents.some((x) => x.id === 'old1'));
+  const pw = await bs.projectWork(A, { since: now - 12 * 3600e3 });
+  const by = Object.fromEntries(pw.items.map((x) => [x.id, x]));
+  check('projectWork(): a running agent with its output tokens and latest action', by.run1?.status === 'running' && by.run1.outTokens === 50 && by.run1.latest?.tool === 'Bash' && by.run1.background === true && by.run1.quiet === false, JSON.stringify(by.run1));
+  check('projectWork(): a finished agent with when it began and ended; one from yesterday left out', by.done1?.status === 'done' && Math.abs(by.done1.started - (now - 2 * 3600e3)) < 2000 && Math.abs(by.done1.ended - (now - 3600e3)) < 2000 && !by.old1, JSON.stringify(by.done1));
+  check('projectWork(): commands, quiet once their output stops growing, finished ones with their end; no workflow task',
+    by.sh1?.kind === 'shell' && by.sh1.status === 'running' && by.sh1.quiet === true && by.sh2?.status === 'completed' && !by.wbg1, JSON.stringify({ sh1: by.sh1, sh2: by.sh2 }));
+
+  const SDIR = path.join(TMP, 'state-board');
+  write(path.join(SDIR, 'private.json'), JSON.stringify({ projects: [PRIV, '../not a slug'] }));
+  const bsrv = await startServer({ port: 0, root: BR, token: 'tok-b', version: VERSION, stateDir: SDIR, indexDelayMs: 60000, watch: false, registryDir: BREG, sessionOpts: { platform: 'win32', execFn: tasks } });
+  const bstate = JSON.parse((await get(bsrv.port, `/api/state?project=${A}`)).body);
+  check('/api/state carries the project\'s own work with the boundary of its Done lane', bstate.work?.since <= now - 12 * 3600e3 + 5000 && bstate.work.items.some((x) => x.id === 'run1' && x.outTokens === 50) && bstate.work.items.some((x) => x.id === 'sh1'));
+  check('/api/state carries the other projects with work going, and never a private one', bstate.elsewhere?.[B]?.agents === 1 && bstate.elsewhere[B].name === 'beta' && !bstate.elsewhere[PRIV] && !bstate.elsewhere[A], JSON.stringify(bstate.elsewhere));
+  check('private.json names the projects kept private, slugs only', JSON.stringify(bstate.private) === JSON.stringify([PRIV]));
+  write(path.join(SDIR, 'private.json'), '{ not json');
+  fs.utimesSync(path.join(SDIR, 'private.json'), new Date(now + 5000), new Date(now + 5000));
+  const broken = JSON.parse((await get(bsrv.port, `/api/state?project=${A}`)).body);
+  const after = JSON.parse((await get(bsrv.port, `/api/state?project=${A}`)).body);
+  check('a private.json that is not JSON keeps nothing private and is counted as malformed, once', broken.private.length === 0 && after.health.malformed.private === 1, JSON.stringify({ p: broken.private, m: after.health.malformed }));
+  await bsrv.close();
+  bc.close();
+
+  const { elsewhereOf: railOf, doneSince } = await import('./lib/server.mjs');
+  const rail = railOf({ shown: 'S', agents: [{ slug: 'Q', status: 'running', label: 'q1' }, { slug: 'R', status: 'done', ended: now - 30 * 60000 }, { slug: 'H', status: 'running', label: 'h' }, { slug: 'S', status: 'running', label: 's' }, { slug: 'O', status: 'done', ended: now - 2 * 3600e3 }],
+    attention: { Q: { running: 2, live: ['q-run'], ended: null, name: 'Queue' }, T: { running: 0, ended: now - 5 * 60000, name: 'Tee' } }, hidden: ['H'], now });
+  check('the server\'s rail merges the watch\'s runs with the agents, skipping the project shown, private ones and old news',
+    rail.Q?.runs === 2 && rail.Q.agents === 1 && rail.Q.live.join() === 'q-run,q1' && rail.R?.ended === now - 30 * 60000 && rail.T?.name === 'Tee' && !rail.H && !rail.S && !rail.O, JSON.stringify(rail));
+  check('the server and the page agree where Done begins', doneSince(new Date(2026, 10, 19, 1, 48).getTime()) === (await import('./web/board-model.js')).doneSince(new Date(2026, 10, 19, 1, 48).getTime()));
+
+  const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
+  check('Live reads as Now and leads its group with Sessions; the analysis views sit in a group of their own',
+    /<div class="views-group views-home"[^>]*>\s*<button type="button" data-view="live">[\s\S]*?Now<\/button>\s*<button type="button" data-view="sessions">/.test(html)
+    && /<div class="views-group views-tools"[\s\S]*?data-view="insights"[\s\S]*?data-view="archive"/.test(html)
+    && ['insights', 'investigate', 'timeline', 'tests', 'files', 'profile', 'handoff', 'compare', 'archive'].every((v) => html.includes(`data-view="${v}"`)));
+  check('the board leads the Live view: lanes are lists under headings, the counts announced politely',
+    /<main class="page live-page" id="view-live">\s*<div class="live-main">\s*<section class="card board"/.test(html)
+    && /<h3[^>]*id="lane-live-title"[\s\S]*?<ul class="lane-list" id="lane-live">/.test(html) && /id="lane-next-title"[\s\S]*?<ol class="lane-list" id="lane-next">/.test(html)
+    && /id="lane-done-title"[\s\S]*?<ul class="lane-list" id="lane-done">/.test(html) && /id="board-counts" aria-live="polite"/.test(html));
+  check('a project chosen is kept in the address and the store; Follow activity is the menu\'s first choice',
+    /p\.set\('project', ui\.project\)/.test(app) && /store\.set\('project', slug\)/.test(app) && /el\('option', \{ value: FOLLOW/.test(app) && !/unreadFor\(p\.slug\)/.test(app));
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });

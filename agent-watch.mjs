@@ -2,18 +2,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.13)
+ *     - Title: Agent Watch (dd1 Tools Edition - v1.14)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.13.1
- *     - Date: 11/16/2026
- *     - Update: Monday, November 16, 2026
+ *     - Version: 1.14.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.14.0, the focus board: the page opens on what is live, next and
+ *       done in the project chosen, which stays chosen, with the other
+ *       projects' work on a rail beside it; private.json in the state folder
+ *       keeps a project off that rail. The command line is unchanged.
  *     - 1.13.1 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.13.1, from the first run inside a cloud environment.
  *     - 1.13.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
@@ -157,7 +162,8 @@
  *     - Compatible platforms: Windows 11 (primary); macOS and Linux
  *     - State: %LOCALAPPDATA%\agent-watch on Windows, ~/.local/state/
  *       agent-watch elsewhere, or AGENT_WATCH_STATE (state.json with the
- *       pid, port and stop token; agent-watch.log), outside the checkout
+ *       pid, port and stop token; agent-watch.log; private.json, the
+ *       projects kept off the page's Elsewhere rail), outside the checkout
  *     - Security: listens on 127.0.0.1 only and answers a Host of
  *       127.0.0.1, localhost or a name given with --allow-host; it reads
  *       Claude's transcripts, which hold prompts and tool output
@@ -181,7 +187,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.13.1';
+export const VERSION = '1.14.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

@@ -1,18 +1,26 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.12)
+ *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.14)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.12.0
- *     - Date: 11/16/2026
- *     - Update: Monday, November 16, 2026
+ *     - Version: 1.14.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       focus board heads the Live view, called Now in the tabs. The project
+ *       chosen stays chosen, kept in the address and this browser; Follow
+ *       activity, first in the menu, moves to the project with work going.
+ *       The menu reads name, runs and a live marker. A run is told apart by
+ *       its agents' labels in the Runs table; the run's clock and a running
+ *       run's Took tick on the page's one clock; projects kept private stay
+ *       out of Follow activity and the live marker.
  *     - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Sessions view joins the views; openRun() opens a run in the Live view
  *       of its own project, so a session's workflow is one click away; the
@@ -20,70 +28,41 @@
  *     - 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
  *       fitBrand() sets the line to the name's width and lets its words and
  *       arrows spread across it.
- *     - 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
- *       fitBrand(): tracks the line under the name to the name's measured
- *       width, again once the fonts load.
- *     - 1.11.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Insights view registered.
- *     - 1.10.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Started cell names a resumed run's resume.
- *     - 1.9.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Live
- *       view's pass: the eyebrow names the workflow; the status sentence with
- *       its icon; wide figures take two cells; the agent count in Activity's
- *       head; only new events flash; FAIL lines carry their full text as a
- *       tooltip.
- *     - 1.8.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Live and
- *       the time of the last answer are drawn into the pill beside the name,
- *       with the state in its tooltip.
- *     - 1.6.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Profile and Handoff views join.
- *     - 1.5.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Tests, Files and Compare views join.
- *     - 1.4.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Timeline view and the notices bell join; a phase in the rail opens
- *       the timeline at its start; the project picker marks projects with a
- *       run going or unread notices.
- *     - 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Investigate view joins the views; every failure in the Live feed has
- *       an Investigate button.
- *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
- *       module now, with views: Live and the Archive (R03), chosen from a
- *       tab bar, and the view, run and agent kept in the address so a link
- *       opens the same place. The helpers moved to core.js. The runs table
- *       says how many runs there are and opens the archive.
- *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run's
- *       status, totals and test logs say where they came from; tool calls
- *       show their result and duration; commits read as confirmed of tried;
- *       the trunk is named; the status bar shows the health register. A
- *       newer poll cancels an older one, whose answer is dropped (F07).
- *     - 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     Polls /api/state and draws it, and switches between the page's views.
- *     Live is the run in focus with its phase rail, its agents' actions, the
- *     side cards and the latest runs; the other views each draw one question
- *     about a run or about every run. The project and the theme are kept in
- *     this browser; the view, run and agent are kept in the address.
+ *     Live opens on the focus board (what is live, next and done in the
+ *     project), then the run in focus with its phase rail, its agents'
+ *     actions, the side cards and the latest runs; the other views each draw
+ *     one question about a run or about every run. The project is kept in
+ *     the address and this browser, the theme in this browser, and the view,
+ *     run and agent in the address.
  *
  * ✒ Key Features:
  *     - Polls every 2.5 s while the page is visible, and not at all while
  *       it is hidden; a failed poll says so in the header and the status bar
  *     - A newer poll cancels an older one, whose answer is dropped
  *     - Every text from a transcript goes in as text, never as HTML
- *     - The clock of a running run ticks each second between polls
- *     - The address holds the view and the run: #view=archive, #run=wf_...;
- *       the Sessions view adds the session, lane and scope
+ *     - The clock of a running run ticks each second between polls, on the
+ *       page's one clock
+ *     - The address holds the project, the view and the run:
+ *       #project=<slug>, #view=archive, #run=wf_...; the Sessions view adds
+ *       the session, lane and scope
+ *     - A project chosen is pinned: the page never moves to another by
+ *       itself; Follow activity is the one choice that moves
  *     - Dates month/day/year, times on the 12-hour clock
  *
  * ✒ Other Important Information:
- *     - Dependencies: index.html's elements, core.js, the views' modules, the
- *       server's /api/state
+ *     - Dependencies: index.html's elements, core.js, board.js,
+ *       board-model.js, the views' modules, the server's /api/state
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------
  */
 
 import { $, el, fill, icon, when, clock, span, ago, num, gb, tokens, whyText, sourceOf, store, api } from './core.js';
+import { createBoard } from './board.js';
+import { followTarget, pickerLabel, liveIn, identityLine } from './board-model.js';
 import { createArchiveView } from './archive.js';
 import { createInvestigateView } from './investigate.js';
 import { createTimelineView } from './timeline.js';
@@ -97,9 +76,16 @@ import { createHandoffView } from './handoff.js';
 import { createSessionsView } from './sessions.js';
 
 const POLL_MS = 2500;
+/** The project menu's first choice, and its value in the address and the store. */
+const FOLLOW = 'follow';
+const SLUG = /^[\w.-]{1,200}$/;
+const kept = store.get('project');
 
 const ui = {
-  project: store.get('project'),
+  // A project chosen is pinned; Follow activity is the one choice that moves on its own.
+  follow: kept === FOLLOW,
+  project: kept && kept !== FOLLOW && SLUG.test(kept) ? kept : null,
+  followed: null,
   run: null,
   agent: null,
   view: 'live',
@@ -117,6 +103,12 @@ const ui = {
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   ui.params = p;
+  const pj = p.get('project');
+  if (pj === FOLLOW) ui.follow = true;
+  else if (pj && SLUG.test(pj)) {
+    ui.follow = false;
+    ui.project = pj;
+  }
   ui.view = views[p.get('view')] ? p.get('view') : 'live';
   const run = p.get('run');
   ui.run = /^wf_[\w-]{4,64}$/.test(run || '') ? run : null;
@@ -124,10 +116,12 @@ function readHash() {
 }
 function writeHash(replace = false) {
   const p = new URLSearchParams();
+  if (ui.follow) p.set('project', FOLLOW);
+  else if (ui.project) p.set('project', ui.project);
   if (ui.view !== 'live') p.set('view', ui.view);
   if (ui.run) p.set('run', ui.run);
   if (ui.agent) p.set('agent', ui.agent);
-  for (const [k, v] of ui.params) if (!['view', 'run', 'agent'].includes(k) && v) p.set(k, v);
+  for (const [k, v] of ui.params) if (!['project', 'view', 'run', 'agent'].includes(k) && v) p.set(k, v);
   const h = p.toString() ? `#${p}` : '';
   if (h === location.hash || (!h && !location.hash)) return;
   if (replace) history.replaceState(null, '', h || location.pathname);
@@ -165,13 +159,35 @@ $('theme').addEventListener('click', () => {
 
 /* ---------- polling ---------- */
 
+/** The project to ask for: the one pinned, or the one Follow activity follows now. */
+const asked = () => (ui.follow ? ui.followed : ui.project);
+
 async function poll() {
   try {
-    const body = await api('state', '/api/state', { project: ui.project, run: ui.run });
+    const body = await api('state', '/api/state', { project: asked(), run: ui.run });
     if (body === undefined) return;
     ui.state = body;
     ui.lastOk = Date.now();
     $('foot-error').textContent = '';
+    if (ui.follow) {
+      // Follow activity: move when the work moves, and stay while it goes on where it is.
+      const target = followTarget(body, ui.followed || body.project?.slug || null);
+      // Asked for already and answered with another (a project gone from disk): stay with the answer.
+      if (target && target !== body.project?.slug && target !== asked()) {
+        ui.followed = target;
+        ui.run = null;
+        ui.agent = null;
+        ui.feedKey = '';
+        writeHash(true);
+        poll();
+        return;
+      }
+      ui.followed = body.project?.slug || null;
+    } else if (!ui.project && body.project?.slug) {
+      // Nothing chosen yet: the service's own project is shown, and the page stays on it.
+      ui.project = body.project.slug;
+      writeHash(true);
+    }
     draw();
   } catch (err) {
     $('pulse').className = 'pulse is-error';
@@ -202,6 +218,8 @@ function draw() {
   drawFoot(s);
   const v = views[ui.view];
   v.onState?.(s);
+  // The Elsewhere rail and its pill in the masthead follow the state whatever view is open.
+  if (ui.view !== 'live') board.rail(s);
 }
 
 function drawFoot(s) {
@@ -221,18 +239,19 @@ function drawFoot(s) {
 function drawHeader(s) {
   const sel = $('project');
   const want = s.project?.slug || '';
-  // Each project with what needs attention: a run going, notices not yet read.
-  const label = (p) => {
-    const a = s.attention?.[p.slug];
-    const unread = notices.unreadFor(p.slug);
-    return `${p.name} (${p.runs} runs)${a?.running ? ` · ${a.running} running` : ''}${unread ? ` · ${unread} new` : ''}`;
-  };
-  const opts = s.projects.map((p) => `${p.slug}|${label(p)}`).join(';');
+  // Each project: its name, its runs, and a live marker while something runs in it. A private
+  // project keeps its place in the menu but raises no marker.
+  const hidden = new Set(s.private || []);
+  const label = (p) => pickerLabel(p, !hidden.has(p.slug) && liveIn(s, p.slug) > 0);
+  const followLabel = ui.follow && s.project ? `Follow activity · ${s.project.name}` : 'Follow activity';
+  const opts = `${followLabel};${s.projects.map((p) => `${p.slug}|${label(p)}`).join(';')}`;
   if (sel.dataset.opts !== opts) {
-    sel.replaceChildren(...s.projects.map((p) => el('option', { value: p.slug, text: label(p) })));
+    fill(sel, el('option', { value: FOLLOW, text: followLabel }), s.projects.map((p) => el('option', { value: p.slug, text: label(p) })));
     sel.dataset.opts = opts;
   }
-  if (sel.value !== want) sel.value = want;
+  const value = ui.follow ? FOLLOW : want;
+  if (sel.value !== value) sel.value = value;
+  sel.title = ui.follow ? `Following activity: now ${s.project?.name || 'no project'}` : `Pinned to ${s.project?.name || 'no project'}`;
   $('pulse').className = 'pulse is-live';
   $('pulse-text').textContent = 'Live';
   $('pulse-time').textContent = clock(s.now);
@@ -257,6 +276,7 @@ const live = {
   panel: 'view-live',
   onState(s) {
     const run = s.runs.find((r) => r.id === s.focus) || null;
+    board.draw(s);
     drawRun(run, s);
     drawActivity(run);
     drawBranch(s, run);
@@ -301,10 +321,12 @@ function drawRun(run, s) {
     o && o.tests ? ['Test runs', `${num(o.testsPassed)} passed, ${num(o.testsFailed)} failed${o.testsUnknown ? `, ${num(o.testsUnknown)} unread` : ''}`, 'From each test command\'s output, read by the adapters for the house suites, TAP, pytest, Jest and Mocha.'] : null,
   ].filter(Boolean);
   // A figure too long for one grid cell (the branch with its base, the test tally) takes two.
-  $('run-facts').replaceChildren(...facts.map(([k, v, tip]) => el('div', { title: tip || null, class: v && v.length > 18 ? 'is-wide' : null }, el('dt', { text: k }), el('dd', k === 'Elapsed' ? { id: 'elapsed' } : { text: v }))));
+  // The elapsed figure counts on the page's one clock; an ended run's stops at its end.
+  const end = run.status === 'running' ? null : (run.ended || run.last);
+  const elapsed = { id: 'elapsed', 'data-tick-from': String(run.started || ''), 'data-tick-to': end ? String(end) : null, text: span((end || Date.now()) - run.started) };
+  $('run-facts').replaceChildren(...facts.map(([k, v, tip]) => el('div', { title: tip || null, class: v && v.length > 18 ? 'is-wide' : null }, el('dt', { text: k }), el('dd', k === 'Elapsed' ? elapsed : { text: v }))));
   const w = run.why;
   $('run-why').replaceChildren(...(w ? [icon(w.basis === 'inferred' ? 'question' : 'info'), `Status ${sourceOf(w)}: ${w.note}${/[.!?]$/.test(w.note || '') ? '' : '.'}`] : []));
-  tick();
   $('rail').replaceChildren(...run.phases.map((p) => {
     const own = run.agents.filter((a) => p.agents.includes(a.id));
     const meta = own.length ? `${own.map((a) => a.label).join(', ')} · ${span((p.state === 'active' ? Date.now() : p.end) - p.start)}` : '';
@@ -318,16 +340,6 @@ function drawRun(run, s) {
       dot, title, el('p', { class: 'step-detail', text: p.detail || '' }), el('p', { class: 'step-meta', text: meta }));
   }));
 }
-
-function tick() {
-  const s = ui.state;
-  const run = s && s.runs.find((r) => r.id === s.focus);
-  const e = $('elapsed');
-  if (!run || !e) return;
-  const end = run.status === 'running' ? Date.now() : (run.ended || run.last);
-  e.textContent = span(end - run.started);
-}
-setInterval(tick, 1000);
 
 const KIND_ICON = { say: 'chat-teardrop-text', tool: 'terminal-window', read: 'magnifying-glass', edit: 'pencil-simple-line', test: 'flask', commit: 'git-commit', error: 'warning-octagon' };
 const STATUS_ICON = { ok: 'check', error: 'x', pending: 'dots-three' };
@@ -464,11 +476,11 @@ function drawRuns(s) {
       }
     },
   },
-  el('td', {}, el('span', { class: 'run-title', text: r.title }), el('span', { class: 'run-id', text: r.id })),
+  el('td', {}, el('span', { class: 'run-title', text: r.title }), el('span', { class: 'run-ident', text: identityLine(r.agents.map((a) => a.label), r.id), title: 'The run\'s agents, in the order they started' }), el('span', { class: 'run-id', text: r.id })),
   el('td', { class: 'mono', text: r.name || '-' }),
   el('td', {}, el('span', { class: `status-pill is-${r.status}${r.why?.basis === 'inferred' ? ' is-inferred' : ''}`, text: r.status, title: whyText(r.why) })),
   el('td', { class: 'mono', text: when(r.started) }),
-  el('td', { class: 'num', text: r.status === 'running' ? span(Date.now() - r.started) : span((r.ended || r.last) - r.started) }),
+  el('td', r.status === 'running' ? { class: 'num', 'data-tick-from': String(r.started), text: span(Date.now() - r.started) } : { class: 'num', text: span((r.ended || r.last) - r.started) }),
   el('td', { class: 'num', text: String(r.agents.length) }),
   el('td', { class: 'num', text: r.totals?.tokens === null || r.totals?.tokens === undefined ? '-' : tokens(r.totals.tokens), title: r.totals?.tokensKind === 'output' ? 'Output tokens' : 'Total tokens' }))));
 }
@@ -477,10 +489,25 @@ function choose(runId) {
   go('live', { run: runId });
 }
 
-$('project').addEventListener('change', (e) => {
-  ui.project = e.target.value;
-  store.set('project', ui.project);
+/** Pins the page to a project: chosen in the menu, by Switch, a notice or a run opened from Sessions. */
+function pin(slug) {
+  if (!slug || !SLUG.test(slug)) return;
+  ui.follow = false;
+  ui.followed = null;
+  ui.project = slug;
+  store.set('project', slug);
+  board.seen(slug);
   ui.feedKey = '';
+}
+
+$('project').addEventListener('change', (e) => {
+  const value = e.target.value;
+  if (value === FOLLOW) {
+    ui.follow = true;
+    ui.followed = ui.state?.project?.slug || null;
+    store.set('project', FOLLOW);
+    ui.feedKey = '';
+  } else pin(value);
   go(ui.view, { run: null });
 });
 $('open-archive').addEventListener('click', () => go('archive'));
@@ -489,15 +516,25 @@ $('open-archive').addEventListener('click', () => go('archive'));
 
 /** Opens a run in the Live view of its own project, which may not be the project chosen now. */
 function openRun(slug, run) {
-  if (slug && slug !== ui.project) {
-    ui.project = slug;
-    store.set('project', slug);
-    ui.feedKey = '';
-  }
+  if (slug && slug !== asked()) pin(slug);
   go('live', { run });
 }
 
-const ctx = { ui, go, poll: () => poll(), state: () => ui.state, openRun };
+const ctx = {
+  ui,
+  go,
+  poll: () => poll(),
+  state: () => ui.state,
+  openRun,
+  pin: (slug) => {
+    pin(slug);
+    go('live', { run: null });
+  },
+  setProject: pin,
+  // A board card's run: shown in the detail, or the live run followed again when it is the live one.
+  choose: (id) => choose(id === ui.state?.current ? null : id),
+};
+const board = createBoard(ctx);
 const notices = createNotices(ctx);
 const views = {
   live,
@@ -529,10 +566,10 @@ for (const b of document.querySelectorAll('#views [data-view]')) {
   b.addEventListener('click', () => go(b.dataset.view, { run: ui.run }));
 }
 window.addEventListener('hashchange', () => {
-  const before = ui.run;
+  const before = `${ui.run}|${asked()}|${ui.follow}`;
   readHash();
   showView();
-  if (before !== ui.run) poll();
+  if (before !== `${ui.run}|${asked()}|${ui.follow}`) poll();
 });
 
 /* ---------- the name and its line ---------- */
@@ -557,6 +594,15 @@ function fitBrand() {
 }
 fitBrand();
 document.fonts?.ready.then(fitBrand);
+
+/** The masthead's height, so a section scrolled to stops below it rather than under it. */
+function mastheadHeight() {
+  const h = document.querySelector('.masthead')?.getBoundingClientRect().height || 0;
+  document.documentElement.style.setProperty('--masthead-h', `${Math.round(h)}px`);
+}
+mastheadHeight();
+window.addEventListener('resize', mastheadHeight);
+document.fonts?.ready.then(mastheadHeight);
 
 readHash();
 showView();

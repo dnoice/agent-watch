@@ -1,17 +1,22 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (dd1 Tools Edition - v1.13)
+    - Title: Agent Watch Readme (dd1 Tools Edition - v1.14)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.13.1
-    - Date: 11/16/2026
-    - Update: Monday, November 16, 2026
+    - Version: 1.14.0
+    - Date: 11/19/2026
+    - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The focus
+      board (Live, Up next, Done), the Elsewhere rail and its pill, a pinned
+      project and Follow activity, the identity line, the tabs' groups and
+      the wide layout; private.json in State; where the board's figures come
+      from, its limits and the new files.
     - 1.13.1 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — What counts
       as a test run and when a commit stays unconfirmed, background
       commands across a restart, and the test ports from /proc on Linux.
@@ -89,10 +94,11 @@
 Follow Claude Code as it works. The Sessions view shows every terminal session open on the
 machine and what each is doing this second: the person's prompts, Claude's replies and every
 tool call, the subagents it started, the commands it left running in the background, its turns
-and its cost. The Live view shows a workflow run in progress: its phases, its agents, what the
-running agent is doing tool call by tool call, the commits on its branch, its latest test logs
-and the machine's load. Every earlier run of the project is listed below it and can be opened
-the same way.
+and its cost. The Live view, Now in the tabs, opens on the project chosen: what is live in it,
+what comes next and what is done, with the other projects' work on a rail beside it. Under that
+it shows a workflow run in detail: its phases, its agents, what the running agent is doing tool
+call by tool call, the commits on its branch, its latest test logs and the machine's load. Every
+earlier run of the project is listed below it and can be opened the same way.
 
 It reads what Claude Code already writes to disk. It changes nothing, and it listens on
 127.0.0.1 only.
@@ -186,7 +192,36 @@ well. It still listens on 127.0.0.1 only.
   service's state (Live with a beating green dot and the time of the last answer, red as Not
   answering when it stops), the CPU and memory meters, the notices bell, and the theme switch
   between Parchment and Sentinel. The header and the view tabs stay at the top together as the
-  page scrolls.
+  page scrolls, except on a phone.
+- **The project**: each project in the menu reads its name, its runs and `● live` while
+  something runs in it. A project chosen is pinned: it is kept in the address (`#project=<slug>`)
+  and in this browser, and the page never moves to another by itself. **Follow activity**, the
+  menu's first choice, is the one that moves: it shows the project with work going, stays there
+  while that work goes on, and with nothing going anywhere shows the project with the newest run.
+  When a project that had nothing going starts something, an **Activity elsewhere** pill appears
+  beside the menu until it is clicked; it never switches the page.
+- **The board**, at the top of the Live view: a line naming the project and counting what is
+  live, up next and done, then three lanes, side by side from 1280 px wide and stacked below
+  that. **Live** has a card for each running workflow run and each running subagent or
+  background command of the project's sessions: its name and identity line, the phase it is in
+  (`Build · 1 of 3`), the agents going, its clock ticking each second, its output tokens (green
+  for a moment as they grow), and its latest action with how long ago. A card whose agents have
+  written nothing for five minutes turns quiet: its dot stops beating and it says `quiet 6 min`.
+  A run's card shows that run below and scrolls to it; an agent's or a command's opens it in
+  Sessions. A background command with no word for half an hour folds into one line. **Up next**
+  lists each live run's phases still to come, in order, and any agent started with nothing done
+  yet. **Done** lists the runs, agents and commands that finished since midnight, or in the last
+  twelve hours when that reaches further back, newest first: outcome, identity line, when it
+  ended, how long it took and its agents, failed, killed, unfinished and stopped ones in red.
+  Eight show, the rest one click away, and **Earlier runs in the Archive** opens the Archive.
+- **A run's identity line**: its agents' labels in the order they started, such as
+  `build:P2b · review:P2b`, cut with `+N` when long, else its short id, so three runs of one
+  workflow are told apart. It is on the board, in the Runs table and in the Archive.
+- **Elsewhere**: every other project with work going, or work that ended in the last hour, each
+  with `1 live` and what runs there, or `done 12 min ago`, and a **Switch** button. A project
+  that starts something while the page is open is marked new. It sits under the board, and in a
+  column of its own on the right from 1800 px wide, where the page widens to 2400 px with the
+  side cards beside the run.
 - **The run**: the run's title (from the workflow's arguments, such as the piece or tab it
   builds), its workflow name and description, then its figures in a panel of aligned cells: its
   branch and base, when it started, the time it has taken, how many agents are done, tool calls
@@ -216,9 +251,10 @@ well. It still listens on 127.0.0.1 only.
 - **Runs**: the newest runs of the project, with how many there are in all. Choosing one shows
   it; choosing the live run again follows it. **Every run** opens the Archive.
 
-The tab bar under the header switches views:
+The tab bar under the header switches views. Now and Sessions come first; the views that look
+closer at one run follow in a quieter group:
 
-- **Live**: everything above.
+- **Now**: everything above. The address still calls it `live`, so old links keep working.
 - **Sessions**: everything Claude Code is doing on the machine, not only workflow runs. Across
   the top, a card for every open terminal session: its project, its name, its title, whether it
   is working or waiting for you (a ring breathes while it works), and how many agents and
@@ -311,6 +347,8 @@ The page polls every 2.5 seconds while it is visible and stops while its tab is 
 | A finished run | Its saved record, `<session>/workflows/<run>.json`: status, phases, arguments, totals, duration |
 | A resumed run | The same record, which Claude Code saves again with the resume as its start and totals for the resumed part only; the run's start is taken from its first agent, and its totals are summed from its transcripts once they are read |
 | A running run's phases | The workflow script named by the session transcript's Workflow call, whose `meta` block is read without running it |
+| The board's agents and commands | The project's sessions open now or written since the Done lane's start: each subagent's meta file (finished or not) and its transcript's modified time; a running one's transcript for its output tokens and latest action, a finished one's first line for its start. A command's launch result names its output file, whose modified time says when it last wrote. A notification queued while Claude was busy finishes its task when it is queued |
+| Elsewhere | The watchpoints' look at every project (runs going, when the newest finished) and every project's subagents, from their meta files and modified times alone |
 | Commits | `git log` in the repository the session ran in, through `execFile` with fixed arguments |
 | Test ports | `netstat -ano` on Windows; on Linux `ss -ltnp`, or `/proc/net/tcp` and `tcp6` where `ss` is not installed. Filtered to the run's own port range, on loopback or every address |
 | Test logs | The newest `.log` files in the run's scratch folder, the last 32 KB of each |
@@ -392,11 +430,11 @@ whether or not a page is open, and raises a notice when:
 
 The first look only learns where things stand, so starting the service raises nothing about the
 past, and each notice comes once. The bell in the header counts the unread; its panel lists them,
-filters them by kind, and opens each one's run, or its failure in Investigate. The project picker
-marks projects with a run going or unread notices. Desktop notices come only after the panel's
-button asks the browser and it agrees. The service keeps the last 200 notices in
-`notices.json` in the state folder; `notices` lists them in the terminal. Watching only
-reads: it never stops, restarts or reruns anything. `--no-watch` turns it off.
+filters them by kind, and opens each one's run, or its failure in Investigate. A project kept
+private (see [State](#state)) raises none unless it is the project chosen. Desktop notices come
+only after the panel's button asks the browser and it agrees. The service keeps the last 200
+notices in `notices.json` in the state folder; `notices` lists them in the terminal. Watching
+only reads: it never stops, restarts or reruns anything. `--no-watch` turns it off.
 
 ## The archive
 
@@ -435,6 +473,16 @@ elsewhere. It holds `state.json` (the background service's process id, port and 
 `agent-watch.log` (its output), `archive/` (the index of every run, one file per project),
 `notices.json` (the last 200 notices) and `criteria/` (completion criteria, one file per
 workflow). Nothing is written in the checkout.
+
+`private.json` in the same folder, which agent-watch reads but never writes, names projects
+kept off the page's Elsewhere rail, its pill and its notices, and out of Follow activity, such as
+a client's work that should not be put in front of anyone looking at the screen. They stay in
+the project menu, and chosen there they show as any other. It is read again when it changes:
+
+```json
+{ "projects": ["E--client-project"] }
+```
+
 `AGENT_WATCH_STATE` moves the folder. `AGENT_WATCH_INDEX_PAUSE` (milliseconds between runs, 60
 unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read for the archive,
 4 unless set) slow the indexing further.
@@ -446,6 +494,10 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 - A run that stopped without saving a record and has been quiet for 30 minutes reads as
   unfinished; an agent quiet for five minutes is marked quiet but still counted as running.
 - The test ports are listed on Windows and Linux only.
+- Elsewhere counts other projects' workflow runs from the watchpoints, so with `--no-watch` it
+  shows their subagents only, and a project's runs reach it within 15 seconds.
+- A background command says nothing of its own progress: it is live until its notification,
+  quiet once its output file stops growing, and folded away after half an hour of that.
 - A session started before Claude Code kept its registry is seen only through its transcript, as
   closed. Cost and lines changed are the last record Claude Code wrote, which it writes now and
   then rather than live, so they can trail the work; a resumed session counts from the resume.
@@ -470,9 +522,9 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/profile.mjs` | Where a run's time went, and the loops it repeated |
 | `lib/handoff.mjs` | Completion criteria, their evaluation, and the handoff report |
 | `lib/insights.mjs` | The run in focus as series to chart, and the project's runs as trends |
-| `lib/sessions.mjs` | Every Claude Code session on the machine: the registry, the process check, a session's lines, its subagents and background commands, and what it is doing now |
-| `lib/server.mjs` | The HTTP side: the page, `/api/state`, `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/projects`, `/api/health`, `/api/stop` |
-| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared), `chart.js` (the SVG charts), `app.js` (the views and Live), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js` |
+| `lib/sessions.mjs` | Every Claude Code session on the machine: the registry, the process check, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
+| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/projects`, `/api/health`, `/api/stop` |
+| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js` |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
 | `package.json`, `package.metadata.md` | The manifest (no dependencies) and its header |
@@ -485,8 +537,9 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 `node test_agent_watch.mjs` (or `npm test`) builds a fake Claude projects folder
 in the OS temp folder and checks the script reader, incremental reading, the collector's runs,
 phases, agents, counts and feeds, the sessions reader (a fake registry and process list, prompts,
-turns, background commands, subagents, the now line and the route), the server's guards and the
-command line. It prints one line
+turns, background commands, subagents, the now line and the route), the focus board (the
+identity line, the lanes, Elsewhere, Follow activity, the work and rail the state carries and
+`private.json`), the server's guards and the command line. It prints one line
 per check and ends with `<n> passed, <m> failed`.
 
 ## License

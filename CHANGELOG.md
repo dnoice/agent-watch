@@ -1,17 +1,20 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.13)
+    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.14)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.13.1
-    - Date: 11/16/2026
-    - Update: Monday, November 16, 2026
+    - Version: 1.14.0
+    - Date: 11/19/2026
+    - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
+      1.14.0, the focus board, and a closing section holding the header
+      entries that rolled out of the page's shipped files.
     - 1.13.1 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
       1.13.1, fixes from the first run in a cloud environment.
     - 1.13.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
@@ -61,6 +64,8 @@
     - One section per release, its date month/day/year
     - The attribution tag first, then what changed and the figures measured
     - The long form; the code's headers keep their own short entries
+    - The entries that rolled out of a shipped file's header, verbatim, in
+      the closing section
 
 ✒ Other Important Information:
     - Dependencies: none
@@ -68,6 +73,64 @@
 -->
 
 # agent-watch changelog
+
+## 1.14.0 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The focus board, from Dennis's review of the page on
+his wide monitor: it was hard to tell what was live, what was done and what came next, the
+project chosen did not hold the page, and three runs of `dd1-wave-2` could not be told apart.
+The Live view now opens on the project chosen and what is happening in it; the rest of the
+machine is secondary, on a rail, until something there starts.
+
+- **The board:** a line naming the project and counting what is live, up next and done, then
+  three lanes, columns from 1280 px wide and stacked below that. **Live** has a card for every
+  running workflow run, and for every running subagent and background command of the project's
+  sessions, which had no place on the page before: name, identity line, phase
+  (`Build · 1 of 3`), the agents going, a clock that ticks each second, output tokens that flash
+  green as they grow, and the latest action with how long ago. A card that has not moved for five minutes turns
+  quiet (its dot stops, it says `quiet 6 min`), so moving and stuck read apart at a glance. A
+  run's card shows it in the detail below and scrolls there; an agent's or a command's opens it
+  in Sessions. **Up next** is each live run's phases still to come, in order, and any agent
+  started with nothing done yet. **Done** is what finished since midnight, or in the last twelve
+  hours when that is longer, newest first, failures in red, with a way to the Archive.
+- **The project stays chosen.** A project picked is pinned, kept in the address
+  (`#project=<slug>`) and in the browser, and the page never moves to another by itself.
+  **Follow activity**, first in the menu, is the one choice that moves, to the project with work
+  going. The menu reads name, runs and `● live`; the unread-notices count it carried is gone
+  (the bell has it).
+- **Elsewhere:** a compact rail of the other projects with work going or ended in the last hour,
+  each with a Switch button; a project that starts something is marked new and an **Activity
+  elsewhere** pill shows in the masthead until it is clicked. Nothing switches by itself and
+  nothing pops up.
+- **Kept private:** `private.json` in the state folder names projects (a client's, say) kept
+  off the rail, its pill and the notices, and out of Follow activity. They stay in the menu.
+- **A run's identity line:** its agents' labels in order, `build:P2b · review:P2b`, cut with
+  `+N`, else its short id: on the board, in the Runs table and in the Archive.
+- **Wide screens:** from 1800 px the page widens to 2400 px, with the board and the run in a
+  main column and Elsewhere and the Agent, Branch and Tests cards in a column on the right. At
+  1440 px and below the layout is as before with the board on top. On a phone the masthead's
+  meters wrap and it no longer stays at the top, so nothing runs past a 390 px screen.
+- **Tabs:** Live reads **Now** (its address is unchanged), and with Sessions it leads; the nine
+  views that look closer at one run sit after a rule in a quieter group. None was removed.
+- **One clock:** every ticking figure on the page (the board's clocks, the run's Elapsed, a
+  running run's Took, the Sessions view's counters) runs on one timer that stops while the tab
+  is hidden.
+- **The service, cheaply:** nothing new is polled. `/api/state` carries the project's own work
+  outside its runs (`work`), the other projects' activity (`elsewhere`) and `private`. Every
+  running run among the twelve is read in full, not only the two newest, and a running agent
+  carries its latest action. Other projects' subagents are found from their meta files and
+  modified times alone; the process check behind them runs at most every fifteen seconds. The
+  watch's attention names each project's running runs and when its newest finished run ended.
+- **Fixes found on the way:** a task notification that arrives while Claude is busy is queued
+  and delivered as an attachment, and was never read, so such background commands read as
+  running for good; it now finishes its task. A Workflow call reads as its workflow's name, and
+  in the Sessions view a workflow's background task is named by its run, not by its arguments as
+  JSON.
+- **Contrast:** every word on the board clears 4.5:1 in both themes; its pills and chips are
+  outlined in their colour rather than tinted, since the tinted washes fall just short.
+- **Headers:** the page's shipped files keep three entries each; the ones that rolled out are
+  in the closing section of this file.
+- Suite: 322 checks, all passing.
 
 ## 1.13.1 (11/16/2026)
 
@@ -631,3 +694,159 @@ the collection rather than a one-off.
 - A suite of 46 checks against a fake projects folder.
 - Measured on the terrane project, eleven runs and a 107 MB session transcript: the first state
   in 0.8 s, then about 50 ms a poll.
+
+## Earlier header entries of the page's files
+
+The page's files ship to the browser on every load, so their headers keep the current entry and
+the two before it. The entries that rolled out of them are kept here as they were written.
+
+### web/app.js
+
+- 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
+  fitBrand(): tracks the line under the name to the name's measured
+  width, again once the fonts load.
+- 1.11.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Insights view registered.
+- 1.10.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Started cell names a resumed run's resume.
+- 1.9.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Live
+  view's pass: the eyebrow names the workflow; the status sentence with
+  its icon; wide figures take two cells; the agent count in Activity's
+  head; only new events flash; FAIL lines carry their full text as a
+  tooltip.
+- 1.8.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Live and
+  the time of the last answer are drawn into the pill beside the name,
+  with the state in its tooltip.
+- 1.6.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Profile and Handoff views join.
+- 1.5.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Tests, Files and Compare views join.
+- 1.4.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Timeline view and the notices bell join; a phase in the rail opens
+  the timeline at its start; the project picker marks projects with a
+  run going or unread notices.
+- 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Investigate view joins the views; every failure in the Live feed has
+  an Investigate button.
+- 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+  module now, with views: Live and the Archive (R03), chosen from a
+  tab bar, and the view, run and agent kept in the address so a link
+  opens the same place. The helpers moved to core.js. The runs table
+  says how many runs there are and opens the archive.
+- 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run's
+  status, totals and test logs say where they came from; tool calls
+  show their result and duration; commits read as confirmed of tried;
+  the trunk is named; the status bar shows the health register. A
+  newer poll cancels an older one, whose answer is dropped (F07).
+- 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version.
+
+### web/app.css
+
+- 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The line's
+  words and gold arrowheads spread evenly across the name's width, gaps
+  and arrows in em; the name a size up.
+- 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Live
+  state in the meters' label-over-value rhythm, borderless with a
+  fixed-width time; the name larger and its line ready to be fitted; the
+  pill's edge and wash tokens removed.
+- 1.11.1 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — This run's
+  history tile is ringed in its result's colour, green or red, not the
+  brand gold.
+- 1.11.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Insights
+  and chart styles; the kind palette in both theme blocks; the Timeline's
+  axis, gridlines, life bands, span bars, brush and grouped controls;
+  page-styled dropdowns; history tiles and legend; How to read this lists;
+  Handoff evidence lists; the masthead's colours as tokens.
+- 1.10.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — One-column
+  views outrank the Live grid; Profile's figures six across; filter chips
+  with hover and a ring; clamped incident titles and retried commands;
+  right-aligned numeric headings; the Agent card's result block renamed
+  off the Tests pill's class.
+- 1.9.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The run's
+  figures in a panel of aligned cells; the agent tabs on their own row;
+  the feed fills its card beside the side column; commit hashes the height
+  of their text; FAIL lines clamped to three; the status bar in the cards'
+  column.
+- 1.8.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  masthead shares the page's column (--page-max, --page-pad) and scrolls
+  as one block; the Live pill, the project control and the two-line
+  meters; the logo's paths rest brighter and its gold wave runs
+  continuously.
+- 1.7.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Colours the
+  header's logo for the navy header and animates it: a gold pulse running
+  outward along its paths band by band, and an occasional blink; the
+  reduced-motion rule stops both. The binoculars' rule is gone.
+- 1.6.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Styles for
+  the profile's phase and agent bars and the handoff's actions; the tab
+  bar scrolls without a scrollbar and the run's name gives way on a narrow
+  window.
+- 1.5.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Styles for
+  test results and histories, collisions, the comparison table, related
+  runs; the Files split gives the table the wide side.
+- 1.4.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Styles for
+  the timeline (lanes, marks, phases, overview, playhead) and the notices
+  bell and panel.
+- 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Styles for
+  the Investigate view: incidents, badges, callouts, the result block, the
+  before and after columns, and the feed's Investigate button.
+- 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
+  bar, buttons, chips, the search form, the pager, matched lines, and rows
+  for runs gone from disk or opened from the archive.
+- 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Styles for
+  provenance: an inferred status dashed, a call's result and duration, the
+  unattributed-logs warning and the status bar's health.
+- 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version.
+
+### web/index.html
+
+- 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Live moves
+  from beside the name to the right-hand group, labelled Service; the name
+  stands over its line alone.
+- 1.11.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Insights tab and panel; the Timeline's grouped controls with zoom and
+  its explanation as a closed list; the Tests legend row; the Files note
+  as a closed list.
+- 1.10.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Tests
+  view's filter row with a name filter; numeric headings marked; the Agent
+  card's result block renamed agent-result; Files' Edits heading with its
+  tooltip.
+- 1.9.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Activity's
+  agent tabs move out of the card's head onto their own row; the head gets
+  the agent count.
+- 1.8.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The header
+  from Dennis's review: header and view tabs in one sticky masthead, their
+  contents in the cards' column; Live beside the name with the time of the
+  last answer; the project as a masthead control; CPU and memory label
+  over value.
+- 1.7.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The header
+  shows Dennis's logo, inlined from assets/agent-watch-logo.svg between
+  two markers so the stylesheet can colour and move its parts, in place of
+  the binoculars icon.
+- 1.6.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Profile
+  and Handoff tabs and panels.
+- 1.5.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Tests,
+  Files and Compare tabs and panels.
+- 1.4.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Timeline tab and panel, and the notices bell with its panel in the
+  header.
+- 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Investigate tab and its panel: the incident list beside the chosen
+  incident.
+- 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
+  bar, the Archive view's search, filter, table and pager, the Runs card's
+  Every run button; app.js loads as a module.
+- 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Places for
+  where the status came from, the test logs' attribution, the trunk's name
+  and the health register.
+- 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version.
+
+### web/core.js
+
+- 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — fill(): replaces an element's
+  children leaving out null and undefined, which replaceChildren would print as "null".
+- 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First version, when the page
+  became modules for its views: the element builder, the house date and time forms, the
+  browser store, and a fetch that numbers its requests so an older answer is dropped.

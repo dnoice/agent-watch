@@ -1,16 +1,24 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.1)
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
- *     - Artifact Type: script
- *     - Version: 1.0.0
- *     - Date: 11/16/2026
- *     - Update: Monday, November 16, 2026
+ *     - Artifact Type: javascript
+ *     - Version: 1.1.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       elapsed figure and the now line's "for" count on the page's one
+ *       clock instead of a timer of the view's own; the Artifact Type reads
+ *       javascript, the medium's canonical name.
+ *     - 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+ *       version, for the Sessions view.
  *
  * ✒ Description:
  *     The Sessions view: everything Claude Code is doing on this machine,
@@ -37,7 +45,7 @@
  * ----------------------------------------------------------------------------
  */
 
-import { $, el, fill, icon, when, clock, span, ago, num, tokens, whyText, sourceOf, store, api, how } from './core.js';
+import { $, el, fill, icon, when, clock, span, ago, num, tokens, whyText, sourceOf, store, api, how, onTick } from './core.js';
 
 const POLL_MS = 2500;
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -429,7 +437,7 @@ export function createSessionsView(ctx) {
     const s = $('sess-now-since');
     if (s) s.textContent = `for ${span(Date.now() - Number(s.dataset.since))}`;
   }
-  setInterval(tick, 1000);
+  onTick(tick);
 
   return {
     panel: 'view-sessions',

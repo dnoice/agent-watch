@@ -1,18 +1,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Notices (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Notices (dd1 Tools Edition - v1.1)
  *     - File Name: notices.js
  *     - Relative Path: web/notices.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.1.0
+ *     - Date: 11/19/2026
+ *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+ *       project kept private (private.json in the state folder) raises no
+ *       notice in the bell or on the desktop unless it is the project
+ *       chosen; a notice's project is pinned through the page, so it stays
+ *       chosen.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the audit's watchpoint stage (R07): the service's
  *       notices behind a bell in the header, unread ones counted, each one
@@ -21,8 +26,8 @@
  * ✒ Description:
  *     The page's side of the watchpoints: the notices the service raised
  *     for every project, newest first, under a bell that counts the unread.
- *     Choosing a notice opens its run, and its failure in Investigate. The
- *     project picker marks projects with a running run or unread notices.
+ *     Choosing a notice opens its run, and its failure in Investigate. A
+ *     project kept private shows none unless it is the one chosen.
  *
  * ✒ Key Features:
  *     - Unread counted against the last time the list was marked read,
@@ -62,9 +67,15 @@ export function createNotices(ctx) {
   const groups = new Set(JSON.parse(store.get('notices.groups') || 'null') || GROUPS.map((g) => g[0]));
   const shownKind = (n) => groups.has(KIND[n.kind]?.group || 'errors');
   const notify = () => store.get('notices.desktop') === 'on' && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  // A private project's notices stay out unless it is the project chosen.
+  const visible = (n) => {
+    const s = ctx.state();
+    return !n.project || !(s?.private || []).includes(n.project) || n.project === s?.project?.slug;
+  };
+  const shown = (n) => shownKind(n) && visible(n);
 
   function unread() {
-    return list.filter((n) => n.at > latestSeen && shownKind(n));
+    return list.filter((n) => n.at > latestSeen && shown(n));
   }
 
   function drawBell() {
@@ -80,16 +91,13 @@ export function createNotices(ctx) {
     open = false;
     $('notices').hidden = true;
     $('bell').setAttribute('aria-expanded', 'false');
-    if (n.project && n.project !== ctx.ui.project) {
-      ctx.ui.project = n.project;
-      store.set('project', n.project);
-    }
+    if (n.project && n.project !== ctx.state()?.project?.slug) ctx.setProject(n.project);
     if ((n.kind === 'error' || n.kind === 'test-failed') && n.event) ctx.go('investigate', { run: n.run, params: { event: n.event } });
     else ctx.go('live', { run: n.run, agent: n.agent || null });
   }
 
   function drawPanel() {
-    const items = list.filter(shownKind);
+    const items = list.filter(shown);
     fill($('notices-list'), items.length ? items.map((n) => el('li', {},
       el('button', { type: 'button', class: `notice${n.at > latestSeen ? ' is-unread' : ''} n-${n.kind}`, onclick: () => goTo(n) },
         el('span', { class: 'notice-icon' }, icon(KIND[n.kind]?.icon || 'bell')),
@@ -123,7 +131,7 @@ export function createNotices(ctx) {
     list = body.notices;
     lastFetched = Math.max(lastFetched, ...list.map((n) => n.at), 1);
     if (!first && notify()) {
-      for (const n of fresh.filter(shownKind).slice(0, 5)) {
+      for (const n of fresh.filter(shown).slice(0, 5)) {
         try {
           const note = new Notification(`Agent Watch · ${KIND[n.kind]?.label || 'Notice'}`, { body: `${n.text}\n${n.projectName || ''} · ${n.runTitle}`, tag: n.id });
           note.onclick = () => {
