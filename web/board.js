@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Focus Board (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Focus Board (dd1 Tools Edition - v1.1)
  *     - File Name: board.js
  *     - Relative Path: web/board.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,10 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Session
+ *       cards, the desktop's icon for the app's sessions and a ticking last
+ *       change for a chat; the rail names a working session's action, and the
+ *       Claude desktop group opens in Sessions rather than switching.
  *     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version: the focus board at the top of the Live view, the Elsewhere
  *       rail and the Activity elsewhere pill.
@@ -29,8 +33,11 @@
  *       clock ticking each second, its output tokens rising with a brief
  *       highlight as they grow, its phase, agents and latest action, and a
  *       live dot that dims to "quiet 6 min" when nothing has moved
+ *     - A card per session at work with no run going: its name, title,
+ *       action, the turn's clock and tokens; a desktop chat's last change
+ *       counting up
  *     - A run's card shows it in the detail below and scrolls there; an
- *       agent's or a command's opens it in Sessions
+ *       agent's, a command's or a session's opens it in Sessions
  *     - Up next: each live run's phases still to come, in order
  *     - Done: since midnight or the last twelve hours, newest first, failures
  *       marked, eight shown and the rest one click away; Earlier opens the
@@ -52,7 +59,9 @@ import { $, el, fill, icon, clock, span, tokens, num, agoShort } from './core.js
 import { boardOf, elsewhereOf, doneWord } from './board-model.js';
 
 const DONE_SHOWN = 8;
-const KIND_ICON = { run: 'tree-structure', agent: 'robot', shell: 'terminal', task: 'gear-six' };
+const KIND_ICON = { run: 'tree-structure', agent: 'robot', shell: 'terminal', task: 'gear-six', session: 'terminal-window' };
+/** A card's icon: a session of the desktop app shows the desktop. */
+const iconOf = (c) => (c.kind === 'session' && c.source === 'desktop' ? 'desktop' : KIND_ICON[c.kind] || 'dot');
 const PILL_CLASS = { done: 'completed', stopped: 'unfinished', error: 'failed' };
 
 export function createBoard(ctx) {
@@ -105,7 +114,7 @@ export function createBoard(ctx) {
     },
     el('span', { class: 'lc-top' },
       el('span', { class: 'lc-dot', 'aria-hidden': 'true' }),
-      icon(KIND_ICON[c.kind] || 'dot', 'ph-duotone lc-kind'),
+      icon(iconOf(c), 'ph-duotone lc-kind'),
       el('span', { class: 'lc-name', text: c.name, title: c.name }),
       el('span', { class: 'lc-clock', title: `Started ${clock(c.started)}`, 'data-tick-from': String(c.started || ''), text: c.started ? span(now - c.started) : '-' })),
     el('span', { class: 'lc-ident', text: c.title ? `${c.title} · ${c.identity}` : c.identity }),
@@ -114,9 +123,10 @@ export function createBoard(ctx) {
       c.agents.map((a) => el('span', { class: `lc-agent${a.quiet ? ' is-quiet' : ''}`, text: a.label }))) : null,
     el('span', { class: 'lc-last' },
       latest ? el('time', { class: 'lc-ago', 'data-tick-from': String(latest.t || ''), 'data-tick-format': 'ago', title: clock(latest.t), text: `${agoShort(now - latest.t)} ago` }) : null,
-      what ? el('span', { class: 'lc-what' }, what) : el('span', { class: 'lc-what is-none', text: c.kind === 'shell' ? 'A background command: its output goes to its own file.' : 'Nothing done yet.' })),
+      what ? el('span', { class: 'lc-what' }, what) : el('span', { class: 'lc-what is-none', text: c.kind === 'shell' ? 'A background command: its output goes to its own file.' : c.kind === 'session' ? 'Working; no action read yet.' : 'Nothing done yet.' })),
     el('span', { class: 'lc-foot' },
-      c.tokens !== null ? el('span', { class: `lc-tokens${grown ? ' is-grown' : ''}`, title: c.tokensKind === 'total' ? 'Total tokens, from the saved record' : 'Output tokens, summed from the transcripts' }, el('b', { text: tokens(c.tokens) }), c.tokensKind === 'total' ? ' tokens' : ' out') : null,
+      c.tokens !== null ? el('span', { class: `lc-tokens${grown ? ' is-grown' : ''}`, title: c.tokensKind === 'total' ? 'Total tokens, from the saved record' : c.tokensKind === 'turn' ? 'Output tokens in this turn, summed from the transcript' : 'Output tokens, summed from the transcripts' }, el('b', { text: tokens(c.tokens) }), c.tokensKind === 'total' ? ' tokens' : c.tokensKind === 'turn' ? ' out this turn' : ' out') : null,
+      c.lastChange ? el('span', { class: 'lc-change', title: `Its last save to this machine, at ${clock(c.lastChange)}`, 'data-tick-from': String(c.lastChange), 'data-tick-format': 'change', text: `last change ${agoShort(now - c.lastChange)} ago` }) : null,
       el('span', { class: 'lc-state' }, c.quiet
         ? el('span', { 'data-tick-from': String(c.last || ''), 'data-tick-format': 'quiet', text: `quiet ${agoShort(quietFor)}` })
         : el('span', { text: 'live' })),
@@ -195,6 +205,16 @@ export function createBoard(ctx) {
 
   /* ---------- Elsewhere ---------- */
 
+  /** The action a project's first working session has under way, as one quiet line. */
+  function actOf(e) {
+    const w = e.working.find((x) => x.action) || null;
+    if (!w) return null;
+    // A desktop chat says when it last changed a file here, as the Sessions view does.
+    const change = w.via === 'bridge' && w.lastChange ? ` · last change ${agoShort(Date.now() - w.lastChange)} ago` : '';
+    const text = `${w.name}: ${w.tool ? `${w.tool} ` : ''}${w.action}${change}`;
+    return el('span', { class: 'else-act', title: text, text });
+  }
+
   function drawElsewhere(s, now) {
     const list = elsewhereOf(s, now);
     const liveNow = new Map(list.map((e) => [e.slug, e.live]));
@@ -213,12 +233,19 @@ export function createBoard(ctx) {
         el('span', { class: 'else-name' }, el('b', { text: e.name }), v.fresh.has(e.slug) ? el('span', { class: 'else-new', text: 'new' }) : null),
         el('span', { class: 'else-what', title: e.titles.join('\n') || null, text: e.live
           ? `${e.live} live${e.titles.length ? ` · ${e.titles.slice(0, 2).join(', ')}${e.titles.length > 2 ? ` +${e.titles.length - 2}` : ''}` : ''}`
-          : `done ${agoShort(now - e.ended)} ago` })),
-      el('button', { type: 'button', class: 'btn else-switch', 'data-key': e.slug, 'aria-label': `Switch to ${e.name}`, onclick: () => {
-        v.fresh.delete(e.slug);
-        ctx.pin(e.slug);
-        window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
-      } }, icon('arrow-square-in'), 'Switch')))
+          : `done ${agoShort(now - e.ended)} ago` }),
+        actOf(e)),
+      e.group
+        // Chats in no project: there is no project to switch to, so the button opens them in Sessions.
+        ? el('button', { type: 'button', class: 'btn else-switch', 'data-key': e.slug, 'aria-label': `Open ${e.name} in Sessions`, onclick: () => {
+          v.fresh.delete(e.slug);
+          ctx.go('sessions', { params: e.working[0] ? { session: e.working[0].id } : {} });
+        } }, icon('terminal-window'), 'Open')
+        : el('button', { type: 'button', class: 'btn else-switch', 'data-key': e.slug, 'aria-label': `Switch to ${e.name}`, onclick: () => {
+          v.fresh.delete(e.slug);
+          ctx.pin(e.slug);
+          window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+        } }, icon('arrow-square-in'), 'Switch')))
       : el('li', { class: 'else-none', text: 'Nothing running in other projects, and nothing finished there in the last hour.' })));
     drawPill(list);
   }

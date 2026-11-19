@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.2)
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
+ *     - Version: 1.2.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Every
+ *       Claude on the machine in one list, each card marked CLI, Desktop or
+ *       Desktop chat, with the desktop app's own line; a desktop chat's
+ *       hero, feed and side cards from its bridge work, its id taken from
+ *       the address.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       elapsed figure and the now line's "for" count on the page's one
  *       clock instead of a timer of the view's own; the Artifact Type reads
@@ -21,14 +26,18 @@
  *       version, for the Sessions view.
  *
  * ✒ Description:
- *     The Sessions view: everything Claude Code is doing on this machine,
- *     live. Every open terminal session as a card with its state, the one in
- *     focus in full (what it is doing this second, its prompts, replies and
+ *     The Sessions view: everything Claude is doing on this machine, live.
+ *     Every open terminal session, desktop Code session and desktop chat as
+ *     a card with its state, the one in focus in full (what it is doing this second, its prompts, replies and
  *     tool calls, its subagents, workflow runs and background tasks, its
  *     turns, tools and cost) and, one click away, a single feed of every
  *     active session at once.
  *
  * ✒ Key Features:
+ *     - One list of every Claude here, working first, then idle, then
+ *       closed, each card marked CLI, Desktop or Desktop chat
+ *     - A desktop chat, whose conversation runs in the cloud, shown by its
+ *       work here: where, its last change, and each bridge action
  *     - Follows the work: with nothing chosen, the open session that is
  *       working is shown, and the view moves when the work moves
  *     - A "now" line that counts up: the tool running, the agent waited on,
@@ -48,7 +57,7 @@
 import { $, el, fill, icon, when, clock, span, ago, num, tokens, whyText, sourceOf, store, api, how, onTick } from './core.js';
 
 const POLL_MS = 2500;
-const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SESSION = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|desktop-[A-Za-z0-9]{1,40})$/i;
 const LANE = /^(?:all|main|[\w-]{1,64})$/;
 
 const KIND_ICON = {
@@ -71,8 +80,13 @@ const FILTERS = [
 ];
 const FILTER_OF = Object.fromEntries(FILTERS.flatMap(([key, , kinds]) => kinds.map((k) => [k, key])));
 const STATE_TEXT = { working: 'working', waiting: 'waiting for you', closed: 'closed' };
+/** A desktop chat waits for no one here: between bridge actions it is idle, and after an hour it has ended. */
+const CHAT_TEXT = { working: 'working', waiting: 'idle', closed: 'ended' };
+const stateText = (s) => (s.via === 'bridge' ? CHAT_TEXT : STATE_TEXT)[s.state] || s.state;
+/** The kind mark on a card: where this Claude runs. */
+const MARK = { terminal: ['CLI', 'Claude Code in a terminal'], code: ['Desktop', "The desktop app's Code tab, running Claude Code on this machine"], bridge: ['Desktop chat', "A chat in the desktop app: it runs in the cloud and works in this machine's folders through the app's bridge"] };
 const PILL = { working: 'running', waiting: 'waiting', closed: 'closed' };
-const NOW_ICON = { tool: 'terminal-window', agent: 'robot', thinking: 'brain', waiting: 'hourglass-medium', blocked: 'hand-palm', closed: 'moon-stars' };
+const NOW_ICON = { tool: 'terminal-window', agent: 'robot', thinking: 'brain', waiting: 'hourglass-medium', blocked: 'hand-palm', closed: 'moon-stars', bridge: 'desktop' };
 const STATUS_ICON = { ok: 'check', error: 'x', pending: 'dots-three' };
 
 const tail = (p) => String(p || '').replace(/\\/g, '/').split('/').filter(Boolean).slice(-2).join('/');
@@ -186,20 +200,34 @@ export function createSessionsView(ctx) {
     const open = b.sessions.filter((s) => s.open);
     const closed = b.sessions.filter((s) => !s.open);
     const c = b.counts;
-    $('sess-count').textContent = `${num(c.open)} open${c.working ? ` · ${num(c.working)} working` : ''}${c.closed ? ` · ${num(c.closed)} closed in the last day` : ''}`;
+    $('sess-count').textContent = `${num(c.open)} open${c.working ? ` · ${num(c.working)} working` : ''}${c.desktop ? ` · ${num(c.desktop)} in the desktop app` : ''}${c.closed ? ` · ${num(c.closed)} closed in the last day` : ''}`;
+    const app = $('sess-desktop');
+    app.hidden = !b.desktop;
+    if (b.desktop) {
+      fill(app, icon('desktop', 'ph-duotone'), b.desktop.running
+        ? 'Claude desktop app: running. Its chats run in the cloud, so only what they do in this machine\'s folders shows here; its Code sessions run here and show in full.'
+        : 'Claude desktop app: not running.');
+      app.title = whyText(b.desktop.why);
+    }
     $('sess-count').title = whyText(b.why);
     $('sess-follow').setAttribute('aria-pressed', String(b.following));
     $('sess-closed').setAttribute('aria-pressed', String(v.closed));
     const card = (s) => {
-      const meta = [
+      const chat = s.via === 'bridge' ? s.bridge || {} : null;
+      const meta = chat ? [
+        s.state === 'working' ? `working, ${ago(s.last)}` : s.state === 'waiting' ? `idle since ${clock(s.last)}` : `ended ${ago(s.last)}`,
+        chat.lastChange ? `last change ${ago(chat.lastChange)}` : null,
+        chat.hour?.commit ? `${num(chat.hour.commit)} ${chat.hour.commit === 1 ? 'file' : 'files'} saved in the last hour` : null,
+      ].filter(Boolean).join(' · ') : [
         s.open ? (s.state === 'working' ? `working, ${ago(s.last)}` : `quiet since ${clock(s.last)}`) : `closed ${ago(s.last)}`,
         s.subagents ? `${s.subagentsRunning ? `${s.subagentsRunning} of ` : ''}${s.subagents} ${s.subagents === 1 ? 'agent' : 'agents'}` : null,
         s.workflows ? `${s.workflowsRunning ? `${s.workflowsRunning} of ` : ''}${s.workflows} ${s.workflows === 1 ? 'workflow' : 'workflows'}` : null,
         s.branch,
       ].filter(Boolean).join(' · ');
+      const [markText, markTip] = MARK[s.via] || MARK.terminal;
       return el('li', {}, el('button', {
         type: 'button',
-        class: `sess-card is-${s.state}`,
+        class: `sess-card is-${s.state} from-${s.source || 'cli'}`,
         'data-key': s.id,
         'aria-pressed': String(s.id === b.focus),
         title: `${s.cwd || s.project}\n${whyText(s.why)}`,
@@ -208,13 +236,14 @@ export function createSessionsView(ctx) {
       el('span', { class: 'sess-card-top' },
         el('span', { class: `sess-dot is-${s.state}`, 'aria-hidden': 'true' }),
         el('b', { class: 'sess-project', text: s.project }),
-        s.name ? el('span', { class: 'sess-name', text: s.name }) : null,
-        el('span', { class: 'sess-state', text: STATE_TEXT[s.state] || s.state })),
-      el('span', { class: 'sess-card-title', text: s.title || s.lastPrompt || 'No prompt yet' }),
+        s.name && s.via !== 'bridge' ? el('span', { class: 'sess-name', text: s.name }) : null,
+        el('span', { class: `sess-mark is-${s.via || 'terminal'}`, title: markTip, text: markText }),
+        el('span', { class: 'sess-state', text: stateText(s) })),
+      el('span', { class: 'sess-card-title', text: s.title || s.lastPrompt || (chat ? 'A chat in the desktop app; its conversation runs in the cloud' : 'No prompt yet') }),
       el('span', { class: 'sess-card-meta', text: meta })));
     };
     keepFocus($('sess-list'), () => fill($('sess-list'),
-      open.length ? open.map(card) : el('li', { class: 'empty sess-none', text: 'No Claude Code session is open on this machine. Start claude in a terminal and it appears here.' }),
+      open.length ? open.map(card) : el('li', { class: 'empty sess-none', text: 'No Claude is at work on this machine. Start claude in a terminal, or work in the desktop app, and it appears here.' }),
       v.closed ? closed.map(card) : null));
   }
 
@@ -231,7 +260,11 @@ export function createSessionsView(ctx) {
       return;
     }
     const s = d.session;
-    $('sess-eyebrow').textContent = `${s.project}${s.name ? ` · ${s.name}` : ''}${b.following ? ' · following the work' : ''}`;
+    if (d.bridge) {
+      drawChatHero(b, d);
+      return;
+    }
+    $('sess-eyebrow').textContent = `${s.project}${s.name ? ` · ${s.name}` : ''}${s.source === 'desktop' ? ' · desktop app' : ''}${b.following ? ' · following the work' : ''}`;
     $('sess-title').textContent = s.title || s.lastPrompt || 'Untitled session';
     $('sess-prompt').textContent = s.title && s.lastPrompt ? `Last prompt: ${s.lastPrompt}` : '';
     const pill = $('sess-state');
@@ -271,6 +304,40 @@ export function createSessionsView(ctx) {
     if (!$('sess-how').firstChild) {
       $('sess-how').append(how('Open sessions come from Claude Code\'s own registry of its processes, each checked against the process list, so a session shows as open only while its terminal is. Working and waiting are the status Claude Code writes for itself. The now line names the newest tool call without a result, or says the session is thinking or waiting for you. Prompts, replies and tool calls are read from the session\'s transcript as it grows, with each call paired with its result by id. Subagents come from the session\'s subagents folder, background commands and workflows from their launch results, each finished by its notification. Cost and lines changed are Claude Code\'s own count for the current process.'));
     }
+  }
+
+  /** A desktop chat: where it works and what it did here, from the desktop app's log. */
+  function drawChatHero(b, d) {
+    const s = d.session;
+    const c = d.bridge;
+    $('sess-eyebrow').textContent = `Claude desktop · chat${b.following ? ' · following the work' : ''}`;
+    $('sess-title').textContent = `${s.state === 'working' ? 'Working' : s.state === 'waiting' ? 'Idle' : 'Was working'} in ${s.project}`;
+    $('sess-prompt').textContent = 'Its conversation runs in the cloud; what shows here is what it does in this machine\'s folders through the desktop app.';
+    const pill = $('sess-state');
+    pill.className = `status-pill is-${s.state === 'working' ? 'running' : s.state === 'waiting' ? 'waiting' : 'closed'} is-inferred`;
+    fill(pill, s.state === 'working' ? icon('circle-notch') : null, stateText(s));
+    if (s.state === 'working') pill.firstChild.classList.add('spin');
+    pill.title = whyText(s.why);
+    const n = d.now;
+    const nowEl = $('sess-now');
+    nowEl.className = `sess-now is-${n.state}`;
+    nowEl.title = whyText(n.why);
+    fill(nowEl, icon(NOW_ICON[n.state] || 'dot', 'ph-duotone'), el('span', { class: 'sess-now-text', text: n.text }), n.since && n.state !== 'closed' ? el('time', { class: 'sess-now-since', id: 'sess-now-since', 'data-since': String(n.since) }) : null);
+    const h = c.hour || {};
+    const facts = [
+      ['Chat', s.short, 'The id the desktop app gives the chat, in part'],
+      ['Project', s.project, c.mapped ? 'The Claude project folder holding the folders it was granted' : 'None of its folders is inside a Claude project'],
+      ['Folders', `${num(c.folders)} granted`, `${num(c.foldersMapped)} of them inside a Claude project`],
+      ['Last change', c.lastChange ? when(c.lastChange) : 'none yet', 'Its last save to this machine'],
+      ['Saved, 1 h', `${num(h.commit || 0)} files`, 'Files it wrote into this machine\'s folders in the last hour'],
+      ['Taken, 1 h', `${num(h.stage || 0)} files`, 'Files it read from this machine in the last hour'],
+      ['Looked, 1 h', `${num(h.list || 0)} entries`, 'Folder entries it listed in the last hour'],
+      ['Started', when(c.since), 'The first bridge action of this stretch of work'],
+      ['Elapsed', null],
+    ];
+    fill($('sess-facts'), facts.map(([k, val, tip]) => el('div', { title: tip || null, class: val && val.length > 18 ? 'is-wide' : null }, el('dt', { text: k }), el('dd', k === 'Elapsed' ? { id: 'sess-elapsed', 'data-from': String(c.since || ''), 'data-to': s.state === 'working' ? '' : String(s.last || '') } : { text: val }))));
+    fill($('sess-why'), s.why ? [icon('question'), `State ${sourceOf(s.why)}: ${s.why.note}${/[.!?]$/.test(s.why.note || '') ? '' : '.'}`] : []);
+    $('sess-why').className = 'why';
   }
 
   function drawLanes(d) {
@@ -368,6 +435,10 @@ export function createSessionsView(ctx) {
       for (const id of ['sess-agents-count', 'sess-jobs-count', 'sess-turns-count']) $(id).textContent = '';
       return;
     }
+    if (d.bridge) {
+      drawChatSide(d);
+      return;
+    }
     // Agents
     const lanes = d.lanes;
     const going = lanes.filter((l) => l.status === 'running').length;
@@ -424,6 +495,23 @@ export function createSessionsView(ctx) {
       el('p', {}, el('b', { text: `${usd(c.usd)} ` }), `in Claude Code's last cost record${c.at ? `, written near ${clock(c.at)}` : ''}${c.apiMs ? `: ${span(c.apiMs)} of model time` : ''}${c.toolMs ? ` and ${span(c.toolMs)} in tools` : ''}. It writes one now and then, not live, so it can trail the work.`),
       ...Object.entries(c.models).map(([k, m]) => el('p', { class: 'mono sess-model' }, `${model(k)}  ${usd(m.usd)} · ${tokens(m.output)} out · ${tokens(m.cacheRead)} cache read`)),
     ] : el('p', { class: 'muted', text: 'No cost record yet: Claude Code writes one as the session goes.' }));
+  }
+
+  /** A desktop chat's side cards: no agents, runs or turns are seen here; what it did through the bridge is. */
+  function drawChatSide(d) {
+    for (const id of ['sess-agents-count', 'sess-jobs-count', 'sess-turns-count']) $(id).textContent = '';
+    fill($('sess-agents'), el('li', { class: 'empty', text: 'A desktop chat\'s agents run in the cloud, out of sight of this machine.' }));
+    fill($('sess-jobs'), el('li', { class: 'empty', text: 'No workflow runs or background commands: it runs none here.' }));
+    fill($('sess-turns'), el('li', { class: 'empty', text: 'Its turns run in the cloud; the feed shows what each did here.' }));
+    const h = d.bridge.hour || {};
+    const stat = (label, val, tip) => el('div', { class: 'stat', title: tip || null }, el('b', { text: val }), el('span', { text: label }));
+    fill($('sess-stats'),
+      stat('files saved', num(h.commit || 0), 'Files it wrote into this machine\'s folders in the last hour'),
+      stat('files taken', num(h.stage || 0), 'Files it read from this machine in the last hour'),
+      stat('entries looked at', num(h.list || 0), 'Folder entries it listed in the last hour'),
+      stat('saved today', num(d.bridge.changed || 0), 'Files it saved here in the part of the app\'s log read, up to a day'));
+    fill($('sess-tools'));
+    fill($('sess-cost'), el('p', { class: 'muted', text: 'Its cost is counted in the cloud, with the chat.' }));
   }
 
   /** The counters that run on their own between answers: elapsed and the now line's "for". */

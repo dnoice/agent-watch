@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.14)
+ *     - Title: Agent Watch (dd1 Tools Edition - v1.15)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.14.0
+ *     - Version: 1.15.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.15.0, every Claude on the machine: a session at work counts as live
+ *       work on the board, the rail and its pill, and the desktop app is
+ *       followed (its Code sessions, and what its chats do here). sessions
+ *       marks each with where it runs and says whether the app is running.
  *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.14.0, the focus board: the page opens on what is live, next and
  *       done in the project chosen, which stays chosen, with the other
@@ -180,6 +185,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './lib/server.mjs';
 import { listProjects, listAllProjects, createCollector } from './lib/collect.mjs';
 import { createSessions } from './lib/sessions.mjs';
+import { createDesktop, desktopPaths } from './lib/desktop.mjs';
 import { createArchive } from './lib/archive.mjs';
 import { createHealth } from './lib/read.mjs';
 import { incidents } from './lib/investigate.mjs';
@@ -187,7 +193,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.14.0';
+export const VERSION = '1.15.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'
@@ -361,7 +367,7 @@ const ago = (ms) => {
 async function serve(opts) {
   const project = resolveProject(opts.root, opts.project);
   const token = process.env.AGENT_WATCH_TOKEN || crypto.randomBytes(24).toString('base64url');
-  const s = await startServer({ port: opts.port, root: opts.root, project, token, version: VERSION, onStop: () => finish(0), stateDir: STATE_DIR, watch: opts.watch, rules: opts.quietAlert === null ? {} : { quiet: opts.quietAlert > 0, quietMinutes: opts.quietAlert }, allowHosts: opts.allowHosts, onRefused: (name) => console.log(`  Refused a request for host ${name}. If it is your own preview or port forward, --allow-host ${name} answers it.`) });
+  const s = await startServer({ port: opts.port, root: opts.root, project, token, version: VERSION, onStop: () => finish(0), stateDir: STATE_DIR, watch: opts.watch, rules: opts.quietAlert === null ? {} : { quiet: opts.quietAlert > 0, quietMinutes: opts.quietAlert }, allowHosts: opts.allowHosts, desktop: 'auto', onRefused: (name) => console.log(`  Refused a request for host ${name}. If it is your own preview or port forward, --allow-host ${name} answers it.`) });
   fs.mkdirSync(STATE_DIR, { recursive: true });
   fs.writeFileSync(STATE, JSON.stringify({ pid: process.pid, port: s.port, token, project, started: Date.now(), log: LOG }, null, 2));
   const finish = (code) => {
@@ -534,12 +540,17 @@ const STATE_MARK = { working: '●', waiting: '○', closed: '·' };
 async function sessionsCmd(opts) {
   const collector = createCollector({ root: opts.root });
   try {
-    const v = await createSessions({ root: opts.root, collector }).view({});
+    const desktop = createDesktop({ ...desktopPaths(), projectsRoot: opts.root });
+    const v = await createSessions({ root: opts.root, collector, desktop }).view({});
     const open = v.sessions.filter((x) => x.open);
-    console.log(`  ${open.length ? `${open.length} Claude Code ${open.length === 1 ? 'session is' : 'sessions are'} open` : 'No Claude Code session is open'} on this machine${v.counts.closed ? `; ${v.counts.closed} closed in the last day` : ''}.`);
+    const fromApp = open.filter((x) => x.source === 'desktop').length;
+    console.log(`  ${open.length ? `${open.length} Claude ${open.length === 1 ? 'session is' : 'sessions are'} open` : 'No Claude session is open'} on this machine${fromApp ? `, ${fromApp} of them in the desktop app` : ''}${v.counts.closed ? `; ${v.counts.closed} closed in the last day` : ''}.`);
+    if (v.desktop?.running) console.log('  Claude desktop app: running. Its chats run in the cloud; only their work in this machine\'s folders shows here.');
     const shown = [...open, ...v.sessions.filter((x) => !x.open).slice(0, 6)];
     for (const x of shown) {
-      console.log(`\n  ${STATE_MARK[x.state] || '○'} ${x.project}${x.name ? ` · ${x.name}` : ''}   ${x.state}${x.last ? `, last active ${ago(Date.now() - x.last)} ago` : ''}`);
+      const mark = x.via === 'bridge' ? ' [desktop chat]' : x.source === 'desktop' ? ' [desktop]' : '';
+      console.log(`\n  ${STATE_MARK[x.state] || '○'} ${x.project}${x.name ? ` · ${x.name}` : ''}${mark}   ${x.state}${x.last ? `, last active ${ago(Date.now() - x.last)} ago` : ''}`);
+      if (x.bridge?.lastChange) console.log(`      last change ${ago(Date.now() - x.bridge.lastChange)} ago, ${x.bridge.changed} files saved in the last day`);
       if (x.title || x.lastPrompt) console.log(`      ${x.title || x.lastPrompt}`);
       const parts = [x.subagents ? `agents ${x.subagentsRunning} running of ${x.subagents}` : null, x.workflows ? `workflows ${x.workflowsRunning} running of ${x.workflows}` : null, x.branch ? `branch ${x.branch}` : null, x.pid ? `pid ${x.pid}` : null, x.short].filter(Boolean);
       console.log(`      ${parts.join(' · ')}`);

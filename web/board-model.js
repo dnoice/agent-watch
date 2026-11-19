@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Board Model (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Board Model (dd1 Tools Edition - v1.1)
  *     - File Name: board-model.js
  *     - Relative Path: web/board-model.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A session
+ *       at work is a Live card of kind session: its title, action, the turn's
+ *       clock and tokens, or a desktop chat's last change. liveIn(), Elsewhere
+ *       and the picker count working sessions and their commands; Follow
+ *       activity never moves to the Claude desktop group.
  *     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the Live view's focus board: a run's identity line,
  *       the Live, Up next and Done lanes, the Elsewhere rail, what Follow
@@ -36,6 +41,8 @@
  *     - followTarget(): the project Follow activity shows, staying put while
  *       its work goes on
  *     - pickerLabel(): a project's name, its runs and a live marker
+ *     - sessionKind(): a terminal session, a desktop session or a desktop
+ *       chat, in words
  *
  * ✒ Usage Instructions:
  *     import { boardOf, identityLine } from './board-model.js';
@@ -130,8 +137,41 @@ function runCard(r, now) {
   };
 }
 
+/** What kind of Claude a session is, in words: a terminal session, the desktop app's Code tab, or a desktop chat. */
+export function sessionKind(source, via) {
+  if (via === 'bridge') return 'desktop chat';
+  return source === 'desktop' ? 'desktop session' : 'terminal session';
+}
+
+/** One card for a session at work with no workflow run going: its name, title, action, turn clock and tokens. */
+function sessionCard(it, now) {
+  const bridge = it.via === 'bridge';
+  return {
+    kind: 'session',
+    key: `session:${it.session}`,
+    id: it.id,
+    session: it.session,
+    source: it.source || 'cli',
+    via: it.via || 'terminal',
+    name: it.label,
+    title: it.title || null,
+    identity: [sessionKind(it.source, it.via), bridge ? "through the app's bridge" : `session ${String(it.session || '').slice(0, 8)}`].join(' · '),
+    phase: null,
+    agents: [],
+    started: it.started,
+    last: it.last || null,
+    latest: it.latest ? { ...it.latest } : null,
+    lastChange: it.lastChange || null,
+    tokens: bridge ? null : it.outTokens ?? null,
+    tokensKind: bridge ? null : 'turn',
+    quiet: !!it.quiet || (it.last ? now - it.last > QUIET_MS : false),
+    status: it.status,
+  };
+}
+
 /** One card for a running subagent or background command of the project's sessions. */
 function itemCard(it, now) {
+  if (it.kind === 'session') return sessionCard(it, now);
   const agent = it.kind === 'agent';
   const kindWord = agent ? (it.background ? 'background agent' : 'agent') : it.kind === 'shell' ? 'background command' : 'background task';
   return {
@@ -188,7 +228,7 @@ export function boardOf(s, now = Date.now()) {
     done.push({ kind: 'run', key: `run:${r.id}`, id: r.id, name: r.name || r.title || shortId(r.id), title: r.title && r.title !== r.name && r.title !== r.id ? r.title : null, identity: identityLine(r.agents.map((a) => a.label), r.id), status: r.status, bad: BAD.has(r.status), ended, took: ended - (r.started || ended), agents: r.agents.length });
   }
   for (const it of items) {
-    if (it.status === 'running' || !(it.ended >= since)) continue;
+    if (it.kind === 'session' || it.status === 'running' || !(it.ended >= since)) continue;
     const c = itemCard(it, now);
     done.push({ kind: it.kind, key: c.key, id: it.id, session: it.session, name: it.label, title: null, identity: c.identity, status: it.status, bad: BAD.has(it.status), ended: it.ended, took: it.started ? it.ended - it.started : null, agents: null, summary: it.summary || null });
   }
@@ -202,9 +242,12 @@ export function liveIn(s, slug) {
   if (!slug) return 0;
   if (slug === s?.project?.slug) return (s.runs || []).filter((r) => r.status === 'running').length + (s.work?.items || []).filter((x) => x.status === 'running').length;
   const e = s?.elsewhere?.[slug];
-  if (e) return (e.runs || 0) + (e.agents || 0);
+  if (e) return liveOf(e);
   return s?.attention?.[slug]?.running || 0;
 }
+
+/** How much is live in another project's rail entry: its runs, agents, working sessions and background commands. */
+export const liveOf = (e) => (e?.runs || 0) + (e?.agents || 0) + (e?.sessions || 0) + (e?.shells || 0);
 
 /**
  * The other projects for the Elsewhere rail: those with work going (most first), then those
@@ -215,10 +258,10 @@ export function elsewhereOf(s, now = Date.now()) {
   const out = [];
   for (const [slug, e] of Object.entries(s?.elsewhere || {})) {
     if (hidden.has(slug) || slug === s?.project?.slug) continue;
-    const live = (e.runs || 0) + (e.agents || 0);
+    const live = liveOf(e);
     const recent = e.ended && now - e.ended < RECENT_MS;
     if (!live && !recent) continue;
-    out.push({ slug, name: e.name || slug, live, runs: e.runs || 0, agents: e.agents || 0, titles: e.live || [], ended: e.ended || null });
+    out.push({ slug, name: e.name || slug, live, runs: e.runs || 0, agents: e.agents || 0, sessions: e.sessions || 0, shells: e.shells || 0, titles: e.live || [], working: e.working || [], group: !!e.group, ended: e.ended || null });
   }
   return out.sort((a, b) => (b.live - a.live) || ((b.ended || 0) - (a.ended || 0)));
 }
@@ -234,7 +277,8 @@ export function followTarget(s, current = null) {
   const lastOf = (slug) => projects.find((p) => p.slug === slug)?.last || 0;
   const live = new Set();
   if (s?.project?.slug && !hidden.has(s.project.slug) && liveIn(s, s.project.slug) > 0) live.add(s.project.slug);
-  for (const slug of Object.keys(s?.elsewhere || {})) if (!hidden.has(slug) && liveIn(s, slug) > 0) live.add(slug);
+  // The "Claude desktop" group gathers chats in no project: there is no project to move to.
+  for (const [slug, e] of Object.entries(s?.elsewhere || {})) if (!hidden.has(slug) && !e.group && liveIn(s, slug) > 0) live.add(slug);
   for (const [slug, a] of Object.entries(s?.attention || {})) if (!hidden.has(slug) && a.running > 0) live.add(slug);
   if (live.size) return [...live].sort((a, b) => lastOf(b) - lastOf(a))[0];
   return projects[0]?.slug || current || null;

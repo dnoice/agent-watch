@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.14)
+    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.15)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.14.0
+    - Version: 1.15.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
+      1.15.0, every Claude on the machine, and the header entries that
+      rolled out of core.js, app.css and index.html.
     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
       1.14.0, the focus board, and a closing section holding the header
       entries that rolled out of the page's shipped files.
@@ -73,6 +76,56 @@
 -->
 
 # agent-watch changelog
+
+## 1.15.0 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Every Claude on the machine. The Elsewhere rail of
+1.14.0 flagged only workflow runs and subagents in other projects, so a plain Claude session that
+started working in another project never showed, and nothing of the desktop app showed at all.
+Now every Claude at work counts.
+
+- **Sessions at work are live work.** A session in a turn is live in its project, as are its
+  background commands still running, its subagents and its workflow runs. On the **board** a
+  session at work with no run going gets a Live card of its own: its name, its title, the action
+  under way, a clock from the turn's prompt and its output tokens this turn; it opens in
+  Sessions. On the **Elsewhere** rail a project reads `desktop-af working · <title>` with the
+  action on the line below, and a session whose turn ended in the last hour counts as just done.
+  A session that starts working in another project raises the **Activity elsewhere** pill as a
+  run does, and the picker's `● live` marker counts it. Projects in `private.json` still never
+  surface.
+- **The desktop app's Code sessions.** The app's Code tab runs Claude Code on this machine and
+  writes ordinary transcripts (their lines say `claude-desktop`), but keeps no registry entry,
+  so they read as closed. They are now open while the app runs and the transcript moves, and
+  working while a turn is open; since they write no turn duration, a turn ends at the model's
+  final answer or at an interrupt. Their titles come from the transcript, else from the app's
+  record of the session.
+- **The desktop app's chats.** Their conversations run in Anthropic's cloud and reach this
+  machine only through the app's device bridge, so their transcripts are not on this disk. The
+  app's log records each bridge action with its time and counts (a folder listed, files taken,
+  files saved), and its spaces file names the folders each chat was granted. A chat shows as
+  `Claude desktop · working in <project> · last change 1 min ago`: working while its last bridge
+  action is under five minutes old, in the nearest Claude project above its folders (the one
+  changed last when they differ), else in the **Claude desktop** group. Of each log line only
+  its time, its pattern and its counts are kept, never its words.
+- **Sessions:** one list of every Claude here, working first, then idle, then closed in the last
+  day, each card marked **CLI**, **Desktop** or **Desktop chat**, with a line saying whether the
+  desktop app is running. A desktop chat opens with its bridge actions as its feed. The
+  `sessions` command marks them the same way.
+- **Fixes found on the way:** a session's `workflowsRunning` read 0 while one of its runs was
+  running, because it judged the run by its journal alone, which sits still through a long
+  phase; it now follows the collector's own rule, as the run's card does. Its running subagents
+  count as its lanes do, quiet ones included. Registry entries that name another machine
+  (`pidDomain`, left by an earlier install or an earlier name of this computer) are skipped
+  rather than matched against whatever holds their pid now. An interrupt ends a turn and is no
+  longer read as a prompt. The process list's provenance no longer reads "from the the".
+- **Left out:** cloud sessions (claude.ai/code, Remote Control) are not on this machine.
+- **The service, cheaply:** nothing new is polled. The app's log is read on from where it
+  stopped, its last megabyte first; its spaces file and session records are read again only
+  when they change; a chat's folders are looked at (their own entries, 400 at most) only after a
+  new save.
+- **Headers:** the entries that rolled out of core.js, app.css and index.html are in the closing
+  section.
+- Suite: 358 checks, all passing.
 
 ## 1.14.0 (11/19/2026)
 
@@ -743,6 +796,10 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.11.4 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Cascade
+  tidied: dropdown fallbacks in an exclusive @supports not block,
+  Activity's height and the feed's cap per width range, the notices'
+  layout only while open, dead base values removed.
 - 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The line's
   words and gold arrowheads spread evenly across the name's width, gaps
   and arrows in em; the name a size up.
@@ -801,6 +858,8 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/index.html
 
+- 1.11.3 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The line
+  under the name carries the logo's arrowheads between its words.
 - 1.11.2 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Live moves
   from beside the name to the right-hand group, labelled Service; the name
   stands over its line alone.
@@ -845,6 +904,10 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/core.js
 
+- 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
+  sourceOf(): a figure's source as the start of a sentence; whyText()
+  reads Inferred from recent activity. rather than From the inferred
+  from recent activity (inferred).
 - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — fill(): replaces an element's
   children leaving out null and undefined, which replaceChildren would print as "null".
 - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First version, when the page

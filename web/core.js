@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Helpers (dd1 Tools Edition - v1.4)
+ *     - Title: Agent Watch Page Helpers (dd1 Tools Edition - v1.5)
  *     - File Name: core.js
  *     - Relative Path: web/core.js
  *     - Artifact Type: javascript
- *     - Version: 1.4.0
+ *     - Version: 1.5.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.5.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The change
+ *       tick format: a desktop chat's "last change 3 min ago" counts up on the
+ *       page's one clock.
  *     - 1.4.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — One
  *       clock for the whole page: every element with data-tick-from counts
  *       up each second from one timer, paused while the tab is hidden, and
@@ -20,10 +23,6 @@
  *       for a card's "4 min ago".
  *     - 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — how():
  *       an explanation as a closed How to read this list, one sentence a row.
- *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
- *       sourceOf(): a figure's source as the start of a sentence; whyText()
- *       reads Inferred from recent activity. rather than From the inferred
- *       from recent activity (inferred).
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
@@ -194,6 +193,7 @@ function tickText(n, t) {
   const f = n.dataset.tickFormat;
   if (f === 'ago') return `${agoShort(to - from)} ago`;
   if (f === 'quiet') return `quiet ${agoShort(to - from)}`;
+  if (f === 'change') return `last change ${agoShort(to - from)} ago`;
   return span(to - from);
 }
 function tick() {

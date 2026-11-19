@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.14)
+ *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.15)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.14.0
+ *     - Version: 1.15.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,14 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for every Claude on the machine, from invented fixtures: the desktop
+ *       app's log read as events and never words, its chats' state, project
+ *       and last change, its Code sessions' records and turns, registry
+ *       entries from another machine, interrupts, a working session's action,
+ *       tokens and commands, its card, elsewhereOf with working sessions, the
+ *       workflow count agreeing with its run, and the service with the desktop
+ *       source. 358 checks.
  *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the focus board: the identity line, the lanes and their counts,
  *       Elsewhere and Follow activity from the page's model; against a
@@ -1349,6 +1357,206 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     && /id="lane-done-title"[\s\S]*?<ul class="lane-list" id="lane-done">/.test(html) && /id="board-counts" aria-live="polite"/.test(html));
   check('a project chosen is kept in the address and the store; Follow activity is the menu\'s first choice',
     /p\.set\('project', ui\.project\)/.test(app) && /store\.set\('project', slug\)/.test(app) && /el\('option', \{ value: FOLLOW/.test(app) && !/unreadFor\(p\.slug\)/.test(app));
+}
+
+/* ---------- every Claude on the machine: working sessions, the desktop app's Code tab and its chats ---------- */
+
+{
+  const D = await import('./lib/desktop.mjs');
+  const S = await import('./lib/sessions.mjs');
+  const { elsewhereOf: railOf } = await import('./lib/server.mjs');
+  const M = await import('./web/board-model.js');
+  // The desktop app writes its own local time, with no zone.
+  const local = (ms) => {
+    const d = new Date(ms);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  };
+  const T0 = new Date(2026, 10, 19, 2, 45, 25).getTime();
+  check('a bridge line is read as its action and counts, never its words',
+    JSON.stringify(D.logEvent('2026-11-19 02:45:25 [info] [remote-file] committed 3 files, 1 rejected')) === JSON.stringify({ t: T0, kind: 'commit', n: 3, rejected: 1 })
+    && D.logEvent('2026-11-19 02:45:25 [info] [remote-file] staged 2/2 files (900 bytes; 0 files-api 0s retried)')?.kind === 'stage'
+    && D.logEvent('2026-11-19 02:45:25 [info] [remote-file] listed 1 entry')?.n === 1
+    && D.logEvent('2026-11-19 02:45:25 [info] [keep-awake] started (id=7, claims=remote_tools)')?.kind === 'tool'
+    && D.logEvent('2026-11-19 02:45:25 [info] [keep-awake] started (id=8, claims=code_turn)')?.kind === 'code-turn');
+  const grant = D.logEvent('2026-11-19 02:45:25 [info] LocalAgentModeSessions.grantRemoteSessionFolders: cse_0123456789abcdefABCDEFgh [2]');
+  check('a folder grant names its chat by the id the spaces file shares; any other line only says the app runs',
+    grant?.kind === 'grant' && grant.chat === '0123456789abcdefABCDEFgh' && grant.folders === 2
+    && D.logEvent('2026-11-19 02:45:25 [info] [process-memory] trigger=interval secret-word-zebra')?.kind === 'alive'
+    && !JSON.stringify(D.logEvent('2026-11-19 02:45:25 [info] [process-memory] trigger=interval secret-word-zebra')).includes('zebra')
+    && D.logEvent('not a log line') === null);
+  check('what a bridge action did, in words', D.actionText({ kind: 'commit', n: 1, rejected: 0 }) === 'Saved 1 file here' && D.actionText({ kind: 'stage', n: 3 }) === 'Took 3 files from here' && D.actionText({ kind: 'list', n: 12 }) === 'Looked in a folder (12 entries)');
+
+  // A desktop app's folders, all invented: its log, its granted folders, a Code session's record.
+  const DT = path.join(TMP, 'desktop');
+  const DROOT = path.join(DT, 'projects');
+  const LOG = path.join(DT, 'logs', 'main.log');
+  const DATA = path.join(DT, 'data');
+  const ATLAS = path.join(DT, 'work', 'atlas');
+  const OTHER = path.join(DT, 'work', 'unmapped');
+  const ASLUG = slugFor(ATLAS);
+  const CHAT = 'Zq9Y8x7W6v5U4t3S2r1Q0pAb';
+  const OLDCHAT = 'Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8';
+  fs.mkdirSync(path.join(DROOT, ASLUG), { recursive: true });
+  fs.mkdirSync(path.join(ATLAS, 'renders'), { recursive: true });
+  fs.mkdirSync(OTHER, { recursive: true });
+  write(path.join(DATA, 'local-agent-mode-sessions', 'acct', 'org', 'remote-session-spaces.json'), JSON.stringify({ entries: [{ sessionId: `session_${CHAT}`, folders: [path.join(ATLAS, 'renders'), OTHER] }, { sessionId: `session_${OLDCHAT}`, folders: [OTHER] }, { sessionId: 'not-a-chat', folders: ['x'] }] }));
+  const CODE = '0c1d2e3f-1111-4222-8333-944455556666';
+  write(path.join(DATA, 'claude-code-sessions', 'acct', 'org', 'local_0c1d2e3f-9999-4222-8333-944455556666.json'), JSON.stringify({ sessionId: 'local_0c1d2e3f-9999-4222-8333-944455556666', cliSessionId: CODE, cwd: ATLAS, title: 'Plate layout pass', createdAt: now - 3600e3, lastActivityAt: now - 60000, model: 'claude-opus-5-5', isArchived: false }));
+  const logLines = [
+    `${local(now - 7 * 3600e3)} [info] [remote-file] committed 4 files, 0 rejected`,
+    `${local(now - 40 * 60000)} [info] LocalAgentModeSessions.grantRemoteSessionFolders: cse_${CHAT} [2]`,
+    `${local(now - 39 * 60000)} [info] [remote-file] listed 12 entries`,
+    `${local(now - 30 * 60000)} [info] [keep-awake] started (id=1, claims=remote_tools)`,
+    `${local(now - 30 * 60000)} [info] [remote-file] staged 2/2 files (5000 bytes; 0 files-api 0s retried)`,
+    `${local(now - 3 * 60000)} [info] [remote-file] committed 3 files, 1 rejected`,
+    `${local(now - 3 * 60000)} [info] [process-memory] trigger=interval words-that-must-not-leak`,
+    `${local(now - 60000)} [info] [remote-file] listed 5 entries`,
+    `${local(now - 30000)} [info] [keep-awake] started (id=2, claims=code_turn)`,
+    `${local(now - 20000)} [info] [process-memory] trigger=interval words-that-must-not-leak`,
+  ];
+  write(LOG, `${logLines.join('\r\n')}\r\n`);
+  fs.utimesSync(path.join(ATLAS, 'renders'), new Date(now - 3 * 60000 + 1000), new Date(now - 3 * 60000 + 1000));
+  fs.utimesSync(OTHER, new Date(now - 2 * 3600e3), new Date(now - 2 * 3600e3));
+  const desk = D.createDesktop({ logFile: LOG, dataDirs: [DATA], projectsRoot: DROOT });
+  const app = desk.status();
+  check('the desktop app reads as running while its log has a line under three minutes old', app.running === true && app.chats === 2 && app.why.method === 'desktop-log');
+  const chats = desk.chats();
+  const chat = chats.find((c) => c.chat === CHAT);
+  check('a chat working through the bridge: working, in the project its folders sit in, its last change and the last hour\'s counts',
+    chat?.state === 'working' && chat.slug === ASLUG && chat.mapped && chat.folders === 2 && chat.foldersMapped === 1 && Math.abs(chat.lastChange - (now - 3 * 60000)) < 2000 && chat.changed === 3 && chat.hour.list === 17 && chat.hour.stage === 2 && chat.hour.tool === 1 && chat.latest?.text === 'Looked in a folder (5 entries)', JSON.stringify(chat));
+  check('the folder changed after its last save says where the save landed', chat.changedIn === path.join(ATLAS, 'renders'));
+  const before = chats.find((c) => !c.chat);
+  check('work before any grant is no chat\'s: it joins the Claude desktop group, ended', before?.id === 'desktop-chat' && before.slug === D.DESKTOP_GROUP && before.state === 'closed' && before.changed === 4);
+  check('nothing a log line says beyond its pattern reaches the page', !JSON.stringify(chats).includes('must-not-leak') && !JSON.stringify(app).includes('must-not-leak'));
+  check('the Code tab\'s record gives a session its title and folder', desk.codeRecords().get(CODE)?.title === 'Plate layout pass' && desk.codeRecords().get(CODE)?.cwd === ATLAS);
+  fs.appendFileSync(LOG, `${local(now)} [info] [remote-file] committed 1 file, 0 rejected\r\n`);
+  check('the log is read on from where it stopped', desk.chats().find((c) => c.chat === CHAT)?.changed === 4);
+  write(LOG, `${local(now)} [info] [remote-file] listed 2 entries\r\n`);
+  check('a rotated log is read again from its start, the work read before it kept', desk.chats().find((c) => c.chat === CHAT)?.hour.list === 19);
+  const stale = D.createDesktop({ logFile: LOG, dataDirs: [DATA], projectsRoot: DROOT, now: () => now + 10 * 60000 });
+  check('a log quiet for ten minutes means the app is closed, and a chat quiet that long is idle', stale.status().running === false && stale.chats().every((c) => c.state !== 'working'));
+  check('where the app keeps its log and data: none found in an empty home', D.desktopPaths({ home: DT, env: {}, platform: 'win32' }).logFile === null && D.desktopPaths({ home: DT, env: { LOCALAPPDATA: path.join(DT, 'none') }, platform: 'linux' }).dataDirs.length === 0);
+
+  // The registry: an entry from another machine is never matched against a pid here.
+  const own = S.ownEntries([{ pid: 1, domain: 'win32:digi' }, { pid: 2, domain: 'win32:dd1-aura' }, { pid: 3, domain: null }], 'win32:DIGI');
+  check('registry entries from another install are skipped, entries naming no machine are kept', own.map((r) => r.pid).join() === '1,3');
+
+  // The desktop's Code tab writes no turn_duration: a turn ends at the model's last word or an interrupt.
+  const CW = 'C:\\fixture\\desk';
+  const dl = (o) => line({ cwd: CW, entrypoint: 'claude-desktop', ...o });
+  const dfile = path.join(DROOT, ASLUG, `${CODE}.jsonl`);
+  write(dfile, [
+    dl({ type: 'custom-title', customTitle: 'Plates, second pass', sessionId: CODE }),
+    dl({ type: 'user', timestamp: iso(now - 9 * 60000), message: { role: 'user', content: 'Lay out the plates' } }),
+    dl({ type: 'assistant', timestamp: iso(now - 8 * 60000), message: { stop_reason: 'tool_use', usage: { output_tokens: 30 }, content: [{ type: 'tool_use', id: 'k1', name: 'Read', input: { file_path: 'C:\\fixture\\desk\\a.svg' } }] } }),
+    dl({ type: 'user', timestamp: iso(now - 8 * 60000 + 500), message: { content: [{ type: 'tool_result', tool_use_id: 'k1', content: 'ok' }] } }),
+    dl({ type: 'assistant', timestamp: iso(now - 7 * 60000), message: { stop_reason: 'end_turn', usage: { output_tokens: 20 }, content: [{ type: 'text', text: 'Done.' }] } }),
+    dl({ type: 'user', timestamp: iso(now - 60000), message: { role: 'user', content: 'Now the legend' } }),
+    dl({ type: 'assistant', timestamp: iso(now - 30000), message: { stop_reason: 'tool_use', usage: { output_tokens: 45 }, content: [{ type: 'tool_use', id: 'k2', name: 'Bash', input: { command: 'inkscape --export', description: 'Export the legend' } }] } }),
+  ].join(''));
+  const pk = S.peek(dfile);
+  check('a desktop session\'s peek: its own title, and a turn open while its newest answer is not a final one', pk.title === 'Plates, second pass' && pk.entrypoint === 'claude-desktop' && pk.inTurn === true);
+  const dst = S.freshSession(CODE);
+  fs.readFileSync(dfile, 'utf8').split('\n').forEach((l, i) => l && ingestSessionLine(dst, l, i + 1));
+  check('its turns close at the model\'s last word, with their tools; the open one is still open', dst.turns.length === 1 && dst.turns[0].tools === 1 && dst.turns[0].ms === 2 * 60000 && dst.inTurn === true && dst.customTitle === 'Plates, second pass');
+  const done = path.join(DT, 'done.jsonl');
+  write(done, [dl({ type: 'user', timestamp: iso(now - 5000), message: { role: 'user', content: 'go' } }), dl({ type: 'assistant', timestamp: iso(now - 4000), message: { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] } })].join(''));
+  const stopped = path.join(DT, 'stopped.jsonl');
+  write(stopped, [dl({ type: 'user', timestamp: iso(now - 5000), message: { role: 'user', content: 'go' } }), dl({ type: 'assistant', timestamp: iso(now - 4000), message: { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'z', name: 'Bash', input: {} }] } }), dl({ type: 'user', timestamp: iso(now - 3000), message: { role: 'user', content: [{ type: 'text', text: '[Request interrupted by user]' }] } })].join(''));
+  check('a final answer ends the turn, and so does an interrupt, which is no prompt', S.peek(done).inTurn === false && S.peek(stopped).inTurn === false && userKind({ type: 'user', message: { content: [{ type: 'text', text: '[Request interrupted by user for tool use]' }] } })?.kind === 'interrupt');
+  const back = S.freshSession('x');
+  [dl({ type: 'user', timestamp: iso(now - 9000), message: { role: 'user', content: 'go' } }), dl({ type: 'assistant', timestamp: iso(now - 8000), message: { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] } }), dl({ type: 'assistant', timestamp: iso(now - 7000), message: { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'y', name: 'Bash', input: {} }] } })].forEach((l, i) => ingestSessionLine(back, l, i + 1));
+  check('an answer after a final one with no prompt between carries the turn on', back.inTurn === true && back.turns.length === 0 && !back.events.some((e) => e.kind === 'turn'));
+
+  // Sessions: a terminal session working elsewhere, the Code tab's session and the chat, in one list.
+  const DREG = path.join(DT, 'registry');
+  const BETA = 'C:\\fixture\\desk\\beta';
+  const BSLUG = slugFor(BETA);
+  const WID = '0c1d2e3f-2222-4222-8333-944455556666';
+  write(path.join(DROOT, BSLUG, `${WID}.jsonl`), [
+    line({ type: 'ai-title', aiTitle: 'Tune the opening book', sessionId: WID }),
+    line({ type: 'user', cwd: BETA, entrypoint: 'cli', timestamp: iso(now - 120000), message: { role: 'user', content: 'Tune it' } }),
+    line({ type: 'assistant', cwd: BETA, entrypoint: 'cli', timestamp: iso(now - 100000), message: { usage: { output_tokens: 400 }, content: [{ type: 'tool_use', id: 'm1', name: 'Bash', input: { command: 'npm run serve', description: 'Serve the board', run_in_background: true } }] } }),
+    line({ type: 'user', cwd: BETA, entrypoint: 'cli', timestamp: iso(now - 99000), message: { content: [{ type: 'tool_result', tool_use_id: 'm1', content: 'Command running in background with ID: bsv. Output is being written to: x.output' }] } }),
+    line({ type: 'assistant', cwd: BETA, entrypoint: 'cli', timestamp: iso(now - 20000), message: { usage: { output_tokens: 600 }, content: [{ type: 'tool_use', id: 'm2', name: 'Bash', input: { command: 'npm test', description: 'Run the engine suite' } }] } }),
+  ].join(''));
+  write(path.join(DREG, '6001.json'), JSON.stringify({ pid: 6001, sessionId: WID, cwd: BETA, startedAt: now - 3600e3, kind: 'interactive', entrypoint: 'cli', name: 'beta-af', status: 'busy', statusUpdatedAt: now - 1000, pidDomain: 'win32:fixturehost' }));
+  write(path.join(DREG, '6002.json'), JSON.stringify({ pid: 6002, sessionId: '0c1d2e3f-3333-4222-8333-944455556666', cwd: BETA, status: 'busy', statusUpdatedAt: now, pidDomain: 'win32:another-machine' }));
+  write(path.join(DROOT, BSLUG, '0c1d2e3f-4444-4222-8333-944455556666.jsonl'), line({ type: 'user', cwd: BETA, entrypoint: 'cli', timestamp: iso(now - 2 * 3600e3), message: { role: 'user', content: 'An earlier question' } }));
+  fs.utimesSync(path.join(DROOT, BSLUG, '0c1d2e3f-4444-4222-8333-944455556666.jsonl'), new Date(now - 2 * 3600e3), new Date(now - 2 * 3600e3));
+  const dtasks = async (cmd) => (cmd === 'tasklist' ? '"claude.exe","6001","Console","1","9 K"\r\n"claude.exe","6002","Console","1","9 K"\r\n' : '');
+  const ds = createSessions({ root: DROOT, registryDir: DREG, platform: 'win32', hostname: 'FixtureHost', execFn: dtasks, desktop: D.createDesktop({ logFile: LOG, dataDirs: [DATA], projectsRoot: DROOT }) });
+  write(LOG, `${logLines.slice(1).join('\r\n')}\r\n`);
+  const dv = await ds.view({});
+  const kinds = dv.sessions.map((x) => `${x.state}:${x.source}/${x.via}`);
+  check('one list of every Claude here: working first, then idle, then closed, each marked with where it runs',
+    kinds.slice(0, 3).every((k) => k.startsWith('working:')) && kinds.includes('working:cli/terminal') && kinds.includes('working:desktop/code') && kinds.includes('working:desktop/bridge') && kinds.indexOf('working:desktop/bridge') < kinds.findIndex((k) => k.startsWith('closed')), JSON.stringify(kinds));
+  check('a registry entry from another machine opens nothing, whatever now holds its pid', !dv.sessions.some((x) => x.id === '0c1d2e3f-3333-4222-8333-944455556666'));
+  const codeS = dv.sessions.find((x) => x.id === CODE);
+  check('the desktop\'s Code session is open and working while the app runs and a turn is open, with its own title', codeS?.open && codeS.title === 'Plates, second pass' && codeS.why.method === 'inferred-activity' && dv.desktop?.running === true && dv.counts.desktop >= 2);
+  const chatS = dv.sessions.find((x) => x.via === 'bridge' && x.state === 'working');
+  const cd = await ds.view({ session: chatS.id });
+  check('a desktop chat opens in Sessions with its bridge work as the feed and no words of its own',
+    cd.focus === chatS.id && cd.detail.bridge?.lastChange && cd.detail.now.state === 'bridge' && /^Working in atlas · last change/.test(cd.detail.now.text) && cd.detail.feed.some((e) => e.kind === 'edit' && e.text === 'Saved 3 files here, 1 refused' && e.status === 'error') && cd.detail.lanes.length === 0, JSON.stringify(cd.detail.now));
+  const dact = await ds.activity({ since: now - 12 * 3600e3 });
+  const w = dact.sessions.find((x) => x.id === WID);
+  check('activity(): a terminal session at work, its action under way, the turn\'s tokens and its commands still running',
+    w?.state === 'working' && w.name === 'beta-af' && w.action?.tool === 'Bash' && /engine suite/.test(w.action.text) && w.turnTokens === 1000 && w.bgRunning === 1 && w.title === 'Tune the opening book', JSON.stringify(w));
+  const dwork = await ds.projectWork(ASLUG, { since: now - 12 * 3600e3 });
+  const cards = dwork.items.filter((x) => x.kind === 'session');
+  check('the board gets a card for each session at work in the project with no run going: the Code session and the chat',
+    cards.length === 2 && cards.some((x) => x.id === CODE && x.source === 'desktop' && x.via === 'code' && x.title === 'Plates, second pass' && x.latest?.tool === 'Bash' && x.outTokens === 45) && cards.some((x) => x.via === 'bridge' && x.lastChange && x.latest?.text), JSON.stringify(cards));
+  check('a session whose workflow run is going is left to the run\'s card', (await ds.projectWork(ASLUG, { since: now - 12 * 3600e3, busy: new Set([CODE]) })).items.filter((x) => x.kind === 'session').length === 1);
+
+  // The rail with working sessions.
+  const R = railOf({ shown: 'S', sessions: [
+    { id: WID, slug: 'B', source: 'cli', via: 'terminal', name: 'beta-af', state: 'working', open: true, title: 'Tune the opening book', action: { tool: 'Bash', text: 'Run the engine suite' }, turnStart: now - 120000, bgRunning: 2 },
+    { id: 'desktop-x', slug: D.DESKTOP_GROUP, source: 'desktop', via: 'bridge', name: 'Claude desktop', state: 'working', open: true, action: { text: 'Saved 2 files here' }, lastChange: now - 60000 },
+    { id: 'e', slug: 'E', source: 'cli', state: 'waiting', open: true, lastTurnEnd: now - 10 * 60000 },
+    { id: 'o', slug: 'O', source: 'cli', state: 'closed', lastTurnEnd: now - 2 * 3600e3 },
+    { id: 'h', slug: 'H', source: 'cli', state: 'working', open: true },
+    { id: 's', slug: 'S', source: 'cli', state: 'working', open: true },
+  ], hidden: ['H'], now });
+  check('elsewhereOf: a session at work in another project is live there, with its name, title, action and commands',
+    R.B?.sessions === 1 && R.B.shells === 2 && R.B.working[0]?.name === 'beta-af' && R.B.working[0].action === 'Run the engine suite' && R.B.live[0] === 'beta-af working · Tune the opening book', JSON.stringify(R.B));
+  check('elsewhereOf: a turn that ended in the last hour is ended news; older, private and the shown project are left out', R.E?.ended === now - 10 * 60000 && R.E.sessions === 0 && !R.O && !R.H && !R.S);
+  check('elsewhereOf: a chat in no project joins the Claude desktop group', R[D.DESKTOP_GROUP]?.group === true && R[D.DESKTOP_GROUP].name === 'Claude desktop' && R[D.DESKTOP_GROUP].sessions === 1);
+  const pageState = { project: { slug: 'S', name: 'Shown' }, projects: [{ slug: 'S', last: now }, { slug: 'B', last: now - 1 }], runs: [], work: { since: now - 3600e3, items: [{ kind: 'session', session: CODE, id: CODE, source: 'desktop', via: 'code', label: 'Claude desktop', title: 'Plates', status: 'running', started: now - 60000, last: now - 5000, outTokens: 45, latest: { t: now - 5000, kind: 'tool', tool: 'Bash', text: 'Export the legend' } }] }, elsewhere: R, private: ['H'], attention: {} };
+  const pb = M.boardOf(pageState, now);
+  check('the page: a session at work is a Live card of kind session, with its title, action, clock and the turn\'s tokens',
+    pb.live.length === 1 && pb.live[0].kind === 'session' && pb.live[0].title === 'Plates' && pb.live[0].tokens === 45 && pb.live[0].tokensKind === 'turn' && pb.live[0].identity.startsWith('desktop session') && pb.done.length === 0, JSON.stringify(pb.live[0]));
+  const pe = M.elsewhereOf(pageState, now);
+  check('the page: Elsewhere counts working sessions and their commands as live, so starting one raises the pill',
+    pe.find((e) => e.slug === 'B')?.live === 3 && pe.find((e) => e.slug === D.DESKTOP_GROUP)?.group === true && M.liveIn(pageState, 'B') === 3 && M.liveIn(pageState, 'S') === 1);
+  check('the page: Follow activity never moves to the Claude desktop group, which is no project', M.followTarget({ ...pageState, work: { items: [] }, elsewhere: { [D.DESKTOP_GROUP]: R[D.DESKTOP_GROUP] } }, 'S') !== D.DESKTOP_GROUP);
+  check('the page: a session is a terminal session, the Code tab or a desktop chat', M.sessionKind('cli', 'terminal') === 'terminal session' && M.sessionKind('desktop', 'code') === 'desktop session' && M.sessionKind('desktop', 'bridge') === 'desktop chat');
+
+  // A session's workflow count agrees with the run: running while its agents write, journal or not.
+  const WR = path.join(DROOT, BSLUG, WID, 'subagents', 'workflows', 'wf_desk-001');
+  write(path.join(WR, 'journal.jsonl'), line({ type: 'started', agentId: 'wa1', phase: 'Build' }));
+  write(path.join(WR, 'agent-wa1.meta.json'), JSON.stringify({ description: 'build:long', workflowPhase: 'Build' }));
+  write(path.join(WR, 'agent-wa1.jsonl'), line({ type: 'assistant', timestamp: iso(now - 10000), message: { content: [{ type: 'text', text: 'still at it' }] } }));
+  for (const f of ['journal.jsonl', 'agent-wa1.meta.json']) fs.utimesSync(path.join(WR, f), new Date(now - 45 * 60000), new Date(now - 45 * 60000));
+  fs.utimesSync(WR, new Date(now - 45 * 60000), new Date(now - 45 * 60000));
+  const dc = createCollector({ root: DROOT });
+  const ds2 = createSessions({ root: DROOT, registryDir: DREG, platform: 'win32', hostname: 'FixtureHost', execFn: dtasks, collector: dc });
+  const wfS = (await ds2.view({ session: WID })).sessions.find((x) => x.id === WID);
+  const wfRun = (await dc.state(BSLUG)).runs.find((r) => r.id === 'wf_desk-001');
+  check('a session\'s workflowsRunning reads 1 while its run is running, its journal 45 min old', wfS?.workflowsRunning === 1 && wfRun?.status === 'running', JSON.stringify({ s: wfS?.workflowsRunning, r: wfRun?.status }));
+  dc.close();
+
+  // The service with the desktop source.
+  const dsrv = await startServer({ port: 0, root: DROOT, token: 'tok-d', version: VERSION, stateDir: path.join(DT, 'state'), indexDelayMs: 60000, watch: false, registryDir: DREG, sessionOpts: { platform: 'win32', hostname: 'FixtureHost', execFn: dtasks }, desktop: { logFile: LOG, dataDirs: [DATA] } });
+  const dstate = JSON.parse((await get(dsrv.port, `/api/state?project=${ASLUG}`)).body);
+  check('/api/state: the board carries the project\'s sessions at work, the rail the terminal session working elsewhere',
+    dstate.work.items.filter((x) => x.kind === 'session').length === 2 && dstate.elsewhere?.[BSLUG]?.sessions === 1 && dstate.elsewhere[BSLUG].working[0].name === 'beta-af', JSON.stringify(dstate.elsewhere));
+  const dsess = JSON.parse((await get(dsrv.port, `/api/sessions?session=${chatS.id}`)).body);
+  check('/api/sessions takes a desktop chat\'s id, and only of its form', dsess.focus === chatS.id && dsess.desktop?.running === true && JSON.parse((await get(dsrv.port, '/api/sessions?session=desktop-../x')).body).following === true);
+  await dsrv.close();
+  const sjs = fs.readFileSync(path.join(HERE, 'web', 'sessions.js'), 'utf8');
+  const bjs = fs.readFileSync(path.join(HERE, 'web', 'board.js'), 'utf8');
+  check('the page marks each session with where it runs, and says what the desktop app is doing', /MARK\[s\.via\]/.test(sjs) && /id="sess-desktop"/.test(fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8')) && /drawChatHero/.test(sjs) && /iconOf\(c\)/.test(bjs) && /actOf\(e\)/.test(bjs));
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });
