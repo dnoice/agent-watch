@@ -5,7 +5,7 @@
     - File Name: index.html
     - Relative Path: web/index.html
     - Artifact Type: markup
-    - Version: 1.17.0
+    - Version: 1.17.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,14 +13,16 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
+      icon by size, from Dennis's favicon-sizes.svg: favicon.ico (16 to 256)
+      and PNGs at 16, 32, 48 and 192, each with its sizes, in place of the
+      one SVG icon.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Agents card under the run: its head with the run's agents, time and
       tokens, the Script button, and the agents' table.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Reviews tab and view (the list, one review, a live region for what
       saves), the masthead's pill for reviews waiting, reviews.css.
-    - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      desktop app's line under the Sessions list.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -45,6 +47,9 @@
     - Reviews: decisions sessions asked for, a pill in the masthead while
       any wait, answered in the page and handed back
     - A strict Content Security Policy: scripts from this server only
+    - The tab icon in the size the browser asks for: the agent with the
+      boldest shapes at 16 and 24 px, the middle drawing at 32 px, the
+      finest at 48 px and up
 
 ✒ Other Important Information:
     - Dependencies: app.css, reviews.css, app.js; Google Fonts (Crimson Pro, Inter,
@@ -57,7 +62,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Agent Watch</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" type="image/vnd.microsoft.icon">
+<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>

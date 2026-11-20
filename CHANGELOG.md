@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.17.0
+    - Version: 1.17.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.1, the tab icon
+      by size, and index.html's 1.15.0 header entry in the closing section.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.0, workflow
       detail and inline images; the header entries that rolled out of app.js, app.css,
       index.html and sessions.js were already in the closing section.
@@ -87,6 +89,62 @@
 -->
 
 # agent-watch changelog
+
+## 1.17.1 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The tab icon by size, from Dennis's request to set up
+the size-tuned favicon he drew. `web/favicon-sizes.svg` holds the agent on its navy tile three
+times, each drawing made for a range of sizes, and the page now links an icon for each size made
+from the drawing for it, instead of one SVG shrunk to every size.
+
+- **The drawings**, three 64 x 64 groups on one 202 x 64 canvas: `24px-and-down` (x 0), the
+  biggest eyes and boldest shapes, for 16 to 24 px; `24px-to-34px` (x 69), for about 28 to
+  34 px; `48-px-and-up` (x 138), the finest, for 48 px and larger. The drawing is unchanged. The
+  file has its own header and Dublin Core block (Artifact Type `icon`, version 1.0.0) in place of
+  the ones it carried over from `favicon.svg`, in the house layer order: the docstring before
+  `<svg>`, the `<title>` first, the metadata last, `xmlns:xlink` declared.
+- **The page** links `favicon.ico` with the seven sizes it holds and the PNGs at 16, 32, 48 and
+  192, each with its `sizes`, in place of `favicon.svg`. No link claims `sizes="any"`, which
+  Chromium would prefer, shrinking one drawing to every size. Opened in Edge at a scale of 1,
+  1.5 and 2, the browser fetches `favicon.ico` alone: it holds an exact frame for each size a
+  tab asks for (16 px at 100 %, 32 at 200 %), each made from the drawing for that size; the
+  PNGs are there for anything that picks one size from the links. `favicon.svg` stays as it was.
+- **The service** serves a `.ico` from `web/` as `image/vnd.microsoft.icon`, the type the HTML
+  standard's own example uses; `.png` was already served.
+
+The exports, binary and so without a header of their own:
+
+| File | Sizes | Drawn from |
+| --- | --- | --- |
+| `web/favicon-16.png` | 16 x 16 | `24px-and-down` |
+| `web/favicon-24.png` | 24 x 24 | `24px-and-down` |
+| `web/favicon-32.png` | 32 x 32 | `24px-to-34px` |
+| `web/favicon-48.png` | 48 x 48 | `48-px-and-up` |
+| `web/favicon-192.png` | 192 x 192 | `48-px-and-up` |
+| `web/favicon-256.png` | 256 x 256 | `48-px-and-up` |
+| `web/favicon.ico` | 16, 24, 32, 48, 64, 128, 256 (PNG entries) | 16 and 24 from `24px-and-down`, 32 from `24px-to-34px`, 48 to 256 from `48-px-and-up`; its 16, 24, 32, 48 and 256 are the PNG files above byte for byte |
+
+`favicon-24.png` and `favicon-256.png` are not linked; the .ico carries both sizes.
+
+- **How they are made.** Each size is drawn by Edge, headless through Playwright, from a wrapper
+  holding that group alone with its viewBox on the group's 64 x 64 box, at eight times the size,
+  then box-filtered to the size in premultiplied alpha (64 samples a pixel), so each pixel holds
+  its shapes' true coverage. The tile is drawn with the figure cut out of it, and every figure
+  edge lies on a cut-out's edge. Rendered as it stands, each of those edge pixels came out partly
+  see-through (94 inside the 16 px icon, 1,889 inside the 256 px), a pale ring round the figure
+  on a light tab strip. The wrapper therefore paints the group, untouched, over an opaque backing
+  in the tile's own navy, masked to the tile's outer outline, so only that outline is
+  anti-aliased against transparency. Rendered directly with and without the backing, the two
+  differ only on those edge pixels and the outline: the drawing leaves no pixel inside the tile
+  open.
+- **Checked** at 8x for every export and every .ico entry: the corners transparent, the tile
+  flush to all four edges, no pixel inside the tile less than opaque, the edge's navy exactly
+  `#1B2A4A`; the .ico decodes in Edge.
+- Three new checks: every icon the page links answers 200 with its link's type; each holds
+  exactly the sizes its link declares (a PNG's header, the .ico's directory) and none claims
+  `any`; the .ico's 16, 24, 32, 48 and 256 are the PNG files byte for byte. 481 in all, every
+  one passing.
+- `index.html`'s 1.15.0 header entry moved to the closing section.
 
 ## 1.17.0 (11/19/2026)
 
@@ -1085,6 +1143,8 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/index.html
 
+- 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  desktop app's line under the Sessions list.
 - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   focus board at the top of the Live view (Live, Up next and Done under
   a line naming the project), the Elsewhere rail, the Activity

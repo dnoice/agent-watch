@@ -4,7 +4,7 @@
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.17.0
+    - Version: 1.17.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+      1.17.1, the tab icon by size.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.17.0, workflow detail.
     - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts 1.16.1 at Dennis's

@@ -6,7 +6,7 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.17.0
+ *     - Version: 1.17.1
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,11 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the tab icon by size: each icon the page links answers 200 with
+ *       its link's type, holds exactly the sizes it declares (a PNG's header,
+ *       the .ico's directory), none claims "any", and the .ico's entries are
+ *       the PNG files byte for byte. 481 checks.
  *     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the workflow detail and inline images, from an invented run of
  *       their own: model names, tokens as Claude Code counts them, failed
@@ -819,6 +824,25 @@ const page = await get(P, '/');
 check('the page is served as HTML with its policy', page.status === 200 && /text\/html/.test(page.type) && page.body.includes('Content-Security-Policy') && page.body.includes('app.js'));
 check('its scripts, stylesheet and icon are served', (await get(P, '/app.js')).status === 200 && (await get(P, '/core.js')).status === 200 && (await get(P, '/archive.js')).status === 200 && (await get(P, '/app.css')).status === 200 && (await get(P, '/favicon.svg')).status === 200);
 check('a path outside the allow list is not found', (await get(P, '/lib/collect.mjs')).status === 404 && (await get(P, '/../agent-watch.mjs')).status === 404 && (await get(P, '/app.js/../../lib/server.mjs')).status === 404);
+{
+  // The tab icon by size: each icon the page links answers with the type its link names and
+  // holds the sizes it declares, so the browser takes the drawing made for the size it wants.
+  const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
+  const attr = (tag, name) => (new RegExp(`\\s${name}="([^"]*)"`).exec(tag) || [])[1];
+  const icons = [...html.matchAll(/<link rel="icon"[^>]*>/g)].map(([t]) => ({ href: attr(t, 'href'), sizes: attr(t, 'sizes'), type: attr(t, 'type') }));
+  const answers = await Promise.all(icons.map((i) => get(P, `/${i.href}`)));
+  check('every icon the page links answers 200 with the type its link names', icons.length === 5 && answers.every((a, n) => a.status === 200 && a.type === icons[n].type), icons.map((i, n) => `${i.href} ${answers[n].status} ${answers[n].type}`).join(', '));
+  const held = (file) => {
+    const b = fs.readFileSync(path.join(HERE, 'web', file));
+    if (file.endsWith('.png')) return [`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`];
+    return Array.from({ length: b.readUInt16LE(4) }, (_, n) => `${b[6 + 16 * n] || 256}x${b[7 + 16 * n] || 256}`);
+  };
+  check('each icon holds exactly the sizes its link declares, and none claims "any"', icons.every((i) => i.sizes && held(i.href).join(' ') === i.sizes) && !/<link rel="icon"[^>]*(sizes="any"|\.svg)/.test(html), icons.map((i) => `${i.href}: ${held(i.href).join(' ')}`).join('; '));
+  const ico = fs.readFileSync(path.join(HERE, 'web', 'favicon.ico'));
+  const entry = (n) => { const e = 6 + 16 * n; return ico.subarray(ico.readUInt32LE(e + 12), ico.readUInt32LE(e + 12) + ico.readUInt32LE(e + 8)); };
+  const same = [[0, 16], [1, 24], [2, 32], [3, 48], [6, 256]].every(([n, s]) => entry(n).equals(fs.readFileSync(path.join(HERE, 'web', `favicon-${s}.png`))));
+  check('the .ico\'s 16, 24, 32, 48 and 256 are the PNG files byte for byte', same);
+}
 {
   const wf = webFiles();
   check('the file list is made from web/ once, of page files only', wf['/app.js'] && wf['/'] && !Object.keys(wf).some((k) => /\.mjs$|\.md$|\.\./.test(k)) && Object.values(wf).every(([f]) => f.startsWith(path.join(HERE, 'web'))));

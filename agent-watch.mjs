@@ -6,7 +6,7 @@
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.17.0
+ *     - Version: 1.17.1
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.17.1: the page's tab icon comes in the size the browser asks for,
+ *       from Dennis's three drawings of the agent; no new command.
  *     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.17.0, workflow detail: the Live view's Agents card (each agent's
  *       model, tokens and time, its prompt and result, the run's script) and
@@ -228,7 +231,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.17.0';
+export const VERSION = '1.17.1';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

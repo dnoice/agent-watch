@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.17.0
+    - Version: 1.17.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
+      icons and favicon-sizes.svg in the files table.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Workflow detail:
       the Agents card in The page, a section of its own, how tokens are
       counted, where prompts, scripts and pictures come from, the new
@@ -706,7 +708,7 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/sessions.mjs` | Every Claude on the machine: the registry, the process check, the desktop app's Code sessions and chats, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
 | `lib/desktop.mjs` | The Claude desktop app: where it keeps its log and data, its log read as bridge events (never their words), its chats' folders and projects, and its Code sessions' records |
 | `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review writes behind their guard |
-| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), and `shots.js` (a picture opened in its row) |
+| `web/` | The page: `index.html`, `app.css`, the tab icons `favicon.ico` and `favicon-16.png` to `favicon-256.png` (each exported from the drawing in `favicon-sizes.svg` made for its size), `favicon.svg` (the scalable icon, made from the logo's master), the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), and `shots.js` (a picture opened in its row) |
 | `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |

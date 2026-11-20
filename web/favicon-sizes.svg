@@ -1,4 +1,51 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+✒ Metadata
+    - Title: Agent Watch Favicon Sizes (dd1 Tools Edition - v1.0)
+    - File Name: favicon-sizes.svg
+    - Relative Path: web/favicon-sizes.svg
+    - Artifact Type: icon
+    - Version: 1.0.0
+    - Date: 11/19/2026
+    - Update: Thursday, November 19, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+      version. Dennis drew the agent three times, each for a range of tab
+      sizes; this header, the Dublin Core block and the PNG and .ico
+      exports were set up with Claude.
+
+✒ Description:
+    The source of agent-watch's tab icons: the agent on its navy tile,
+    drawn three times for three ranges of size, as three 64 x 64 groups
+    side by side on one 202 x 64 canvas. Every icon the page links is
+    exported from the group drawn for its size.
+
+✒ Key Features:
+    - 24px-and-down, at x 0: the biggest eyes and boldest shapes, for 16 to
+      24 px; exported as favicon-16.png, favicon-24.png and the .ico's 16
+      and 24
+    - 24px-to-34px, at x 69: mid-sized eyes, for about 28 to 34 px;
+      exported as favicon-32.png and the .ico's 32
+    - 48-px-and-up, at x 138: the finest, for 48 px and larger; exported as
+      favicon-48.png, favicon-192.png, favicon-256.png and the .ico's 48,
+      64, 128 and 256
+    - Each group exactly 64 x 64 at y 0, so an export's viewBox is its box
+    - The header's navy (#1B2A4A) tile, the suit in its gold (#C9A84C), the
+      cuffs bronze (#8B6914), the visor dark (#0B1220), the eyes parchment
+      (#F5F0E8)
+
+✒ Other Important Information:
+    - Dependencies: none; Inkscape 1.4 for editing
+    - Compatible platforms: any SVG viewer; the page links the exports,
+      never this file
+    - The tile is cut out under the figure. The exports paint each group
+      over the tile's navy, masked to its outline, so the cut edges stay
+      opaque; after an edit, every PNG and the .ico are made again
+-->
 <svg
    viewBox="0 0 202 64"
    version="1.1"
@@ -11,11 +58,12 @@
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:cc="http://creativecommons.org/ns#"
    xmlns:dc="http://purl.org/dc/elements/1.1/">
-  <defs
-     id="defs11" />
+  <title
+     id="title1">Agent Watch Favicon Sizes (dd1 Tools Edition - v1.0)</title>
   <sodipodi:namedview
      id="namedview11"
      pagecolor="#ffffff"
@@ -36,43 +84,8 @@
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
      inkscape:current-layer="svg11" />
-  <!--
-✒ Metadata
-    - Title: Agent Watch Favicon (dd1 Tools Edition - v1.1)
-    - File Name: favicon.svg
-    - Relative Path: web/favicon.svg
-    - Artifact Type: icon
-    - Version: 1.1.0
-    - Date: 11/15/2026
-    - Update: Sunday, November 15, 2026
-    - Author: Dennis 'dendogg' Smaltz
-    - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
-    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
-
-✒ Changelog:
-    - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
-      shows the agent from Dennis's logo, the figure alone in the header's
-      colours on its navy tile, in place of the binoculars, so the tab and
-      the page's mark agree. Made from assets/agent-watch-logo.svg.
-    - 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
-      version: binoculars in the cockpit's gold on its navy.
-
-✒ Description:
-    The page's tab icon: the Agent Watch agent, its suit in the header's
-    gold, its visor dark, its cuffs bronze and its eyes in parchment, on the
-    header's navy tile.
-
-✒ Key Features:
-    - The figure only: the workflow paths are too fine to read at 16 px
-    - Drawn from the logo's own paths, so the two never differ in shape
-    - The header's navy (#1B2A4A) and gold (#C9A84C)
-
-✒ Other Important Information:
-    - Dependencies: none
-    - Compatible platforms: any browser that shows SVG favicons
--->
-  <title
-     id="title1">Agent Watch</title>
+  <defs
+     id="defs11" />
   <g
      id="24px-to-34px"
      transform="translate(69)">
@@ -113,15 +126,6 @@
        style="fill:#c9a84c;stroke-width:0.389723"
        id="path61" />
   </g>
-  <metadata
-     id="metadata11">
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:title>Agent Watch</dc:title>
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
   <g
      id="24px-and-down"
      transform="translate(84.462891)">
@@ -202,4 +206,43 @@
        style="fill:#c9a84c;stroke-width:0.389723"
        id="path51" />
   </g>
+  <metadata
+     id="metadata11">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Agent Watch Favicon Sizes (dd1 Tools Edition - v1.0)</dc:title>
+        <dc:date>2026-11-19</dc:date>
+        <dc:creator>
+          <cc:Agent>
+            <dc:title>Dennis 'dendogg' Smaltz</dc:title>
+          </cc:Agent>
+        </dc:creator>
+        <dc:contributor>
+          <cc:Agent>
+            <dc:title>Anthropic - Claude Opus 5.5</dc:title>
+          </cc:Agent>
+        </dc:contributor>
+        <dc:rights>
+          <cc:Agent>
+            <dc:title>Dennis 'dendogg' Smaltz</dc:title>
+          </cc:Agent>
+        </dc:rights>
+        <dc:language>en</dc:language>
+        <dc:description>The source of agent-watch's tab icons: the agent on its navy tile drawn three times, for 16 to 24 px (24px-and-down), about 28 to 34 px (24px-to-34px) and 48 px and up (48-px-and-up), as three 64 x 64 groups on one canvas.</dc:description>
+        <dc:subject>
+          <rdf:Bag>
+            <rdf:li>agent-watch</rdf:li>
+            <rdf:li>favicon</rdf:li>
+            <rdf:li>icon</rdf:li>
+            <rdf:li>agent</rdf:li>
+            <rdf:li>size-variants</rdf:li>
+            <rdf:li>fire-watch</rdf:li>
+            <rdf:li>navy</rdf:li>
+            <rdf:li>gold</rdf:li>
+          </rdf:Bag>
+        </dc:subject>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
 </svg>
