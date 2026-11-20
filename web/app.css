@@ -1134,10 +1134,15 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
 /* ---------- the Agents card and inline images ---------- */
 
 /* A workflow run's agents by phase, under the run; a row opens on its prompt and result. */
-.wf-card { grid-area: wfd; }
-.wf-agent { display: inline-flex; align-items: center; gap: 6px; }
+.wf-card { grid-area: wfd; scroll-margin-top: calc(var(--masthead-h, 120px) + 14px); }
+.wf-agent { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
+/* Model and tokens beside the label where there is room, under it where there is not. */
+td .run-ident.wf-meta { display: inline-block; margin-left: 10px; }
+#wf-table tr.wf-row td { padding-top: 6px; padding-bottom: 6px; }
+#wf-table td.num { white-space: nowrap; }
 tbody tr.wf-more:hover { background: transparent; }
 .wf-more td { padding: 4px 10px 14px 34px; }
+@media (max-width: 600px) { .wf-more td { padding-left: 10px; } }
 .wf-more-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 6px; font-size: 0.8125rem; }
 .wf-text { max-height: 60vh; }
 #wf-script { margin-bottom: 12px; }

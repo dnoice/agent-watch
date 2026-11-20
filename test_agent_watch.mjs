@@ -1955,6 +1955,251 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('the skill\'s example review validates', !!example && RV.validate(JSON.parse(example[1])).ok, example ? RV.validate(JSON.parse(example[1])).errors.join(' | ') : 'no json block');
 }
 
+/* ---------- workflow detail and inline images (an invented run of its own) ---------- */
+
+{
+  const WM = await import('./web/workflow-model.js');
+  const WD = await import('./lib/workflow-detail.mjs');
+  const IM = await import('./lib/images.mjs');
+  const names = {
+    'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-4-5-20250929': 'Sonnet 4.5', 'claude-opus-4-20250514': 'Opus 4', 'claude-3-5-haiku-20241022': 'Haiku 3.5',
+    'claude-3-opus-20240229': 'Opus 3', 'claude-haiku-4-5': 'Haiku 4.5', 'claude-fable-1': 'Fable 1', 'claude-sonnet-4-6[1m]': 'Sonnet 4.6',
+    'us.anthropic.claude-opus-4-1-20250805-v1:0': 'Opus 4.1', 'claude-opus-4-1@20250805': 'Opus 4.1', 'opus': 'Opus', inherit: 'inherit', '<synthetic>': '<synthetic>', '': '',
+  };
+  const wrong = Object.entries(names).filter(([id, want]) => WM.modelName(id) !== want).map(([id]) => `${id} -> ${WM.modelName(id)}`);
+  check('modelName: Opus, Sonnet, Haiku and Fable ids of every form by their short name; anything else as written', wrong.length === 0, wrong.join(' | '));
+  check('contextTokens: input, cache written and cache read; output left out', WD.contextTokens({ input_tokens: 2, cache_creation_input_tokens: 100, cache_read_input_tokens: 3000, output_tokens: 99 }) === 3102 && WD.contextTokens(null) === 0);
+  check('unframe: the harness frame off and its indent undone; plain text as it was', JSON.stringify(WD.unframe('[Workflow harness — computed task] The text follows:\n  Line one\n    indented\n\n  Line two')) === JSON.stringify({ frame: 'computed task', text: 'Line one\n  indented\n\nLine two' }) && WD.unframe('Just do it').text === 'Just do it' && WD.unframe('Just do it').frame === null);
+  check('the image rules: a Read of a picture, a command naming one, an output naming one by its full path; a listing\'s bare name is not enough',
+    IM.inputNamesImage({ file_path: '/x/shot.PNG' }) && IM.inputNamesImage({ command: 'node shot.js out/wide.webp' }) && !IM.inputNamesImage({ file_path: '/x/notes.md' })
+    && IM.outputNamesImage('Saved C:\\shots\\home.jpg') && IM.outputNamesImage('wrote /tmp/a.gif') && !IM.outputNamesImage('logo.png\nicon.png') && IM.contentHasImage([{ type: 'image' }]) && !IM.contentHasImage('text'));
+
+  const WT = path.join(TMP, 'wf-detail');
+  const WROOT = path.join(WT, 'projects');
+  const WSLUG = 'C--fixture-detail';
+  const WP = path.join(WROOT, WSLUG);
+  const WS = 'sess-wf01';
+  const SHOTS = path.join(WT, 'shots');
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const PNG2 = Buffer.concat([PNG, Buffer.from('second')]);
+  write(path.join(SHOTS, 'home.png'), PNG2);
+  write(path.join(SHOTS, 'notes.png'), 'not a picture at all, only text');
+  const WSCRIPT = path.join(WP, WS, 'workflows', 'scripts', 'fixture-detail.js');
+  write(WSCRIPT, `export const meta = {\n  name: 'fixture-detail',\n  description: 'An invented run',\n  phases: [{ title: 'Plan' }, { title: 'Build' }, { title: 'Check' }],\n}\n`);
+  const OUTSIDE = path.join(WT, 'outside.js');
+  write(OUTSIDE, 'export const meta = { name: \'outside\' }\n');
+  const wcall = (id, run, script) => [
+    line({ type: 'assistant', cwd: '/work/fixture', timestamp: iso(now - 900000), message: { content: [{ type: 'tool_use', id, name: 'Workflow', input: { scriptPath: script } }] } }),
+    line({ type: 'user', timestamp: iso(now - 899000), message: { content: [{ type: 'tool_result', tool_use_id: id, content: [{ type: 'text', text: `Run ID: ${run}\nScript file: ${script}\n` }] }] } }),
+  ].join('');
+  write(path.join(WP, `${WS}.jsonl`), line({ type: 'user', cwd: '/work/fixture', timestamp: iso(now - 950000), message: { content: 'start' } }) + wcall('wc1', 'wf_detail-001', WSCRIPT) + wcall('wc2', 'wf_detail-002', OUTSIDE));
+  const WRUN = path.join(WP, WS, 'subagents', 'workflows', 'wf_detail-001');
+  write(path.join(WRUN, 'journal.jsonl'), [
+    line({ type: 'launched' }),
+    line({ type: 'started', agentId: 'a1', label: 'plan:one', phase: 'Plan' }),
+    line({ type: 'result', agentId: 'a1', result: { summary: 'Planned.', steps: ['one', 'two'] } }),
+    line({ type: 'started', agentId: 'a2', label: 'build:one', phase: 'Build' }),
+    line({ type: 'started', agentId: 'a3', label: 'build:two', phase: 'Build' }),
+    line({ type: 'failed', agentId: 'a3' }),
+  ].join(''));
+  const meta = (id, description, phase, model) => write(path.join(WRUN, `agent-${id}.meta.json`), JSON.stringify({ description, workflowPhase: phase, pickedEffortModel: model }));
+  meta('a1', 'plan:one', 'Plan', 'claude-sonnet-4-5-20250929');
+  meta('a2', 'build:one', 'Build', 'claude-opus-5-5');
+  meta('a3', 'build:two', 'Build', 'claude-opus-5-5');
+  const u1 = { input_tokens: 3, cache_creation_input_tokens: 1000, cache_read_input_tokens: 2000, output_tokens: 50 };
+  write(path.join(WRUN, 'agent-a1.jsonl'), [
+    line({ type: 'user', timestamp: iso(now - 600000), message: { role: 'user', content: '[Workflow harness — user request] The harness relays it, indented below:\n  please plan it' } }),
+    line({ type: 'user', timestamp: iso(now - 600000), message: { role: 'user', content: '[Workflow harness — computed task] The computed task text follows:\n  Plan the fixture piece.\n  Keep it small.' } }),
+    // One message written as two lines, as Claude Code writes them, with the same usage on each.
+    line({ type: 'assistant', timestamp: iso(now - 590000), message: { id: 'm1', model: 'claude-sonnet-4-5-20250929', usage: u1, content: [{ type: 'text', text: 'Looking at the screen.' }] } }),
+    line({ type: 'assistant', timestamp: iso(now - 590000), message: { id: 'm1', model: 'claude-sonnet-4-5-20250929', usage: u1, content: [{ type: 'tool_use', id: 'tu-img', name: 'Read', input: { file_path: path.join(SHOTS, 'gone.png') } }] } }),
+    line({ type: 'user', timestamp: iso(now - 589000), message: { content: [{ type: 'tool_result', tool_use_id: 'tu-img', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: PNG.toString('base64') } }] }] } }),
+    line({ type: 'assistant', timestamp: iso(now - 580000), message: { id: 'm2', model: 'claude-sonnet-4-5-20250929', usage: { input_tokens: 2, cache_creation_input_tokens: 100, cache_read_input_tokens: 3000, output_tokens: 20 }, content: [{ type: 'text', text: 'Planned.' }] } }),
+    // An error Claude Code writes itself carries no usage: the count stays the last turn's.
+    line({ type: 'assistant', timestamp: iso(now - 570000), message: { id: 'm3', model: '<synthetic>', usage: { input_tokens: 0, output_tokens: 0 }, content: [{ type: 'text', text: 'API Error' }] } }),
+  ].join(''));
+  write(path.join(WRUN, 'agent-a2.jsonl'), [
+    line({ type: 'user', timestamp: iso(now - 300000), message: { role: 'user', content: 'Build the fixture piece.' } }),
+    line({ type: 'assistant', cwd: WT, timestamp: iso(now - 290000), message: { id: 'm4', model: 'claude-opus-5-5', usage: { input_tokens: 5, cache_creation_input_tokens: 500, cache_read_input_tokens: 0, output_tokens: 10 }, content: [
+      { type: 'tool_use', id: 'tu-file', name: 'Bash', input: { command: `node shot.js "${path.join(SHOTS, 'home.png')}"`, description: 'Take the screenshot' } },
+      { type: 'tool_use', id: 'tu-fake', name: 'Read', input: { file_path: path.join(SHOTS, 'notes.png') } },
+      { type: 'tool_use', id: 'tu-txt', name: 'Read', input: { file_path: path.join(SHOTS, 'notes.txt') } },
+    ] } }),
+    line({ type: 'user', timestamp: iso(now - 289000), message: { content: [{ type: 'tool_result', tool_use_id: 'tu-file', content: 'saved' }, { type: 'tool_result', tool_use_id: 'tu-fake', content: 'text' }, { type: 'tool_result', tool_use_id: 'tu-txt', content: 'text' }] } }),
+  ].join(''));
+  write(path.join(WRUN, 'agent-a3.jsonl'), line({ type: 'user', timestamp: iso(now - 200000), message: { role: 'user', content: 'Build the second part.' } }) + line({ type: 'assistant', timestamp: iso(now - 190000), message: { id: 'm5', model: 'claude-opus-5-5', usage: { input_tokens: 1, cache_read_input_tokens: 700, output_tokens: 5 }, content: [{ type: 'text', text: 'The build broke here.' }] } }));
+  // A finished run whose record keeps its script, and a run whose script lies outside the projects folder.
+  const WOLD = path.join(WP, WS, 'subagents', 'workflows', 'wf_detail-000');
+  write(path.join(WOLD, 'journal.jsonl'), line({ type: 'started', agentId: 'o1', phase: 'Plan' }) + line({ type: 'result', agentId: 'o1', result: 'All planned.' }));
+  write(path.join(WOLD, 'agent-o1.meta.json'), JSON.stringify({ description: 'plan:old', workflowPhase: 'Plan' }));
+  write(path.join(WOLD, 'agent-o1.jsonl'), line({ type: 'user', timestamp: iso(now - 5e6), message: { content: 'Plan the old piece.' } }));
+  write(path.join(WP, WS, 'workflows', 'wf_detail-000.json'), JSON.stringify({ runId: 'wf_detail-000', workflowName: 'old-detail', status: 'completed', startTime: now - 5e6, durationMs: 60000, totalTokens: 4321, script: 'export const meta = { name: \'old-detail\' }\n', phases: [{ title: 'Plan' }] }));
+  for (const f of fs.readdirSync(WOLD)) fs.utimesSync(path.join(WOLD, f), new Date(now - 5e6), new Date(now - 5e6));
+  const WOUT = path.join(WP, WS, 'subagents', 'workflows', 'wf_detail-002');
+  write(path.join(WOUT, 'journal.jsonl'), line({ type: 'started', agentId: 'x1', phase: 'Plan' }));
+  write(path.join(WOUT, 'agent-x1.meta.json'), JSON.stringify({ description: 'plan:x', workflowPhase: 'Plan' }));
+  write(path.join(WOUT, 'agent-x1.jsonl'), line({ type: 'user', timestamp: iso(now - 4e6), message: { content: 'x' } }));
+  for (const f of fs.readdirSync(WOUT)) fs.utimesSync(path.join(WOUT, f), new Date(now - 4e6), new Date(now - 4e6));
+
+  const wc = createCollector({ root: WROOT });
+  const ws = await wc.state(WSLUG, 'wf_detail-001');
+  const wrun = ws.runs.find((r) => r.id === 'wf_detail-001');
+  const ag = (id) => wrun.agents.find((a) => a.id === id);
+  check('tokens as Claude Code counts them: the newest turn\'s context, kept through a message with no usage', ag('a1').stats.ctxTokens === 3102 && ag('a2').stats.ctxTokens === 505 && ag('a3').stats.ctxTokens === 701, JSON.stringify(wrun.agents.map((a) => a.stats?.ctxTokens)));
+  check('an agent the journal says failed is failed; done and running stay as they were', ag('a1').status === 'done' && ag('a2').status === 'running' && ag('a3').status === 'failed' && ag('a3').why.note.includes('failed'), wrun.agents.map((a) => a.status).join(','));
+  const wd = WM.detailOf(wrun, now);
+  check('phases in the script\'s order, the one not started included, with agents done of all', wd.phases.map((p) => `${p.title}:${p.done}/${p.total}`).join(' ') === 'Plan:1/1 Build:0/2 Check:0/0', wd.phases.map((p) => `${p.title}:${p.done}/${p.total}`).join(' '));
+  check('each agent: its model\'s short name, its tokens and its time', JSON.stringify(wd.phases[0].agents.map((a) => [a.label, a.model, a.tokens, a.ms])) === JSON.stringify([['plan:one', 'Sonnet 4.5', 3102, 30000]]) && wd.phases[1].agents[0].model === 'Opus 5.5', JSON.stringify(wd.phases[0].agents));
+  check('the run\'s header: agents done of all and its tokens summed from the agents', wd.head.done === 1 && wd.head.total === 3 && wd.head.tokens === 3102 + 505 + 701 && wd.head.tokensFrom === 'agents', JSON.stringify(wd.head));
+  const oldRun = ws.runs.find((r) => r.id === 'wf_detail-000');
+  check('a run not read yet takes its record\'s total', WM.headOf({ ...oldRun, agents: oldRun.agents.map((a) => ({ ...a, stats: null })) }).tokens === 4321);
+  check('the feed marks an image call and carries its id only then', ag('a1').feed.some((e) => e.img && e.use === 'tu-img') && ag('a2').feed.filter((e) => e.img).length === 2 && ag('a1').feed.filter((e) => !e.img).every((e) => !('use' in e)), JSON.stringify(ag('a2').feed));
+  check('agentDetail refuses a run folder outside the projects folder', WD.agentDetail({ root: WROOT, rn: { id: 'wf_x-0001', dir: WT }, id: 'a1', journal: null }).$status === 400);
+  check('scriptOf refuses a script file outside the projects folder', WD.scriptOf({ root: WROOT, rn: { id: 'wf_x-0001' }, call: { scriptFile: OUTSIDE } }).text === null);
+  wc.close();
+
+  const WREG = path.join(WT, 'registry');
+  fs.mkdirSync(WREG, { recursive: true });
+  const wsrv = await startServer({ port: 0, root: WROOT, version: VERSION, stateDir: path.join(WT, 'state'), indexDelayMs: 60000, watch: false, registryDir: WREG, sessionOpts: { platform: 'win32', execFn: async () => '' } });
+  const WPORT = wsrv.port;
+  const q = (o) => new URLSearchParams(o).toString();
+  const jget = async (p, headers = {}) => {
+    const r = await get(WPORT, p, { headers });
+    let body = null;
+    try {
+      body = JSON.parse(r.body);
+    } catch { /* text */ }
+    return { ...r, json: body };
+  };
+  const bytes = (p, headers = {}) => new Promise((resolve) => {
+    http.get({ host: '127.0.0.1', port: WPORT, path: p, headers }, (res) => {
+      const chunks = [];
+      res.on('data', (d) => chunks.push(d));
+      res.on('end', () => resolve({ status: res.statusCode, type: res.headers['content-type'], corp: res.headers['cross-origin-resource-policy'], body: Buffer.concat(chunks) }));
+    }).on('error', () => resolve({ status: 0 }));
+  });
+  const A = (agent, extra = {}) => `/api/workflow/agent?${q({ project: WSLUG, run: 'wf_detail-001', agent, ...extra })}`;
+  const found = await jget(A('a1'));
+  check('/api/workflow/agent: the prompt unframed, the request it relayed, and the structured result', found.status === 200 && found.json.prompt === 'Plan the fixture piece.\nKeep it small.' && found.json.request === 'please plan it' && found.json.framed === true && found.json.result.kind === 'structured' && JSON.parse(found.json.result.text).summary === 'Planned.', found.body.slice(0, 300));
+  const plain = await jget(A('a2'));
+  check('/api/workflow/agent: an unframed prompt as written; a running agent has no result yet', plain.json.prompt === 'Build the fixture piece.' && plain.json.framed === false && plain.json.result === null && plain.json.failed === false);
+  const fail = await jget(A('a3'));
+  check('/api/workflow/agent: a failed agent says so, with what it said last', fail.json.failed === true && fail.json.result === null && fail.json.last.text === 'The build broke here.');
+  check('/api/workflow/agent: an agent that is not there is a 404, an unknown run too', (await jget(A('zz9'))).status === 404 && (await jget(`/api/workflow/agent?${q({ project: WSLUG, run: 'wf_detail-999', agent: 'a1' })}`)).status === 404);
+  check('/api/workflow/agent: a path for an id, or a project of dots, is refused', (await jget(A('..\\a1'))).status === 400 && (await jget(A('../a1'))).status === 400 && (await jget(`/api/workflow/agent?${q({ project: '..', run: 'wf_detail-001', agent: 'a1' })}`)).status === 400);
+  check('/api/workflow/agent: another site\'s Origin or a cross-site fetch is refused', (await jget(A('a1'), { Origin: 'https://evil.example' })).status === 403 && (await jget(A('a1'), { 'Sec-Fetch-Site': 'cross-site' })).status === 403 && (await jget(A('a1'), { Origin: `http://127.0.0.1:${WPORT}`, 'Sec-Fetch-Site': 'same-origin' })).status === 200);
+  check('/api/state carries no prompt and no result text', !JSON.stringify((await jget(`/api/state?${q({ project: WSLUG, run: 'wf_detail-001' })}`)).json).includes('Keep it small'));
+  const S = (run) => jget(`/api/workflow/script?${q({ project: WSLUG, run })}`);
+  const sFile = await S('wf_detail-001');
+  const sRec = await S('wf_detail-000');
+  const sOut = await S('wf_detail-002');
+  check('/api/workflow/script: the file Claude Code wrote, the record\'s own, and none from outside the projects folder', sFile.json.from === 'file' && sFile.json.text.includes('fixture-detail') && sFile.json.path.endsWith('fixture-detail.js') && sRec.json.from === 'record' && sRec.json.text.includes('old-detail') && sOut.json.text === null && /outside/.test(sOut.json.note), JSON.stringify([sFile.json?.from, sRec.json?.from, sOut.json?.note]));
+  const I = (use, extra = {}) => `/api/image?${q({ session: WS, run: 'wf_detail-001', ...extra, use })}`;
+  const emb = await bytes(I('tu-img', { agent: 'a1' }));
+  check('/api/image: the image the transcript kept, though its file is gone, as image/png for this page only', emb.status === 200 && emb.type === 'image/png' && emb.corp === 'same-origin' && emb.body.equals(PNG));
+  const fb = await bytes(I('tu-file', { agent: 'a2' }));
+  check('/api/image: else the file the call\'s command names', fb.status === 200 && fb.body.equals(PNG2));
+  check('/api/image: a file named .png that is not a picture, a text file, an unknown id and an unknown session are 404', (await bytes(I('tu-fake', { agent: 'a2' }))).status === 404 && (await bytes(I('tu-txt', { agent: 'a2' }))).status === 404 && (await bytes(I('tu-none', { agent: 'a2' }))).status === 404 && (await bytes(`/api/image?${q({ session: 'nobody', agent: 'a2', use: 'tu-file' })}`)).status === 404);
+  check('/api/image: a workflow agent is found without its run, and a bad id is a 400', (await bytes(`/api/image?${q({ session: WS, agent: 'a1', use: 'tu-img' })}`)).status === 200 && (await bytes(I('../x', { agent: 'a1' }))).status === 400 && (await bytes(`/api/image?${q({ session: '..', agent: 'a1', use: 'tu-img' })}`)).status === 404);
+  check('/api/image: another site\'s Origin or a cross-site <img> is refused', (await bytes(I('tu-img', { agent: 'a1' }), { Origin: 'https://evil.example' })).status === 403 && (await bytes(I('tu-img', { agent: 'a1' }), { 'Sec-Fetch-Site': 'cross-site' })).status === 403);
+
+  /* The Agents card and an inline image, drawn into a small DOM of the suite's own. */
+  {
+    const errors = [];
+    const doc = { hidden: true, activeElement: null, addEventListener() {} };
+    class N {
+      constructor(tag) { Object.assign(this, { nodeType: 1, tagName: tag.toUpperCase(), children: [], attrs: {}, on: {}, style: {}, dataset: {}, parent: null, hidden: false }); }
+      get className() { return this.attrs.class || ''; }
+      set className(v) { this.attrs.class = String(v); }
+      get classList() {
+        const list = () => this.className.split(/\s+/).filter(Boolean);
+        const cl = { contains: (c) => list().includes(c), add: (...c) => { this.className = [...new Set([...list(), ...c])].join(' '); }, remove: (...c) => { this.className = list().filter((x) => !c.includes(x)).join(' '); } };
+        cl.toggle = (c, f = !cl.contains(c)) => ((f ? cl.add(c) : cl.remove(c)), f);
+        return cl;
+      }
+      get id() { return this.attrs.id || ''; }
+      get textContent() { return this.children.map((c) => (c.nodeType === 3 ? c.data : c.textContent)).join(''); }
+      set textContent(v) { this.replaceChildren(String(v)); }
+      get firstChild() { return this.children[0] || null; }
+      setAttribute(k, v) { this.attrs[k] = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = String(v); }
+      getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+      append(...kids) {
+        for (const k of kids) {
+          const n = k?.nodeType ? k : { nodeType: 3, data: String(k) };
+          if (n.parent) n.parent.children = n.parent.children.filter((c) => c !== n);
+          n.parent = this;
+          this.children.push(n);
+        }
+      }
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }
+      replaceChildren(...kids) { for (const c of this.children) c.parent = null; this.children = []; this.append(...kids); }
+      addEventListener(t, fn) { (this.on[t] ||= []).push(fn); }
+      fire(t, extra = {}) { for (const fn of this.on[t] || []) fn({ type: t, target: this, preventDefault() {}, stopPropagation() {}, ...extra }); }
+      focus() { doc.activeElement = this; }
+      scrollIntoView() {}
+      closest(sel) { for (let x = this; x?.nodeType === 1; x = x.parent) if (x.matches(sel)) return x; return null; }
+      matches(sel) { return sel.split(',').some((s) => { s = s.trim(); const m = /^([a-z]*)(?:\.([\w-]+))?(?:\[([\w-]+)(?:="([^"]*)")?\])?$/i.exec(s); return !!m && (!m[1] || this.tagName === m[1].toUpperCase()) && (!m[2] || this.classList.contains(m[2])) && (!m[3] || (m[4] === undefined ? m[3] in this.attrs : this.attrs[m[3]] === m[4])); }); }
+      all() { return this.children.filter((c) => c.nodeType === 1).flatMap((c) => [c, ...c.all()]); }
+      querySelectorAll(sel) { const last = sel.trim().split(/\s+/).at(-1); return this.all().filter((n) => n.matches(last)); }
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    }
+    const body = new N('body');
+    Object.assign(doc, { body, createElement: (t) => new N(t), createTextNode: (s) => ({ nodeType: 3, data: String(s) }), getElementById: (id) => body.all().find((n) => n.id === id) || null, querySelectorAll: (s) => body.querySelectorAll(s), querySelector: (s) => body.querySelector(s) });
+    const card = new N('section');
+    card.setAttribute('id', 'wf-card');
+    card.hidden = true;
+    const mk = (tag, id) => { const n = new N(tag); n.setAttribute('id', id); return n; };
+    const table = mk('table', 'wf-table');
+    const thead = new N('thead');
+    table.append(thead);
+    card.append(mk('span', 'wf-sum'), mk('button', 'wf-script-btn'), mk('div', 'wf-script'), table);
+    body.append(card);
+    const realFetch = globalThis.fetch;
+    const saved = { document: globalThis.document, window: globalThis.window, navigator: globalThis.navigator };
+    const realError = console.error;
+    Object.assign(globalThis, { document: doc, window: { addEventListener() {} }, fetch: (u, { cache, ...o } = {}) => realFetch(new URL(u, `http://127.0.0.1:${WPORT}/`), o) });
+    console.error = (...a) => errors.push(a.join(' '));
+    const onRejection = (e) => errors.push(String(e));
+    process.on('unhandledRejection', onRejection);
+    try {
+      const { createWorkflowView } = await import('./web/workflow.js');
+      const { createShots } = await import('./web/shots.js');
+      const shots = createShots();
+      const st = JSON.parse((await get(WPORT, `/api/state?${q({ project: WSLUG, run: 'wf_detail-001' })}`)).body);
+      const run = st.runs.find((r) => r.id === 'wf_detail-001');
+      const view = createWorkflowView({ project: () => WSLUG, shots });
+      view.draw(run, st);
+      const rows = table.querySelectorAll('tr.wf-row');
+      check('page: the card shows, a row per agent under its phase, the phase not started too', !card.hidden && rows.length === 3 && table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | ') === 'Plan · 1 of 1 done | Build · 0 of 2 done | Check · not started', table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | '));
+      check('page: the head counts agents done of all and the tokens', /^1 of 3 agents done · .+ · 4\.3 K tokens$/.test(doc.getElementById('wf-sum').textContent), doc.getElementById('wf-sum').textContent);
+      check('page: a row reads its model and tokens, and a failed agent says so', rows[0].textContent.includes('plan:one') && rows[0].textContent.includes('Sonnet 4.5 · 3.1 K tokens') && rows[2].textContent.includes('failed'), rows.map((r) => r.textContent).join(' | '));
+      rows[0].querySelector('button').fire('click');
+      const more = () => table.querySelector('tr.wf-more');
+      const until2 = async (fn, ms = 3000) => { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await new Promise((r) => setTimeout(r, 20)); } return fn(); };
+      const pres = () => more()?.querySelectorAll('pre') || [];
+      check('page: opening a row loads its prompt, the request relayed and its result, on demand', await until2(() => pres().length === 3) && pres()[0].textContent === 'Plan the fixture piece.\nKeep it small.' && pres()[1].textContent === 'please plan it' && pres()[2].textContent.includes('"summary": "Planned."'), pres().map((p) => p.textContent.slice(0, 40)).join(' | '));
+      view.draw(run, st);
+      check('page: an open row stays open as the page polls', table.querySelectorAll('tr.wf-more').length === 1);
+      const shot = more().querySelector('ol.wf-shots li');
+      const imgBtn = shot?.querySelector('button');
+      imgBtn?.fire('click');
+      const img = shot?.querySelector('img');
+      check('page: an image call in the open row has its mark, and opens the image inline by its id', !!img && /^\/api\/image\?session=sess-wf01&run=wf_detail-001&agent=a1&use=tu-img$/.test(img.getAttribute('src')) && imgBtn.getAttribute('aria-expanded') === 'true', img?.getAttribute('src'));
+      img?.fire('click');
+      check('page: a click on the image shows it at full size in the same place; Esc closes it', shot.querySelector('div.ev-shot')?.classList.contains('is-full') && (shot.querySelector('div.ev-shot').fire('keydown', { key: 'Escape' }), !shot.querySelector('img') && imgBtn.getAttribute('aria-expanded') === 'false'));
+      check('page: drawn and opened without an error', errors.length === 0, errors.join(' | '));
+    } finally {
+      process.off('unhandledRejection', onRejection);
+      console.error = realError;
+      globalThis.fetch = realFetch;
+      for (const k of ['document', 'window']) if (saved[k] === undefined) delete globalThis[k]; else globalThis[k] = saved[k];
+    }
+  }
+  await wsrv.close();
+  const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
+  check('the page has the Agents card with its script button, under the run', /id="wf-card"/.test(html) && /id="wf-script-btn"/.test(html) && html.indexOf('id="wf-card"') > html.indexOf('id="rail"') && html.indexOf('id="wf-card"') < html.indexOf('id="activity-title"'));
+}
+
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

@@ -179,7 +179,7 @@ export function createWorkflowView({ project, shots = null, onAgent = null }) {
       ? el('td', { class: 'num', 'data-tick-from': String(a.started), text: span(a.ms) })
       : el('td', { class: 'num', text: span(a.ms) });
     const tr = el('tr', { class: `wf-row is-${a.status}`, title: a.modelId ? `${a.label}: ${word}. Model ${a.modelId}.` : `${a.label}: ${word}` },
-      el('td', {}, el('span', { class: 'wf-agent' }, btn, mark, el('span', { class: 'run-title', text: a.label })), el('span', { class: 'run-ident', text: meta })),
+      el('td', {}, el('span', { class: 'wf-agent' }, btn, mark, el('b', { class: 'mono', text: a.label })), el('span', { class: 'run-ident wf-meta', text: meta })),
       took);
     tr.addEventListener('click', (ev) => {
       if (ev.target?.closest?.('button, a, pre, details')) return;
