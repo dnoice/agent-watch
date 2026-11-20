@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.16)
+ *     - Title: Agent Watch (dd1 Tools Edition - v1.17)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.16.2
+ *     - Version: 1.17.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,10 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.17.0, workflow detail: the Live view's Agents card (each agent's
+ *       model, tokens and time, its prompt and result, the run's script) and
+ *       a tool call's image opened in its row; no new command.
  *     - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts
  *       1.16.1 at Dennis's request: the clarity restyle changed too much, so the
  *       page's colours, labels and selection marks are back to 1.16.0's, and the
@@ -224,7 +228,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.16.2';
+export const VERSION = '1.17.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

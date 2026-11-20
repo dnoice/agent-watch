@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Package Manifest (dd1 Tools Edition - v1.16)
+    - Title: Agent Watch Package Manifest (dd1 Tools Edition - v1.17)
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.16.2
+    - Version: 1.17.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+      1.17.0, workflow detail.
     - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts 1.16.1 at Dennis's
       request: the clarity restyle changed too much, so the page's colours, labels and selection
       marks are back to 1.16.0's, and the run wording "stopped, continued as" went with it; he will

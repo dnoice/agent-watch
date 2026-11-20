@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (dd1 Tools Edition - v1.16)
+    - Title: Agent Watch Readme (dd1 Tools Edition - v1.17)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.16.2
+    - Version: 1.17.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Workflow detail:
+      the Agents card in The page, a section of its own, how tokens are
+      counted, where prompts, scripts and pictures come from, the new
+      routes in Security and Files, the new files and the tests.
     - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts 1.16.1 at Dennis's
       request: the clarity restyle changed too much, so the page's colours, labels and selection
       marks are back to 1.16.0's, and the run wording "stopped, continued as" went with it; he will
@@ -94,6 +98,8 @@
     - Running it where Claude Code runs: a container, WSL or a cloud
       environment
     - The page, region by region
+    - Workflow detail: each agent's model, tokens, time, prompt and result,
+      the run's script, and pictures opened inline
     - Reviews: a session's questions for you, answered on the page and read
       back by the session
     - Where every figure comes from, and what is read incrementally
@@ -268,6 +274,9 @@ well. It still listens on 127.0.0.1 only.
   failed. Under it, one sentence on where the status came from, and the phase rail: every phase
   the workflow's script declares, done, active or still to come, with the agents of each and how
   long they took.
+- **Agents**: the run's agents by phase, the way Claude Code's own workflow view lists them, each
+  with its model, tokens and time; a row opens on the prompt the agent was given and its result,
+  and the card's Script button shows the run's script. See [Workflow detail](#workflow-detail).
 - **Activity**: the chosen agent's actions, newest first. What it said, each tool it called with
   the description it gave, whether the call came back ok or as an error and how long it took,
   and the errors that came back. Tests and commits are marked so they stand out, and an event
@@ -381,6 +390,35 @@ look closer at one run follow in a quieter group:
 
 The page polls every 2.5 seconds while it is visible and stops while its tab is hidden.
 
+## Workflow detail
+
+The Agents card under the run follows a workflow run as Claude Code's own workflow view does. Its
+head counts the agents done of all, the run's time and its tokens, and its **Script** button shows
+the orchestration script. Its table groups the agents by phase, in the order the script's `meta`
+lists them, each phase with its agents done of all, phases not started yet included. Each agent's
+row has its status (done, running, failed, or stopped with its run), its model by its short name
+(`claude-opus-5-5` reads Opus 5.5), its tokens and its time, which ticks while it runs.
+
+- **Tokens** are counted as Claude Code counts them: the context the agent's newest turn read,
+  its input, cache written and cache read, from the usage on its newest reply. The run's figure
+  sums its agents', which is also what Claude Code's saved record holds as the run's total.
+- **Opening a row** shows the prompt the agent was given, in full, with a Copy button: the task
+  the workflow script computed, the harness's frame taken off, with the user request it relayed
+  folded under it. Then its result, structured output as indented JSON or its final text, or,
+  without one, what it said last; then the pictures its latest tool calls involve. **Show its
+  actions in Activity** picks the agent there.
+- **The script** is the one the run's saved record keeps, else the file Claude Code wrote for the
+  run, said to have changed when it was written after the run began.
+- **Pictures**: a tool call that involves one (a screenshot read back, a command that saved one)
+  has an **Image** mark in Activity, in Sessions and in an opened agent's row. Clicking the row
+  opens the picture in the row itself, as wide as the column; a click on it shows it at full
+  size, and a second click on the row, or Esc, closes it. It comes from the transcript, which
+  keeps what a Read returned, so it shows after the file is gone; else from the file the call
+  named, when that is a picture under 20 MB.
+
+Prompts, results, scripts and pictures are fetched only when they are opened, never with the
+page's poll.
+
 ## Where the figures come from
 
 | What | Read from |
@@ -396,6 +434,10 @@ The page polls every 2.5 seconds while it is visible and stops while its tab is 
 | A session's subagents | `<session>/subagents/agent-<id>.meta.json` (description, type, model, finished) and each agent's transcript |
 | Background commands | The launch message that opens a Bash or Workflow result ("Command running in background with ID", "Task ID"), finished by its task notification; one launched before the session's Claude Code process started reads as stopped, since a restart ends it without one |
 | A run's agents | `<session>/subagents/workflows/<run>/`: each agent's `.meta.json`, the run's `journal.jsonl`, and each agent's transcript |
+| An agent's tokens | The usage on its newest reply in its transcript: input, cache written and cache read; a reply Claude Code wrote itself, with no usage, leaves the count as it was |
+| An agent's prompt and result | The first user messages of its transcript, read when its row is opened (its first 4 MB at most); the result from the run's journal, else what its transcript's last 256 KB say last |
+| A failed agent | A `failed` line for it in the run's journal |
+| A tool call's picture | The image block of its result in the transcript, else the picture file the call names, checked to be a PNG, JPEG, GIF or WebP |
 | A finished run | Its saved record, `<session>/workflows/<run>.json`: status, phases, arguments, totals, duration |
 | A resumed run | The same record, which Claude Code saves again with the resume as its start and totals for the resumed part only; the run's start is taken from its first agent, and its totals are summed from its transcripts once they are read |
 | A running run's phases | The workflow script named by the session transcript's Workflow call, whose `meta` block is read without running it |
@@ -442,8 +484,9 @@ Counts keep attempts apart from outcomes:
   house suites (`  ok   name`, ` FAIL  name`, `<n> passed, <m> failed`), TAP and node:test,
   pytest, Jest and Vitest, and Mocha. Output none of them recognises is counted as unread, not
   as passed.
-- **Tokens**: a finished run's record gives total tokens (input, output and cache); a running
-  run's figure is output tokens summed from its transcripts, and is labelled so.
+- **Tokens**: a finished run's record gives total tokens (each agent's context at its last turn,
+  summed); a running run's figure is output tokens summed from its transcripts, and is labelled
+  so. The Agents card counts every run the record's way; see [Workflow detail](#workflow-detail).
 
 ## Completion criteria and handoff
 
@@ -581,6 +624,10 @@ and the home folder written as `~`).
   fresh at each start and hands only to its page, and 64 KB at most. A write changes one review's
   answers or status and nothing else.
 - Its files are served from an allow list, never from a path in the URL.
+- An agent's prompt and result, a run's script and a tool call's picture are read only when the
+  page opens them, by ids, never by a path: from inside Claude's projects folder, or a picture
+  file the call itself named. A request with another site's `Origin`, or a cross-site fetch such
+  as another page's `<img>`, is refused, and a picture is sent for this page's origin only.
 - The page's Content Security Policy allows scripts from the service only. Fonts come from
   Google Fonts and the icons from jsdelivr, pinned by hash.
 - Text from a transcript reaches the page as text, never as HTML.
@@ -640,6 +687,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `agent-watch.mjs` | The command line: serve, start, stop, status, sessions, projects, index, runs, search, notices, handoff, criteria, review |
 | `lib/reviews.mjs` | Reviews: validation, the file per review written whole under a lock, answers, the hand-off with its defaults, close, the list, the wait, and the answers read back |
 | `lib/collect.mjs` | Assembles runs, agents, git, ports, logs and the machine into one state |
+| `lib/workflow-detail.mjs` | An agent's tokens as Claude Code counts them, its prompt and result, and a run's script, read on demand |
+| `lib/images.mjs` | Which tool calls involve a picture, and the picture found again by its tool-use id |
 | `lib/read.mjs` | Reads JSONL a few new bytes at a time, and keeps the health register |
 | `lib/claude.mjs` | Claude Code's files: transcripts into events and counts, Workflow calls, journals |
 | `lib/tests.mjs` | Test output into named cases, one adapter per format, and their history |
@@ -656,8 +705,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/insights.mjs` | The run in focus as series to chart, and the project's runs as trends |
 | `lib/sessions.mjs` | Every Claude on the machine: the registry, the process check, the desktop app's Code sessions and chats, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
 | `lib/desktop.mjs` | The Claude desktop app: where it keeps its log and data, its log read as bridge events (never their words), its chats' folders and projects, and its Code sessions' records |
-| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/review`, `/api/projects`, `/api/health`, `/api/stop`, and the page's review writes behind their guard |
-| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css` |
+| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review writes behind their guard |
+| `web/` | The page: `index.html`, `app.css`, `favicon.svg`, the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), and `shots.js` (a picture opened in its row) |
 | `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
@@ -679,6 +728,8 @@ tokens, Elsewhere with working sessions, the workflow count agreeing with its ru
 (validation, the atomic write, answers, the hand-off and its defaults, the wait woken by a change
 and timing out, every exit code of the `review` command, the API and its write guard, and the
 Reviews view drawn into a small DOM of the suite's own and answered against a running service),
+workflow detail (model names, tokens as Claude Code counts them, failed agents, phase counts, the
+agent, script and picture routes with their refusals, and the Agents card drawn in a small DOM),
 the server's guards and the command line. It prints one line per check and ends with
 `<n> passed, <m> failed`.
 

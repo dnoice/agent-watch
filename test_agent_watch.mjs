@@ -2,11 +2,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.16)
+ *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.17)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.16.0
+ *     - Version: 1.17.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,14 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the workflow detail and inline images, from an invented run of
+ *       their own: model names, tokens as Claude Code counts them, failed
+ *       agents, phase counts, the run's header, the agent, script and image
+ *       routes (found, not found, an id that is a path, a folder outside the
+ *       projects folder, a file that is not a picture, another site's
+ *       Origin), and the Agents card and an inline image drawn into a small
+ *       DOM. 478 checks.
  *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for reviews, from an invented review: validation and its messages,
  *       ids, the atomic write and the lock, answers, the hand-off with its
@@ -137,6 +145,8 @@
  *     - The command line: --version, --help, a bad option, projects, a
  *       project given by its path
  *     - The page script writes transcript text as text, never as HTML
+ *     - Workflow detail and inline images: the model, the routes and the
+ *       Agents card in a small DOM
  *     - Reviews: the file, the command line, the service's writes behind
  *       their guard, and the page's view in a small DOM of the suite's own
  *

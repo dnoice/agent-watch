@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.16)
+    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.17)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.16.2
+    - Version: 1.17.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.0, workflow
+      detail and inline images; the header entries that rolled out of app.js, app.css,
+      index.html and sessions.js were already in the closing section.
     - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.16.2, the revert of
       1.16.1.
     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
@@ -84,6 +87,75 @@
 -->
 
 # agent-watch changelog
+
+## 1.17.0 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Workflow detail, from Dennis's request to have what
+Claude Code's own `/workflows` view shows (each agent's model and tokens, and in its expanded view
+the prompts that orchestrate the run), and pictures opened inline, from his request that a
+screenshot an agent took open in its row rather than in a new window.
+
+AGT-2, the engine and API build on `unify/AGT-2`, also calls itself 1.17.0 on its branch; it
+becomes 1.18.0 when it rebases onto this.
+
+- **The Agents card**, under the run in the Live view. Its head counts the agents done of all,
+  the run's time and its tokens, with a **Script** button. Its table groups the agents by phase
+  in the order the script's `meta` lists them, each phase with its agents done of all and the
+  phases not started included. Each agent's row: done, running, failed, or stopped with its run;
+  its model by its short name; its tokens; its time, ticking while it runs.
+- **Model names** for any Opus, Sonnet, Haiku or Fable id, worked out from the id rather than a
+  list: `claude-opus-5-5` reads Opus 5.5, `claude-3-5-haiku-20241022` Haiku 3.5, Bedrock's and
+  Vertex's spellings too; an id of no known family is shown as written.
+- **Tokens as Claude Code counts them.** Compared against Claude Code's own figures, its count for
+  an agent is the context its newest turn read: input, cache written and cache read, from the
+  usage on its newest reply (output tokens are not in it). Checked two ways. Against the twelve
+  agents of a saved run record, whose `workflowProgress` keeps Claude Code's count per agent,
+  every one is within 3 to 24 tokens (0.04 % at most), Claude Code's always the higher. Against
+  the ten agents of a running run in Dennis's screenshot of `/workflows`, eight read the same to
+  the 0.1 K it shows and two read 0.1 K lower, the same few tokens. The record's `totalTokens` is
+  the same count summed over the agents, so the README's "input, output and cache" for it is
+  corrected. A reply Claude Code writes itself (an API error, model `<synthetic>`) carries no
+  usage and leaves the count as it was. Times match the view to the second for eight of the ten
+  and within a second for two.
+- **Failed agents**: the run journal's `failed` lines are read, so an agent Claude Code's record
+  calls an error reads failed instead of running or stopped.
+- **The expanded row**, fetched only when opened from `/api/workflow/agent`: the prompt in full,
+  preformatted and wrapped, with a Copy button. Claude Code frames a workflow agent's prompt as
+  two messages, the user request it relays and the task the script computed, every line indented;
+  the frame line is taken off and the indent undone, and the relayed request folds under the
+  task. Then the result (structured output as indented JSON, a final text as text), or what the
+  agent said last when it has none, the pictures its latest tool calls involve, and **Show its
+  actions in Activity**.
+- **The script**, from `/api/workflow/script`: the one the run's saved record keeps, else the
+  script file Claude Code wrote, said to have changed when it was written after the run began.
+  Only a file inside Claude's projects folder is served.
+- **Pictures inline.** A tool call that involves a picture (a Read of a .png, .jpg, .jpeg, .gif or
+  .webp, a command naming one, an output naming one by its full path) carries an **Image** mark in
+  Activity, in Sessions and in an opened agent's row. A click on the row opens it in place at the
+  column's width and up to 60 % of the window's height; a click on the picture shows it at full
+  size in the same place; a second click on the row, or Esc, closes it. `/api/image` finds it by
+  session, run, agent and tool-use id, never by a path: the image block Claude Code kept in the
+  transcript first, so it shows after the file is gone, else the file the call named, if it is
+  under 20 MB. Only bytes whose signature is a PNG, JPEG, GIF or WebP are sent, with no-sniff and
+  a same-origin resource policy.
+- **The guard.** The three new routes are read-only and refuse a request with another site's
+  `Origin` or a cross-site fetch (another page's `<img>`), an id that is a path, and a project of
+  dots; every file they read lies inside Claude's projects folder, or is a picture the call itself
+  named.
+- **Cost.** Nothing new is polled: prompts, results, scripts and pictures load when opened. The
+  token count is kept as each transcript line is read, so it costs nothing extra; image rows alone
+  carry their mark and id. Measured on a live run of 20 agents (about 100 MB of
+  transcripts): the first state 0.57 s, as on 1.16.2; then 11.9 ms a refresh at the median (1.16.2:
+  12.2 ms) and 16 to 27 ms over HTTP; the state 398 KB against 393 KB. An agent's prompt and
+  result answer in 4 ms, a script in 3 ms, a picture kept in the cache in 1.4 ms.
+- New files: `lib/workflow-detail.mjs`, `lib/images.mjs`, `web/workflow.js`,
+  `web/workflow-model.js`, `web/shots.js`. The CSS adds rules only, in the theme's tokens; no
+  existing rule is restyled.
+- 39 new checks against an invented run of their own; 478 in all, every one passing.
+- Found on the way, not changed here: an agent's output tokens are added once per transcript line,
+  and Claude Code writes one reply as several lines (thinking, text, each tool call) with the same
+  usage on each, so the output-token figures the page has shown since 1.0.0 count a reply's output
+  two or three times over.
 
 ## 1.16.2 (11/19/2026)
 

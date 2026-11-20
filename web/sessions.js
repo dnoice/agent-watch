@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.3)
+ *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.4)
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
  *     - Artifact Type: javascript
- *     - Version: 1.3.0
+ *     - Version: 1.4.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.4.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+ *       tool call's image opens in its feed row, asked for by its session,
+ *       its lane and its tool-use id.
  *     - 1.3.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
  *       session's card says when a review it asked for waits on the person
  *       here.
@@ -21,10 +24,6 @@
  *       Desktop chat, with the desktop app's own line; a desktop chat's
  *       hero, feed and side cards from its bridge work, its id taken from
  *       the address.
- *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       elapsed figure and the now line's "for" count on the page's one
- *       clock instead of a timer of the view's own; the Artifact Type reads
- *       javascript, the medium's canonical name.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:

@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.15)
+ *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.16)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.15.0
+ *     - Version: 1.16.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       Agents card under the run (workflow.js) with its Script button, and
+ *       a tool call's image opened in its Activity row (shots.js).
  *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Reviews view joins the views, its pill and tab count follow every
  *       state answer, a review's own address #reviews/<id> is read and
@@ -26,10 +29,6 @@
  *       its agents' labels in the Runs table; the run's clock and a running
  *       run's Took tick on the page's one clock; projects kept private stay
  *       out of Follow activity and the live marker.
- *     - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       Sessions view joins the views; openRun() opens a run in the Live view
- *       of its own project, so a session's workflow is one click away; the
- *       Live view of a project with no run yet points to Sessions.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
@@ -46,6 +45,8 @@
  *       it is hidden; a failed poll says so in the header and the status bar
  *     - A newer poll cancels an older one, whose answer is dropped
  *     - Every text from a transcript goes in as text, never as HTML
+ *     - The Agents card under the run, and a tool call's image opened in
+ *       its own row, both fetched only when opened
  *     - The clock of a running run ticks each second between polls, on the
  *       page's one clock
  *     - The address holds the project, the view and the run:
@@ -57,7 +58,8 @@
  *
  * ✒ Other Important Information:
  *     - Dependencies: index.html's elements, core.js, board.js,
- *       board-model.js, reviews-model.js, the views' modules, the server's
+ *       board-model.js, reviews-model.js, workflow.js, shots.js, the views'
+ *       modules, the server's
  *       /api/state
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------

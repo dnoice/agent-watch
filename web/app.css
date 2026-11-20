@@ -1,10 +1,10 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (dd1 Tools Edition - v1.15)
+    - Title: Agent Watch Styles (dd1 Tools Edition - v1.16)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.15.0
+    - Version: 1.16.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Agents card's place in the Live grid and its rows, an opened row's
+      prompt and result, and an image opened in a feed row; new rules only,
+      in the theme's tokens.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The kind
       marks on session cards, outlined in their colour; the desktop app's line
       under the Sessions list; a session card's last change and the rail's
@@ -25,11 +29,6 @@
       1800 px (up to 2400 px, the side column on the right); Now and
       Sessions set apart from a quieter group of analysis tabs; the
       identity line under a run's title.
-    - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      Sessions view: the machine's session cards with a ring that breathes
-      while a session works, the now line in the colour of what it is doing,
-      prompts set apart in the feed, the lanes' and runs' side lists, and the
-      kind chips; all in the theme tokens, and still under reduced motion.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -46,6 +45,8 @@
     - The board's lanes as three columns from 1280 px, stacked below that
     - The phase rail: done, active (a slow pulse), pending and stopped
     - Motion only where something is live, and none under reduced motion
+    - The Agents card under the run, and a feed row's image at the column's
+      width or at full size
 
 ✒ Other Important Information:
     - Dependencies: the fonts and icons index.html links
