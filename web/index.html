@@ -187,6 +187,19 @@
     <ol class="rail" id="rail" aria-label="Phases"></ol>
   </section>
 
+  <section class="card wf-card" id="wf-card" aria-labelledby="wf-title" hidden>
+    <div class="card-head">
+      <h3 id="wf-title"><i class="ph-duotone ph-users-three" aria-hidden="true"></i> Agents</h3>
+      <span class="head-right"><span class="muted" id="wf-sum"></span><button type="button" class="btn" id="wf-script-btn" aria-expanded="false" aria-controls="wf-script"><i class="ph ph-code" aria-hidden="true"></i> Script</button></span>
+    </div>
+    <div id="wf-script" hidden></div>
+    <div class="table-wrap">
+      <table id="wf-table">
+        <thead><tr><th>Agent</th><th class="num">Took</th></tr></thead>
+      </table>
+    </div>
+  </section>
+
   <section class="card activity" aria-labelledby="activity-title">
     <div class="card-head">
       <h3 id="activity-title"><i class="ph-duotone ph-pulse" aria-hidden="true"></i> Activity</h3>

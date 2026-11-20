@@ -79,6 +79,8 @@ import { createHandoffView } from './handoff.js';
 import { createSessionsView } from './sessions.js';
 import { createReviewsView } from './reviews.js';
 import { routeOf } from './reviews-model.js';
+import { createWorkflowView } from './workflow.js';
+import { createShots } from './shots.js';
 
 const POLL_MS = 2500;
 /** The project menu's first choice, and its value in the address and the store. */
@@ -292,6 +294,7 @@ const live = {
     const run = s.runs.find((r) => r.id === s.focus) || null;
     board.draw(s);
     drawRun(run, s);
+    workflow.draw(run, s);
     drawActivity(run);
     drawBranch(s, run);
     drawTests(s);
@@ -398,7 +401,8 @@ function drawActivity(run) {
     ui.feedKey = key;
     ui.feedAgent = agent?.id;
     ui.feedSeen = new Set(items.map((e) => e.id));
-    feed.replaceChildren(...items.map((e) => el('li', { class: `ev is-${e.kind}${e.status ? ` st-${e.status}` : ''}${e.outcome ? ` oc-${e.outcome}` : ''}${seen && !seen.has(e.id) ? ' is-new' : ''}` },
+    const src = (e) => (run.session && e.use ? `/api/image?${new URLSearchParams({ session: run.session, run: run.id, agent: agent.id, use: e.use })}` : null);
+    feed.replaceChildren(...items.map((e) => shots.wire(el('li', { class: `ev is-${e.kind}${e.status ? ` st-${e.status}` : ''}${e.outcome ? ` oc-${e.outcome}` : ''}${seen && !seen.has(e.id) ? ' is-new' : ''}` },
       el('span', { class: 'ev-icon' }, icon(KIND_ICON[e.kind] || 'dot')),
       el('div', { class: 'ev-text' }, e.tool && e.kind !== 'say' ? el('span', { class: 'ev-tool', text: e.tool }) : null, e.text),
       el('span', { class: 'ev-side' },
@@ -407,7 +411,7 @@ function drawActivity(run) {
         failed(e) ? el('button', {
           type: 'button', class: 'link-btn', title: 'Open this failure in Investigate',
           onclick: () => go('investigate', { run: ui.state?.focus || ui.run, params: { event: e.of || e.id } }),
-        }, icon('magnifying-glass-plus'), 'Investigate') : null))));
+        }, icon('magnifying-glass-plus'), 'Investigate') : null)), e, src(e))));
   }
   $('feed-empty').hidden = items.length > 0;
   $('feed-empty').textContent = agent && !agent.stats ? 'This agent\'s actions are read when its run is chosen.' : 'Nothing yet. The agent\'s actions appear here as it works.';
@@ -548,11 +552,26 @@ const ctx = {
   // A board card's run: shown in the detail, or the live run followed again when it is the live one.
   choose: (id) => choose(id === ui.state?.current ? null : id),
 };
+// A tool call's image opens inline in its row, here and in Sessions.
+const shots = createShots();
+ctx.shots = shots;
 const board = createBoard(ctx);
 const notices = createNotices(ctx);
 const reviews = createReviewsView(ctx);
 // A session's card in Sessions says when that session's review waits on the person here.
 ctx.reviewsWaiting = (session) => reviews.waitingFor(session);
+// The run's agents by phase, each opening on its prompt and result, and the run's script.
+const workflow = createWorkflowView({
+  project: () => ui.state?.project?.slug || asked(),
+  shots,
+  onAgent: (id) => {
+    ui.agent = id;
+    writeHash(true);
+    draw();
+    $('activity-title').scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  },
+});
+$('wf-script-btn').addEventListener('click', () => workflow.toggleScript());
 const views = {
   live,
   sessions: createSessionsView(ctx),

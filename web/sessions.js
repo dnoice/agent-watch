@@ -412,7 +412,10 @@ export function createSessionsView(ctx) {
       v.feedKey = key;
       v.seenFor = ctxKey;
       v.seen = new Set(items.map((e) => e.id));
-      fill($('sess-feed'), items.map((e) => el('li', { class: `ev is-${e.kind}${e.status ? ` st-${e.status}` : ''}${e.outcome ? ` oc-${e.outcome}` : ''}${seen && !seen.has(e.id) ? ' is-new' : ''}` },
+      // A tool call's image, asked for by its session, its lane and its tool-use id.
+      const src = (e) => ((e.session || b.focus) && e.use ? `/api/image?${new URLSearchParams({ session: e.session || b.focus, ...(e.lane && e.lane !== 'main' ? { agent: e.lane } : {}), use: e.use })}` : null);
+      const wire = (li, e) => (ctx.shots ? ctx.shots.wire(li, e, src(e)) : li);
+      fill($('sess-feed'), items.map((e) => wire(el('li', { class: `ev is-${e.kind}${e.status ? ` st-${e.status}` : ''}${e.outcome ? ` oc-${e.outcome}` : ''}${seen && !seen.has(e.id) ? ' is-new' : ''}` },
         el('span', { class: 'ev-icon' }, icon(KIND_ICON[e.kind] || 'dot')),
         el('div', { class: 'ev-text' },
           machine && e.session ? el('button', { type: 'button', class: 'ev-session', title: 'Open this session', onclick: () => choose(e.session), text: e.sessionLabel }) : null,
@@ -423,7 +426,7 @@ export function createSessionsView(ctx) {
           e.text),
         el('span', { class: 'ev-side' },
           e.status || e.kind === 'turn' ? el('span', { class: `ev-status is-${e.status || 'ok'}`, title: statusTip(e) }, icon(e.kind === 'turn' ? 'timer' : STATUS_ICON[e.status] || 'dot'), e.ms !== null && e.ms !== undefined ? el('span', { text: span(e.ms) }) : null) : null,
-          el('time', { class: 'ev-time', text: clock(e.t), title: `${when(e.t)}${e.line ? ` · transcript line ${e.line}` : ''}` })))));
+          el('time', { class: 'ev-time', text: clock(e.t), title: `${when(e.t)}${e.line ? ` · transcript line ${e.line}` : ''}` }))), e)));
     }
     const empty = $('sess-feed-empty');
     empty.hidden = items.length > 0;
