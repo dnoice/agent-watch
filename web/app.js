@@ -430,7 +430,7 @@ function drawAgent(a) {
     stat('test runs', st.tests ? `${num(st.testsPassed)}/${num(st.tests)}` : '0', st.testsFailed > 0, `${num(st.tests)} test commands: ${num(st.testsPassed)} passed, ${num(st.testsFailed)} failed, ${num(st.testsUnknown)} with output no adapter could read`),
     stat('commits', st.commits ? `${num(st.commitsConfirmed)}/${num(st.commits)}` : '0', st.commitsFailed > 0, `${num(st.commits)} tried, ${num(st.commitsConfirmed)} confirmed by git's summary line, ${num(st.commitsFailed)} failed or had nothing to commit`),
     stat('errors', num(st.errors), st.errors > 0, 'Tool results marked as errors'),
-    stat('out tokens', tokens(st.outTokens), false, 'Output tokens only, summed from the transcript'),
+    stat('out tokens', tokens(st.outTokens), false, 'Output tokens only, each reply counted once, summed from the transcript'),
     stat('log', `${(st.bytes / 1048576).toFixed(1)} MB`, false, `The transcript's size; ${num(st.events)} events read`),
   ] : []));
   const by = st ? Object.entries(st.byTool).sort((x, y) => y[1] - x[1]).slice(0, 7) : [];

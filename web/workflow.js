@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Agents Card (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Agents Card (dd1 Tools Edition - v1.1)
  *     - File Name: workflow.js
  *     - Relative Path: web/workflow.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Context
+ *       and Used side by side: on each row (Used's split on hover and in the
+ *       opened row), each phase's Used, and both totals in the head.
  *     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version: the run's agents by phase with model, tokens and time, each
  *       opening on its prompt and result, and the run's script.
@@ -29,7 +32,9 @@
  *     - Phases in the script's order, those not started too, each with its
  *       agents done of all
  *     - Each agent: done, running (its time ticking), failed or stopped; its
- *       model's short name; its tokens as Claude Code counts them; its time
+ *       model's short name; its Context, as Claude Code counts it, and its
+ *       Used, with the split on hover; its time
+ *     - Each phase's Used, and the run's Context and Used in the head
  *     - A row opens on its prompt in full, preformatted and wrapped, with a
  *       Copy button, the user request the harness relayed, and its result:
  *       structured output as indented JSON, or its final text
@@ -81,12 +86,22 @@ function copyButton(text, what) {
   return b;
 }
 
+/** Tokens as the page writes them, and past a billion in B. */
+const big = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} B` : tokens(n));
+
+/** Used's split for a tooltip or a line: input, cache read, cache write and output. */
+const splitText = (u) => (u ? `${tokens(u.input)} input, ${big(u.cacheRead)} cache read, ${big(u.cacheWrite)} cache write, ${big(u.output)} output, over ${num(u.replies)} ${u.replies === 1 ? 'reply' : 'replies'}` : '');
+
+/** An opened row's tokens line: its Context and its Used with the split. */
+const tokenText = (a) => [a.tokens !== null ? `Context ${tokens(a.tokens)}: how full its memory was at its last step.` : null, a.used !== null ? `Used ${big(a.used)}: ${splitText(a.split)}.` : null].filter(Boolean).join(' ');
+
 const head = (title, note, text, what) => el('div', { class: 'wf-more-head' }, el('b', { text: title }), note ? el('span', { class: 'muted', text: note }) : null, text ? copyButton(text, what) : null);
 
 export function createWorkflowView({ project, shots = null, onAgent = null }) {
   const opened = new Set();
   const panels = new Map();
   const loaded = new Map();
+  const lines = new Map();
   const script = { run: null, open: false, body: null };
   let drawn = '';
   let thead = null;
@@ -95,6 +110,13 @@ export function createWorkflowView({ project, shots = null, onAgent = null }) {
 
   function detailNodes(run, a, d, feed) {
     const out = [];
+    if (a.tokens !== null || a.used !== null) {
+      out.push(head('Tokens', null, null));
+      // Kept, so a running agent's figures follow the poll while its row is open.
+      const line = el('p', { class: 'muted', text: tokenText(a) });
+      lines.set(`${run.id}:${a.id}`, line);
+      out.push(line);
+    }
     if (d.prompt) {
       out.push(head('Prompt', `${num(d.prompt.length)} characters${d.framed ? ', as the workflow script wrote it' : ''}${d.at ? ` · ${when(d.at)}` : ''}`, d.prompt, 'the prompt'));
       out.push(el('pre', { class: 'out wf-text', text: d.prompt }));
@@ -174,27 +196,33 @@ export function createWorkflowView({ project, shots = null, onAgent = null }) {
       ev.stopPropagation?.();
       flip(run, a);
     });
-    const meta = [a.model || 'model not read yet', a.tokens === null ? 'tokens not read yet' : `${tokens(a.tokens)} tokens`, a.status === 'done' ? null : word].filter(Boolean).join(' · ');
+    const meta = [a.model || 'model not read yet', a.tokens === null ? 'tokens not read yet' : `${tokens(a.tokens)} context`, a.used === null ? null : `${big(a.used)} used`, a.status === 'done' ? null : word].filter(Boolean).join(' · ');
     const took = a.status === 'running' && a.started
       ? el('td', { class: 'num', 'data-tick-from': String(a.started), text: span(a.ms) })
       : el('td', { class: 'num', text: span(a.ms) });
     const tr = el('tr', { class: `wf-row is-${a.status}`, title: a.modelId ? `${a.label}: ${word}. Model ${a.modelId}.` : `${a.label}: ${word}` },
-      el('td', {}, el('span', { class: 'wf-agent' }, btn, mark, el('b', { class: 'mono', text: a.label })), el('span', { class: 'run-ident wf-meta', text: meta })),
+      el('td', {}, el('span', { class: 'wf-agent' }, btn, mark, el('b', { class: 'mono', text: a.label })), el('span', { class: 'run-ident wf-meta', text: meta, title: a.used === null ? null : `Used ${big(a.used)}: ${splitText(a.split)}` })),
       took);
     tr.addEventListener('click', (ev) => {
       if (ev.target?.closest?.('button, a, pre, details')) return;
       flip(run, a);
     });
+    if (isOpen) {
+      const line = lines.get(k);
+      if (line && line.textContent !== tokenText(a)) line.textContent = tokenText(a);
+    }
     return isOpen ? [tr, panelOf(run, a, feed)] : [tr];
   }
 
   function drawHead(run, h) {
     const time = el('span', { 'data-tick-from': h.started ? String(h.started) : null, 'data-tick-to': h.end ? String(h.end) : null, text: span(h.ms) });
-    const tok = h.tokens === null ? 'tokens not read yet' : `${tokens(h.tokens)} tokens`;
-    fill($('wf-sum'), `${num(h.done)} of ${num(h.total)} agents done · `, time, ` · ${tok}`);
-    $('wf-sum').title = h.tokensFrom === 'agents'
-      ? 'Tokens as Claude Code counts them: each agent\'s context at its newest turn (input, cache written and cache read), summed over the agents.'
-      : h.tokensFrom === 'record' ? 'Total tokens as Claude Code saved them with the run.' : 'The run\'s transcripts are read when it is chosen.';
+    const tok = h.tokens === null ? 'tokens not read yet' : `${big(h.tokens)} context`;
+    fill($('wf-sum'), `${num(h.done)} of ${num(h.total)} agents done · `, time, ` · ${tok}${h.used === null ? '' : ` · ${big(h.used)} used`}`);
+    $('wf-sum').title = [
+      h.tokensFrom === 'agents' ? 'Context: each agent\'s memory at its last step (input, cache written and cache read of its newest reply), summed; Claude Code counts a run so.'
+        : h.tokensFrom === 'record' ? 'Context: the run\'s total as Claude Code saved it.' : 'The run\'s transcripts are read when it is chosen.',
+      h.used === null ? null : 'Used: everything the agents went through, every reply\'s input, cache read, cache write and output, each reply counted once.',
+    ].filter(Boolean).join(' ');
   }
 
   async function drawScript(run) {
@@ -242,14 +270,14 @@ export function createWorkflowView({ project, shots = null, onAgent = null }) {
       drawScript(run);
       // Redrawn only when an agent, its status, tokens or model changes, or a row opens or
       // closes; a running agent's time ticks on the page's one clock in between.
-      const sig = JSON.stringify([run.id, [...opened], d.phases.map((p) => [p.title, p.done, p.total, p.agents.map((a) => [a.id, a.status, a.tokens, a.model, a.status === 'running' ? 0 : a.ms])])]);
+      const sig = JSON.stringify([run.id, [...opened], d.phases.map((p) => [p.title, p.done, p.total, p.agents.map((a) => [a.id, a.status, a.tokens, a.used, a.model, a.status === 'running' ? 0 : a.ms])])]);
       if (sig === drawn) return;
       drawn = sig;
       const table = $('wf-table');
       thead = thead || table.querySelector('thead');
       const feedOf = new Map(run.agents.map((a) => [a.id, a.feed]));
       fill(table, thead, d.phases.map((p) => el('tbody', {},
-        el('tr', { class: 'is-plain wf-phase' }, el('th', { colspan: '2', title: p.detail || null }, el('b', { text: p.title }), p.total ? ` · ${num(p.done)} of ${num(p.total)} done` : ' · not started')),
+        el('tr', { class: 'is-plain wf-phase' }, el('th', { colspan: '2', title: p.detail || null }, el('b', { text: p.title }), p.total ? ` · ${num(p.done)} of ${num(p.total)} done${p.used === null ? '' : ` · ${big(p.used)} used`}` : ' · not started')),
         p.agents.flatMap((a) => rowsOf(run, a, feedOf.get(a.id))))));
     },
     toggleScript() {

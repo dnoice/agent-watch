@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Workflow Model (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Workflow Model (dd1 Tools Edition - v1.1)
  *     - File Name: workflow-model.js
  *     - Relative Path: web/workflow-model.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Used
+ *       beside Context: each agent's used tokens and their split, each
+ *       phase's and the run's sums.
  *     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version: a workflow run's agents, phases and header as Claude Code's
  *       own workflow view counts them.
@@ -28,8 +31,11 @@
  *     - modelName: claude-opus-5-5 reads Opus 5.5, for any Opus, Sonnet,
  *       Haiku or Fable id, the dated, the older claude-3-5-sonnet form, and
  *       Bedrock's and Vertex's spellings; anything else as it was written
- *     - An agent's tokens as Claude Code counts them: the context its newest
- *       turn read (input, cache written and cache read)
+ *     - An agent's Context, as Claude Code counts it: what its newest turn
+ *       read (input, cache written and cache read), how full its memory was
+ *     - Its Used: every reply's input, cache written, cache read and output,
+ *       each reply counted once, with the split; each phase's and the run's
+ *       sums
  *     - Its time: start to its last line, or to now while it runs
  *     - Its status: done, running, failed, or stopped with its run
  *     - Phases in the script's order, those not started included, each with
@@ -81,6 +87,15 @@ export function modelName(id) {
 /** Claude Code's count of an agent's tokens: the context its newest turn read. Null until read. */
 export const agentTokens = (a) => (a?.stats && Number.isFinite(a.stats.ctxTokens) ? a.stats.ctxTokens : null);
 
+/**
+ * What an agent went through: every reply's input, cache written, cache read and output, each
+ * reply counted once. Null until its transcript is read.
+ */
+export const agentUsed = (a) => (a?.stats && Number.isFinite(a.stats.usedTokens) ? a.stats.usedTokens : null);
+
+/** The sum of a list's figures, or null when any is unknown. */
+const sumOf = (list) => (list.length && list.every((n) => n !== null) ? list.reduce((s, n) => s + n, 0) : null);
+
 /** How long an agent took, or has taken so far while it runs. */
 export function agentMs(a, now = Date.now()) {
   if (!a?.started) return null;
@@ -93,7 +108,7 @@ export function phasesOf(run) {
   const byId = new Map((run?.agents || []).map((a) => [a.id, a]));
   return (run?.phases || []).map((p) => {
     const agents = (p.agents || []).map((id) => byId.get(id)).filter(Boolean);
-    return { title: p.title, detail: p.detail || '', state: p.state, declared: p.declared !== false, done: agents.filter((a) => a.status === 'done').length, total: agents.length, agents };
+    return { title: p.title, detail: p.detail || '', state: p.state, declared: p.declared !== false, done: agents.filter((a) => a.status === 'done').length, total: agents.length, used: sumOf(agents.map(agentUsed)), agents };
   });
 }
 
@@ -117,6 +132,8 @@ export function headOf(run, now = Date.now()) {
     ms: run?.started ? Math.max(0, (end || now) - run.started) : null,
     tokens: all ? counts.reduce((s, n) => s + n, 0) : recorded,
     tokensFrom: all ? 'agents' : recorded !== null ? 'record' : null,
+    // Everything the agents went through, summed once every transcript is read; no record keeps it.
+    used: sumOf(agents.map(agentUsed)),
   };
 }
 
@@ -126,9 +143,9 @@ export function detailOf(run, now = Date.now()) {
   // An agent whose phase the script does not name still gets a place, after the rest.
   const placed = new Set(phases.flatMap((p) => p.agents.map((a) => a.id)));
   const loose = (run?.agents || []).filter((a) => !placed.has(a.id));
-  if (loose.length) phases.push({ title: 'Other', detail: '', state: null, declared: false, done: loose.filter((a) => a.status === 'done').length, total: loose.length, agents: loose });
+  if (loose.length) phases.push({ title: 'Other', detail: '', state: null, declared: false, done: loose.filter((a) => a.status === 'done').length, total: loose.length, used: sumOf(loose.map(agentUsed)), agents: loose });
   return {
     head: headOf(run, now),
-    phases: phases.map((p) => ({ ...p, agents: p.agents.map((a) => ({ id: a.id, label: a.label, phase: a.phase, status: a.status, quiet: !!a.quiet, model: modelName(a.model), modelId: a.model || '', tokens: agentTokens(a), started: a.started, last: a.last, ms: agentMs(a, now) })) })),
+    phases: phases.map((p) => ({ ...p, agents: p.agents.map((a) => ({ id: a.id, label: a.label, phase: a.phase, status: a.status, quiet: !!a.quiet, model: modelName(a.model), modelId: a.model || '', tokens: agentTokens(a), used: agentUsed(a), split: a.stats?.used || null, started: a.started, last: a.last, ms: agentMs(a, now) })) })),
   };
 }

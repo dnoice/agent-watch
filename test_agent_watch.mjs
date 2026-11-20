@@ -2080,11 +2080,27 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const wrun = ws.runs.find((r) => r.id === 'wf_detail-001');
   const ag = (id) => wrun.agents.find((a) => a.id === id);
   check('tokens as Claude Code counts them: the newest turn\'s context, kept through a message with no usage', ag('a1').stats.ctxTokens === 3102 && ag('a2').stats.ctxTokens === 505 && ag('a3').stats.ctxTokens === 701, JSON.stringify(wrun.agents.map((a) => a.stats?.ctxTokens)));
+  check('Used counts a reply written across two lines once: its input, cache written, cache read and output', JSON.stringify(ag('a1').stats.used) === JSON.stringify({ input: 5, cacheWrite: 1100, cacheRead: 5000, output: 70, replies: 2 }) && ag('a1').stats.usedTokens === 6175, JSON.stringify(ag('a1').stats.used));
+  check('output tokens count each reply once, not each line (120 before 1.17.2)', ag('a1').stats.outTokens === 70 && ag('a2').stats.outTokens === 10, String(ag('a1').stats.outTokens));
+  {
+    const u = {};
+    WD.countUsage(u, { requestId: 'r1', message: { usage: { input_tokens: 1, output_tokens: 5 } } });
+    WD.countUsage(u, { requestId: 'r1', message: { usage: { input_tokens: 1, output_tokens: 9 } } });
+    const once = JSON.stringify(u.usage);
+    WD.countUsage(u, { message: { usage: { output_tokens: 3 } } });
+    WD.countUsage(u, { message: { usage: { output_tokens: 3 } } });
+    WD.countUsage(u, { message: { id: 'err', usage: { input_tokens: 0, output_tokens: 0 } } });
+    WD.countUsage(u, { message: { content: [] } });
+    check('countUsage: a reply known by its request id counts once, its later line replacing the earlier; lines with no id each count; a reply with no usage or a usage of nothing is not a reply',
+      once === JSON.stringify({ input: 1, cacheWrite: 0, cacheRead: 0, output: 9, replies: 1 }) && JSON.stringify(u.usage) === JSON.stringify({ input: 1, cacheWrite: 0, cacheRead: 0, output: 15, replies: 3 }) && WD.usedTotal(u.usage) === 16, JSON.stringify(u.usage));
+  }
   check('an agent the journal says failed is failed; done and running stay as they were', ag('a1').status === 'done' && ag('a2').status === 'running' && ag('a3').status === 'failed' && ag('a3').why.note.includes('failed'), wrun.agents.map((a) => a.status).join(','));
   const wd = WM.detailOf(wrun, now);
   check('phases in the script\'s order, the one not started included, with agents done of all', wd.phases.map((p) => `${p.title}:${p.done}/${p.total}`).join(' ') === 'Plan:1/1 Build:0/2 Check:0/0', wd.phases.map((p) => `${p.title}:${p.done}/${p.total}`).join(' '));
   check('each agent: its model\'s short name, its tokens and its time', JSON.stringify(wd.phases[0].agents.map((a) => [a.label, a.model, a.tokens, a.ms])) === JSON.stringify([['plan:one', 'Sonnet 4.5', 3102, 30000]]) && wd.phases[1].agents[0].model === 'Opus 5.5', JSON.stringify(wd.phases[0].agents));
   check('the run\'s header: agents done of all and its tokens summed from the agents', wd.head.done === 1 && wd.head.total === 3 && wd.head.tokens === 3102 + 505 + 701 && wd.head.tokensFrom === 'agents', JSON.stringify(wd.head));
+  check('Used summed for the run and for each phase; a phase with no agent has none', wd.head.used === 6175 + 515 + 706 && wd.phases.map((p) => p.used).join(',') === '6175,1221,' && wd.phases[0].agents[0].used === 6175 && wd.phases[0].agents[0].split.cacheRead === 5000, JSON.stringify([wd.head.used, wd.phases.map((p) => p.used)]));
+  check('Used is unknown until every agent is read', WM.headOf({ ...wrun, agents: wrun.agents.map((a, i) => (i ? a : { ...a, stats: null })) }).used === null);
   const oldRun = ws.runs.find((r) => r.id === 'wf_detail-000');
   check('a run not read yet takes its record\'s total', WM.headOf({ ...oldRun, agents: oldRun.agents.map((a) => ({ ...a, stats: null })) }).tokens === 4321);
   check('the feed marks an image call and carries its id only then', ag('a1').feed.some((e) => e.img && e.use === 'tu-img') && ag('a2').feed.filter((e) => e.img).length === 2 && ag('a1').feed.filter((e) => !e.img).every((e) => !('use' in e)), JSON.stringify(ag('a2').feed));
@@ -2204,14 +2220,16 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
       const view = createWorkflowView({ project: () => WSLUG, shots });
       view.draw(run, st);
       const rows = table.querySelectorAll('tr.wf-row');
-      check('page: the card shows, a row per agent under its phase, the phase not started too', !card.hidden && rows.length === 3 && table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | ') === 'Plan · 1 of 1 done | Build · 0 of 2 done | Check · not started', table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | '));
-      check('page: the head counts agents done of all and the tokens', /^1 of 3 agents done · .+ · 4\.3 K tokens$/.test(doc.getElementById('wf-sum').textContent), doc.getElementById('wf-sum').textContent);
-      check('page: a row reads its model and tokens, and a failed agent says so', rows[0].textContent.includes('plan:one') && rows[0].textContent.includes('Sonnet 4.5 · 3.1 K tokens') && rows[2].textContent.includes('failed'), rows.map((r) => r.textContent).join(' | '));
+      check('page: the card shows, a row per agent under its phase, the phase not started too', !card.hidden && rows.length === 3 && table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | ') === 'Plan · 1 of 1 done · 6.2 K used | Build · 0 of 2 done · 1.2 K used | Check · not started', table.querySelectorAll('tr.wf-phase').map((r) => r.textContent).join(' | '));
+      check('page: the head counts agents done of all, the context and what was used, each named', /^1 of 3 agents done · .+ · 4\.3 K context · 7\.4 K used$/.test(doc.getElementById('wf-sum').textContent) && /Context: each agent's memory at its last step/.test(doc.getElementById('wf-sum').title) && /Used: everything the agents went through/.test(doc.getElementById('wf-sum').title), doc.getElementById('wf-sum').textContent);
+      check('page: a row reads its model, context and used, with the split on hover, and a failed agent says so', rows[0].textContent.includes('plan:one') && rows[0].textContent.includes('Sonnet 4.5 · 3.1 K context · 6.2 K used') && rows[0].querySelector('span.wf-meta').getAttribute('title') === 'Used 6.2 K: 5 input, 5.0 K cache read, 1.1 K cache write, 70 output, over 2 replies' && rows[2].textContent.includes('failed'), rows.map((r) => r.textContent).join(' | '));
       rows[0].querySelector('button').fire('click');
       const more = () => table.querySelector('tr.wf-more');
       const until2 = async (fn, ms = 3000) => { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await new Promise((r) => setTimeout(r, 20)); } return fn(); };
       const pres = () => more()?.querySelectorAll('pre') || [];
       check('page: opening a row loads its prompt, the request relayed and its result, on demand', await until2(() => pres().length === 3) && pres()[0].textContent === 'Plan the fixture piece.\nKeep it small.' && pres()[1].textContent === 'please plan it' && pres()[2].textContent.includes('"summary": "Planned."'), pres().map((p) => p.textContent.slice(0, 40)).join(' | '));
+      const tokLine = more().querySelectorAll('p').find((p) => p.textContent.startsWith('Context '));
+      check('page: the opened row names its Context and its Used with the split', tokLine?.textContent === 'Context 3.1 K: how full its memory was at its last step. Used 6.2 K: 5 input, 5.0 K cache read, 1.1 K cache write, 70 output, over 2 replies.', tokLine?.textContent);
       view.draw(run, st);
       check('page: an open row stays open as the page polls', table.querySelectorAll('tr.wf-more').length === 1);
       const shot = more().querySelector('ol.wf-shots li');
@@ -2232,6 +2250,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   await wsrv.close();
   const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
   check('the page has the Agents card with its script button, under the run', /id="wf-card"/.test(html) && /id="wf-script-btn"/.test(html) && html.indexOf('id="wf-card"') > html.indexOf('id="rail"') && html.indexOf('id="wf-card"') < html.indexOf('id="activity-title"'));
+  check('the Agents card says in one line what Context and Used mean', /class="why wf-why"[^>]*>[\s\S]*?Context is how full each agent's memory was at its last step; Used is everything it went through/.test(html));
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });

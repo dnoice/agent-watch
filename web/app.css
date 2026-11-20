@@ -1147,6 +1147,8 @@ tbody tr.wf-more:hover { background: transparent; }
 .wf-more-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 6px; font-size: 0.8125rem; }
 .wf-text { max-height: 60vh; }
 #wf-script { margin-bottom: 12px; }
+.wf-why { margin: -4px 0 10px; }
+.wf-why i { color: var(--fg-subtle); }
 /* A tool call's image, opened in its own row: the column's width, then full size. */
 .ev-shot { grid-column: 1 / -1; min-width: 0; }
 .ev-shot img { display: block; max-width: 100%; max-height: 60vh; border-radius: var(--r-md); border: 1px solid var(--border-muted); cursor: zoom-in; }
