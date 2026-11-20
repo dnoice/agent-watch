@@ -402,9 +402,10 @@ The Agents card under the run follows a workflow run as Claude Code's own workfl
 head counts the agents done of all, the run's time, its Context and its Used, and its **Script**
 button shows the orchestration script. Its table groups the agents by phase, in the order the
 script's `meta` lists them, each phase with its agents done of all, phases not started yet
-included. Each agent's row has its status (done, running, failed, or stopped with its run), its model by its short name
-(`claude-opus-5-5` reads Opus 5.5), its Context and Used, and its time, which ticks while it
-runs. Each phase carries its Used, and a line under the head says what the two figures mean.
+included. Each agent's row has its status (done, running, failed, or stopped with its run), its
+model by its short name (`claude-opus-5-5` reads Opus 5.5), its Context and Used, and its time,
+which ticks while it runs. Each phase carries its Used, and a line under the head says what the
+two figures mean.
 
 - **Context** is how full the agent's memory was at its last step, counted as Claude Code counts
   it: the input, cache written and cache read of its newest reply. The run's figure sums its
