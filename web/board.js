@@ -5,7 +5,7 @@
  *     - File Name: board.js
  *     - Relative Path: web/board.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.1
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,9 +13,6 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.1.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A Done
- *       card says stopped for a run saved as "killed", Claude Code's word in
- *       its tooltip, and carries its status as a class.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Session
  *       cards, the desktop's icon for the app's sessions and a ticking last
  *       change for a chat; the rail names a working session's action, and the
@@ -59,7 +56,7 @@
  */
 
 import { $, el, fill, icon, clock, span, tokens, num, agoShort } from './core.js';
-import { boardOf, elsewhereOf, doneWord, statusWord, statusNote } from './board-model.js';
+import { boardOf, elsewhereOf, doneWord } from './board-model.js';
 
 const DONE_SHOWN = 8;
 const KIND_ICON = { run: 'tree-structure', agent: 'robot', shell: 'terminal', task: 'gear-six', session: 'terminal-window' };
@@ -177,13 +174,13 @@ export function createBoard(ctx) {
     const ident = d.title ? `${d.title} · ${d.identity}` : d.identity;
     return el('li', {}, el('button', {
       type: 'button',
-      class: `dcard is-${d.kind} st-${d.status}${d.bad ? ' is-bad' : ''}`,
+      class: `dcard is-${d.kind}${d.bad ? ' is-bad' : ''}`,
       'data-key': d.key,
       title: d.kind === 'run' ? 'Show this run in the detail below' : d.summary || 'Open in Sessions',
       onclick: () => (d.kind === 'run' ? showRun(d) : openInSessions(d)),
     },
     el('span', { class: 'dc-top' },
-      el('span', { class: `status-pill is-${pill}`, text: statusWord(d.status), title: statusNote(d.status) || null }),
+      el('span', { class: `status-pill is-${pill}`, text: d.status }),
       el('span', { class: 'dc-name', text: d.name, title: d.name }),
       el('time', { class: 'dc-when', title: `Ended ${clock(d.ended)}`, text: clock(d.ended).replace(/:\d\d (?=[AP]M)/, ' ') })),
     el('span', { class: 'dc-bottom' },

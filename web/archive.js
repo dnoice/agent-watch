@@ -5,7 +5,7 @@
  *     - File Name: archive.js
  *     - Relative Path: web/archive.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.1
+ *     - Version: 1.1.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,8 +13,6 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.1.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run
- *       saved as "killed" reads stopped, Claude Code's word in the tooltip.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Each
  *       row carries the run's identity line, its agents' labels in order,
  *       so runs of one workflow are told apart.
@@ -46,7 +44,7 @@
  */
 
 import { $, el, icon, when, span, num, tokens, api } from './core.js';
-import { identityLine, statusWord, statusNote } from './board-model.js';
+import { identityLine } from './board-model.js';
 
 const PAGE = 25;
 
@@ -75,7 +73,7 @@ export function createArchiveView(ctx) {
     el('td', {}, el('span', { class: 'run-title', text: e.title }), el('span', { class: 'run-ident', text: identityLine(e.labels, e.id), title: 'The run\'s agents, in the order they started' }), el('span', { class: 'run-id', text: `${e.id}${e.branch ? `  ·  ${e.branch}` : ''}` }),
       e.hits?.length ? el('ul', { class: 'hits' }, ...e.hits.map((h) => el('li', {}, el('b', { text: h.field }), ' ', h.text))) : null),
     el('td', { class: 'mono', text: e.name || '-' }),
-    el('td', {}, el('span', { class: `status-pill is-${e.status}`, title: statusNote(e.status) || null, text: e.available === false ? `${statusWord(e.status)}, gone` : statusWord(e.status) })),
+    el('td', {}, el('span', { class: `status-pill is-${e.status}`, text: e.available === false ? `${e.status}, gone` : e.status })),
     el('td', { class: 'mono', text: when(e.started) }),
     el('td', { class: 'num', text: took }),
     el('td', { class: 'num', text: String(e.agents) }),

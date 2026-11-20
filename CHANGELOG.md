@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.16.1
+    - Version: 1.16.2
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.16.2, the revert of
+      1.16.1.
     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added
       1.16.1, clarity, and the header entries that rolled out of app.css,
       app.js, sessions.js and index.html.
@@ -82,6 +84,15 @@
 -->
 
 # agent-watch changelog
+
+## 1.16.2 (11/19/2026)
+
+Reverts 1.16.1 (clarity) on Dennis's word that it restyled too much; he will make targeted style
+changes himself. Every file 1.16.1 touched is back to its 1.16.0 content: the Sentinel and
+Parchment colour tokens, the bold status labels, the gold selection rings and the tinted washes
+return, and a workflow saved as killed reads killed again, with no "continued as" link. The 1.16.1
+entry below stays as the record of what was tried. The shipped files' headers again carry the
+entries that 1.16.1 had rolled into the closing section, so those appear in both places.
 
 ## 1.16.1 (11/19/2026)
 

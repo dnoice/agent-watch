@@ -5,7 +5,7 @@
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.15.1
+ *     - Version: 1.15.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,11 +13,6 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.15.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run
- *       saved as "killed" reads stopped, Claude Code's word in the tooltip,
- *       and its stopped phase is grey; one that a later run of its session
- *       carried on within five minutes says "continued as" that run, linked,
- *       in the Runs table and under the run's status.
  *     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Reviews view joins the views, its pill and tab count follow every
  *       state answer, a review's own address #reviews/<id> is read and
@@ -31,6 +26,10 @@
  *       its agents' labels in the Runs table; the run's clock and a running
  *       run's Took tick on the page's one clock; projects kept private stay
  *       out of Follow activity and the live marker.
+ *     - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       Sessions view joins the views; openRun() opens a run in the Live view
+ *       of its own project, so a session's workflow is one click away; the
+ *       Live view of a project with no run yet points to Sessions.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
@@ -55,8 +54,6 @@
  *     - A project chosen is pinned: the page never moves to another by
  *       itself; Follow activity is the one choice that moves
  *     - Dates month/day/year, times on the 12-hour clock
- *     - A run saved as "killed" reads stopped, and says which run of its
- *       session continued it
  *
  * ✒ Other Important Information:
  *     - Dependencies: index.html's elements, core.js, board.js,
@@ -68,7 +65,7 @@
 
 import { $, el, fill, icon, when, clock, span, ago, num, gb, tokens, whyText, sourceOf, store, api } from './core.js';
 import { createBoard } from './board.js';
-import { followTarget, pickerLabel, liveIn, identityLine, statusWord, statusNote, continuedBy } from './board-model.js';
+import { followTarget, pickerLabel, liveIn, identityLine } from './board-model.js';
 import { createArchiveView } from './archive.js';
 import { createInvestigateView } from './investigate.js';
 import { createTimelineView } from './timeline.js';
@@ -284,7 +281,7 @@ function drawHeader(s) {
   $('mem-bar').classList.toggle('is-high', pct >= 85);
   const run = s.runs.find((r) => r.id === s.focus);
   $('views-run').textContent = run ? run.title : '';
-  $('views-run').title = run ? `${run.id}, ${statusWord(run.status)}` : '';
+  $('views-run').title = run ? `${run.id}, ${run.status}` : '';
 }
 
 /* ---------- the Live view ---------- */
@@ -321,8 +318,8 @@ function drawRun(run, s) {
   $('run-desc').textContent = run.description || '';
   const pillEl = $('run-status');
   pillEl.className = `status-pill is-${run.status}${run.why?.basis === 'inferred' ? ' is-inferred' : ''}`;
-  pillEl.replaceChildren(...[run.status === 'running' ? icon('circle-notch') : null, statusWord(run.status)].filter(Boolean));
-  pillEl.title = [statusNote(run.status), whyText(run.why)].filter(Boolean).join(' ');
+  pillEl.replaceChildren(...[run.status === 'running' ? icon('circle-notch') : null, run.status].filter(Boolean));
+  pillEl.title = whyText(run.why);
   if (run.status === 'running') pillEl.firstChild.classList.add('spin');
   const t = run.totals || {};
   const o = run.outcomes;
@@ -343,10 +340,7 @@ function drawRun(run, s) {
   const elapsed = { id: 'elapsed', 'data-tick-from': String(run.started || ''), 'data-tick-to': end ? String(end) : null, text: span((end || Date.now()) - run.started) };
   $('run-facts').replaceChildren(...facts.map(([k, v, tip]) => el('div', { title: tip || null, class: v && v.length > 18 ? 'is-wide' : null }, el('dt', { text: k }), el('dd', k === 'Elapsed' ? elapsed : { text: v }))));
   const w = run.why;
-  const next = continuedBy(run, s.runs);
-  fill($('run-why'), w ? [icon(w.basis === 'inferred' ? 'question' : 'info'), `Status ${sourceOf(w)}: ${w.note}${/[.!?]$/.test(w.note || '') ? '' : '.'}`] : null, continuedLink(next, s, 'Continued as'));
-  // A run the lead stopped is no failure: its stopped phase is grey, not red.
-  $('rail').classList.toggle('is-halted', run.status === 'killed');
+  $('run-why').replaceChildren(...(w ? [icon(w.basis === 'inferred' ? 'question' : 'info'), `Status ${sourceOf(w)}: ${w.note}${/[.!?]$/.test(w.note || '') ? '' : '.'}`] : []));
   $('rail').replaceChildren(...run.phases.map((p) => {
     const own = run.agents.filter((a) => p.agents.includes(a.id));
     const meta = own.length ? `${own.map((a) => a.label).join(', ')} · ${span((p.state === 'active' ? Date.now() : p.end) - p.start)}` : '';
@@ -481,21 +475,6 @@ function drawTests(s) {
   }));
 }
 
-/**
- * "continued as <run>" for a stopped run that a later run of its session carried on, the name
- * opening that run. Inside a row, its click and keys stay its own rather than choosing the row.
- */
-function continuedLink(next, s, words = 'continued as') {
-  if (!next) return null;
-  const stop = (e) => e.stopPropagation();
-  return el('span', { class: 'run-cont' }, ` ${words} `, el('button', {
-    type: 'button', class: 'link-btn plain run-cont-link', title: `Show ${next.title}, which started ${when(next.started)}`,
-    onclick: (e) => { stop(e); choose(next.id === s.current ? null : next.id); },
-    onkeydown: stop,
-    text: next.title,
-  }));
-}
-
 function drawRuns(s) {
   $('runs-count').textContent = s.total > s.runs.length - (s.older ? 1 : 0) ? `the ${s.runs.length - (s.older ? 1 : 0)} newest of ${s.total}` : `${s.runs.length} shown`;
   $('runs').replaceChildren(...s.runs.map((r) => el('tr', {
@@ -513,8 +492,7 @@ function drawRuns(s) {
   },
   el('td', {}, el('span', { class: 'run-title', text: r.title }), el('span', { class: 'run-ident', text: identityLine(r.agents.map((a) => a.label), r.id), title: 'The run\'s agents, in the order they started' }), el('span', { class: 'run-id', text: r.id })),
   el('td', { class: 'mono', text: r.name || '-' }),
-  el('td', {}, el('span', { class: `status-pill is-${r.status}${r.why?.basis === 'inferred' ? ' is-inferred' : ''}`, text: statusWord(r.status), title: [statusNote(r.status), whyText(r.why)].filter(Boolean).join(' ') }),
-    continuedLink(continuedBy(r, s.runs), s)),
+  el('td', {}, el('span', { class: `status-pill is-${r.status}${r.why?.basis === 'inferred' ? ' is-inferred' : ''}`, text: r.status, title: whyText(r.why) })),
   el('td', { class: 'mono', text: when(r.started) }),
   el('td', r.status === 'running' ? { class: 'num', 'data-tick-from': String(r.started), text: span(Date.now() - r.started) } : { class: 'num', text: span((r.ended || r.last) - r.started) }),
   el('td', { class: 'num', text: String(r.agents.length) }),

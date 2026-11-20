@@ -4,7 +4,7 @@
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.16.1
+    - Version: 1.16.2
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,8 +12,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
-    - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
-      1.16.1, clarity.
+    - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts 1.16.1 at Dennis's
+      request: the clarity restyle changed too much, so the page's colours, labels and selection
+      marks are back to 1.16.0's, and the run wording "stopped, continued as" went with it; he will
+      make targeted style changes himself.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.16.0, reviews; the description names them.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version

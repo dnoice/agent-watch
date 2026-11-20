@@ -5,16 +5,14 @@
  *     - File Name: compare.js
  *     - Relative Path: web/compare.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.1
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.0.0
+ *     - Date: 11/15/2026
+ *     - Update: Sunday, November 15, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.0.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A run
- *       saved as "killed" reads stopped in the picker and the related runs.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the audit's comparison stage (R05): two runs side by
  *       side, and the runs related to the first with the reasons.
@@ -34,14 +32,13 @@
  *     - Both runs kept in the address (&a=...&b=...)
  *
  * ✒ Other Important Information:
- *     - Dependencies: core.js, board-model.js; the server's /api/archive,
- *       /api/related, /api/compare
+ *     - Dependencies: core.js; the server's /api/archive, /api/related,
+ *       /api/compare
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------
  */
 
 import { $, el, fill, when, span, num, tokens, api } from './core.js';
-import { statusWord } from './board-model.js';
 
 const tail = (p) => String(p).replace(/\\/g, '/').split('/').slice(-3).join('/');
 
@@ -61,7 +58,7 @@ export function createCompareView(ctx) {
   let b = null;
 
   function options(sel, value) {
-    fill(sel, runs.map((r) => el('option', { value: r.id, text: `${r.title} · ${when(r.started)} · ${statusWord(r.status)}`, selected: r.id === value })));
+    fill(sel, runs.map((r) => el('option', { value: r.id, text: `${r.title} · ${when(r.started)} · ${r.status}`, selected: r.id === value })));
     sel.value = value || '';
   }
 
@@ -108,7 +105,7 @@ export function createCompareView(ctx) {
     if (d === undefined || !d) return;
     fill($('cmp-related'), d.related.length ? d.related.map((r) => el('li', {},
       el('button', { type: 'button', class: `related${r.id === b ? ' is-current' : ''}`, onclick: () => setB(r.id) },
-        el('span', { class: 'run-title', text: r.title }), el('span', { class: 'muted', text: ` ${when(r.started)} · ${statusWord(r.status)}${r.earlier ? ', earlier' : ', later'}` }),
+        el('span', { class: 'run-title', text: r.title }), el('span', { class: 'muted', text: ` ${when(r.started)} · ${r.status}${r.earlier ? ', earlier' : ', later'}` }),
         el('span', { class: 'reasons', text: r.reasons.join('; ') })))) : [el('li', { class: 'empty', text: 'No run shares this one\'s workflow, title, branch or files.' })]);
     if (!b && d.related[0]) setB(d.related[0].id);
     $('cmp-related-note').textContent = d.note;

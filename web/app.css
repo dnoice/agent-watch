@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.15.1
+    - Version: 1.15.0
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,13 +12,6 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
-    - 1.15.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Clarity on
-      the dark ground: calmer status tones (a cool green, a light gold, an
-      apricot orange, a rose red) set apart in hue and lightness; near-neutral
-      washes, a border or left rule as the sign; ink words with a gold mark
-      where gold words were bold; the chosen card, row or tab ringed in ink,
-      no glow (--select, --sel-wash); every text tone at 4.5:1 in both themes;
-      a stopped run grey; Elsewhere fits a phone.
     - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The kind
       marks on session cards, outlined in their colour; the desktop app's line
       under the Sessions list; a session card's last change and the rail's
@@ -32,6 +25,11 @@
       1800 px (up to 2400 px, the side column on the right); Now and
       Sessions set apart from a quieter group of analysis tabs; the
       identity line under a run's title.
+    - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Sessions view: the machine's session cards with a ring that breathes
+      while a session works, the now line in the colour of what it is doing,
+      prompts set apart in the feed, the lanes' and runs' side lists, and the
+      kind chips; all in the theme tokens, and still under reduced motion.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -41,10 +39,6 @@
 
 ✒ Key Features:
     - Both themes' colours as tokens; no hex value outside the two blocks
-    - Every text tone and status colour at 4.5:1 or more on its background,
-      in both themes; on the dark ground no wash under a status, and no gold
-      or orange words in bold, a border, rule or dot carrying the colour
-    - A status colour means a status only: what is chosen is ringed in ink
     - Live: the focus board across the top, then the run, Activity beside
       the side cards and the runs table; one column under 1100 px; from
       1800 px a main column up to 2400 px wide with Elsewhere and the side
@@ -68,25 +62,20 @@
   --bg-canvas: #F5F0E8; --bg-surface: #FAF7F2; --bg-alt: #EFE9DE; --bg-card: #FBF8F2; --bg-tag: #EDE8DC;
   --bg-hover: rgba(139, 115, 78, 0.07);
   --border: #D4C9B5; --border-muted: #E4DCCD;
-  /* Every text tone clears 4.5:1 on the card, the surface and the tag background. */
-  --fg: #2C2418; --fg-body: #3D3D3D; --fg-muted: #615244; --fg-subtle: #746656;
-  /* Status: green cooler and amber warmer, so the two never meet as one olive. */
-  --ok: #1F744F; --ok-muted: rgba(31, 116, 79, 0.09);
+  --fg: #2C2418; --fg-body: #3D3D3D; --fg-muted: #6B5D4F; --fg-subtle: #9C8E7C;
+  --ok: #3D7A45; --ok-muted: rgba(61, 122, 69, 0.10);
   --bad: #8B2D2D; --bad-muted: rgba(139, 45, 45, 0.08);
-  --warn: #A7490D; --warn-muted: rgba(167, 73, 13, 0.09);
-  --info: #42679C; --info-muted: rgba(66, 103, 156, 0.09);
-  --brand: #855E11; --brand-muted: rgba(133, 94, 17, 0.09); --brand-glow: rgba(133, 94, 17, 0.22);
-  /* What is chosen (a card, a row, a tab) is ringed in ink, so a status colour only ever means
-     a status. */
-  --select: #3D3328; --sel-wash: rgba(44, 36, 24, 0.05);
+  --warn: #B85000; --warn-muted: rgba(184, 80, 0, 0.10);
+  --info: #4A6FA5; --info-muted: rgba(74, 111, 165, 0.10);
+  --brand: #8B6914; --brand-muted: rgba(139, 105, 20, 0.10); --brand-glow: rgba(139, 105, 20, 0.22);
   --head-bg: linear-gradient(135deg, #1B2A4A 0%, #2A3D5F 60%, #3D4F5F 100%);
-  --head-gold: #C9A84C; --head-text: #F5F0E8; --head-sub: #B4C2D0;
+  --head-gold: #C9A84C; --head-text: #F5F0E8; --head-sub: #A0B0C0;
   --head-field: rgba(245, 240, 232, 0.10); --head-line: rgba(245, 240, 232, 0.18);
   /* The masthead is navy in both themes, so these stay the same in Sentinel. */
   --head-visor: #0B1220; --head-cuff: #8B6914; --head-high: #FF7A1A;
-  --live: #4CB985; --live-text: #87E1B2;
-  --live-ring: rgba(76, 185, 133, 0.55); --live-ring-out: rgba(76, 185, 133, 0);
-  --down: #C43E45; --down-text: #FFA8AA;
+  --live: #5FB573; --live-text: #7FD08F;
+  --live-ring: rgba(95, 181, 115, 0.55); --live-ring-out: rgba(95, 181, 115, 0);
+  --down: #CC6449; --down-text: #E8957C;
   --badge-ink: #FFFFFF; --pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   --shadow: 0 2px 8px rgba(44, 36, 24, 0.10), 0 0 1px rgba(44, 36, 24, 0.06);
   /* Chart series: the validated categorical palette's first six slots, light steps, checked
@@ -98,24 +87,16 @@
 [data-theme="sentinel"] {
   color-scheme: dark;
   --bg-canvas: #0E1014; --bg-surface: #141820; --bg-alt: #1A1F28; --bg-card: #151A22; --bg-tag: #222833;
-  --bg-hover: rgba(232, 223, 204, 0.05);
+  --bg-hover: rgba(212, 177, 92, 0.07);
   --border: #2E3540; --border-muted: #232932;
-  /* Every text tone clears 4.5:1 on the card and the surface, and all but --fg-subtle on the
-     tag background, where the page sets nothing in it. */
-  --fg: #E8DFCC; --fg-body: #CFC5B0; --fg-muted: #A09787; --fg-subtle: #8C8577;
-  /* On the dark ground the status tones are light and calm rather than saturated: a cool green,
-     a light gold, an apricot orange and a rose red, set apart in hue and in lightness. Their
-     washes are near-neutral, since a gold or green wash on near-black turns brown or olive;
-     a border or a left rule carries the state instead. */
-  --ok: #67CC9A; --ok-muted: rgba(103, 204, 154, 0.07);
-  --bad: #ED737B; --bad-muted: rgba(237, 115, 123, 0.08);
-  --warn: #F59B62; --warn-muted: rgba(245, 155, 98, 0.07);
-  --info: #7FB6E0; --info-muted: rgba(127, 182, 224, 0.08);
-  --brand: #EFC880; --brand-muted: rgba(239, 200, 128, 0.06); --brand-glow: rgba(239, 200, 128, 0.18);
-  --select: #CFC5B0; --sel-wash: rgba(232, 223, 204, 0.06);
-  --live: #67CC9A; --live-ring: rgba(103, 204, 154, 0.55); --live-ring-out: rgba(103, 204, 154, 0);
+  --fg: #E8DFCC; --fg-body: #CFC5B0; --fg-muted: #8E8676; --fg-subtle: #6B6454;
+  --ok: #5FB573; --ok-muted: rgba(95, 181, 115, 0.12);
+  --bad: #CC6449; --bad-muted: rgba(204, 100, 73, 0.14);
+  --warn: #FF7A1A; --warn-muted: rgba(255, 122, 26, 0.14);
+  --info: #7FB6E0; --info-muted: rgba(127, 182, 224, 0.12);
+  --brand: #D4B15C; --brand-muted: rgba(212, 177, 92, 0.14); --brand-glow: rgba(212, 177, 92, 0.20);
   --head-bg: linear-gradient(135deg, #0B0D11 0%, #121620 60%, #171C25 100%);
-  --head-gold: #D4B15C; --head-text: #E8DFCC; --head-sub: #A09787;
+  --head-gold: #D4B15C; --head-text: #E8DFCC; --head-sub: #8E8676;
   --head-field: rgba(232, 223, 204, 0.06); --head-line: rgba(232, 223, 204, 0.12);
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   /* The same six slots, dark steps, checked against this theme's card (#151A22): all pass. */
@@ -273,7 +254,7 @@ button { font: inherit; }
 .views-tabs button:first-child { padding-left: 0; }
 .views-tabs button i { font-size: 16px; }
 .views-tabs button:hover { color: var(--fg); }
-.views-tabs button[aria-current="page"] { color: var(--fg); border-bottom-color: var(--brand); }
+.views-tabs button[aria-current="page"] { color: var(--brand); border-bottom-color: var(--brand); }
 .views-run { font: 500 0.75rem var(--font-mono); color: var(--fg-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; text-align: right; }
 /* Every view but Live is one column. Two classes, so it outranks .page's two-column grid,
    which comes later in this file; with one class each view sat in the left column only. */
@@ -343,7 +324,7 @@ button { font: inherit; }
     color: var(--fg-body); font: 500 0.8125rem var(--font-body); cursor: pointer; white-space: nowrap;
   }
   select option:hover, select option:focus-visible { background: var(--bg-hover); color: var(--fg); outline: none; }
-  select option:checked { background: var(--sel-wash); color: var(--fg); font-weight: 600; }
+  select option:checked { background: var(--brand-muted); color: var(--brand); font-weight: 600; }
   select option::checkmark { color: var(--brand); }
   /* The project's name in the masthead keeps its own gold caret. */
   .context-value select::picker-icon { display: none; }
@@ -353,7 +334,7 @@ button { font: inherit; }
 .pager .muted { margin-right: auto; }
 .hits { list-style: none; margin: 4px 0 0; padding: 0; font: 500 0.6875rem var(--font-mono); color: var(--fg-muted); }
 .hits li { overflow-wrap: anywhere; }
-.hits b { color: var(--fg); font-weight: 600; text-decoration: underline 1px var(--brand); text-underline-offset: 3px; }
+.hits b { color: var(--brand); font-weight: 600; }
 tbody tr.is-gone td { opacity: 0.6; }
 tbody tr.is-older { box-shadow: inset 3px 0 0 var(--info); }
 .is-building { color: var(--brand); }
@@ -369,7 +350,7 @@ tbody tr.is-older { box-shadow: inset 3px 0 0 var(--info); }
   padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-surface); color: var(--fg-body); cursor: pointer; font: inherit;
 }
 .incident:hover { border-color: var(--brand); }
-.incident.is-current { border-color: var(--select); background: var(--sel-wash); }
+.incident.is-current { border-color: var(--brand); background: var(--brand-muted); }
 .incident-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-md); background: var(--bad-muted); color: var(--bad); font-size: 15px; }
 .incident-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .incident-title {
@@ -377,7 +358,7 @@ tbody tr.is-older { box-shadow: inset 3px 0 0 var(--info); }
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 .incident-meta { font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
-.badge { padding: 1px 7px; border-radius: var(--r-full); font: 500 0.625rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; background: var(--bg-tag); color: var(--fg-muted); }
+.badge { padding: 1px 7px; border-radius: var(--r-full); font: 600 0.625rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; background: var(--bg-tag); color: var(--fg-muted); }
 .badge.is-ok { background: var(--ok-muted); color: var(--ok); }
 .badge.is-bad { background: var(--bad-muted); color: var(--bad); }
 .badge.is-info { background: var(--info-muted); color: var(--info); }
@@ -385,20 +366,12 @@ tbody tr.is-older { box-shadow: inset 3px 0 0 var(--info); }
 .inv-detail { min-width: 0; }
 .inv-head { margin-bottom: 8px; }
 .inv-title { font: 600 1.25rem/1.2 var(--font-heading); overflow-wrap: anywhere; margin: 2px 0 4px; }
-/* A callout's words are ink; its kind is the rule down its left edge and its icon. */
-.callout {
-  display: flex; gap: 8px; align-items: flex-start; padding: 8px 11px; border-radius: var(--r-md); margin: 0 0 10px; font-size: 0.75rem;
-  color: var(--fg-body); border-left: 3px solid var(--border);
-}
+.callout { display: flex; gap: 8px; align-items: flex-start; padding: 8px 11px; border-radius: var(--r-md); margin: 0 0 10px; font-size: 0.75rem; }
 .callout i { font-size: 16px; flex: none; margin-top: 1px; }
-.callout.is-ok { background: var(--ok-muted); border-left-color: var(--ok); }
-.callout.is-ok i { color: var(--ok); }
-.callout.is-info { background: var(--info-muted); border-left-color: var(--info); }
-.callout.is-info i { color: var(--info); }
-.callout.is-bad { background: var(--bad-muted); border-left-color: var(--bad); }
-.callout.is-bad i { color: var(--bad); }
-.callout.is-warn { background: var(--warn-muted); border-left-color: var(--warn); }
-.callout.is-warn i { color: var(--warn); }
+.callout.is-ok { background: var(--ok-muted); color: var(--ok); }
+.callout.is-info { background: var(--info-muted); color: var(--info); }
+.callout.is-bad { background: var(--bad-muted); color: var(--bad); }
+.callout.is-warn { background: var(--warn-muted); color: var(--warn); }
 .out {
   margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--bg-alt); border: 1px solid var(--border-muted);
   font: 500 0.6875rem/1.5 var(--font-mono); color: var(--fg-body); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto;
@@ -458,13 +431,13 @@ span.tl-label { cursor: default; color: var(--fg-subtle); }
 .tl-gridline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-muted); }
 /* An agent's working life: a faint band from its first event to its last. */
 .tl-life { position: absolute; top: 3px; bottom: 3px; z-index: 1; border-radius: 3px; background: var(--bg-tag); pointer-events: none; }
-.tl-life.is-running { background: var(--brand-muted); box-shadow: inset 0 -1px 0 var(--brand); }
+.tl-life.is-running { background: var(--brand-muted); }
 .tl-life.is-stopped { background: var(--bad-muted); }
 .tl-bar.is-bad { border-top-color: var(--bad); background: var(--bad-muted); }
 .tl-phases .tl-track { height: 22px; }
 .tl-phase {
   position: absolute; z-index: 2; top: 2px; bottom: 2px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg-tag); color: var(--fg-muted);
-  font: 500 0.625rem/16px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: left;
+  font: 600 0.625rem/16px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: left;
 }
 .tl-phase.is-done { border-color: var(--ok); color: var(--ok); }
 .tl-phase.is-active { border-color: var(--brand); color: var(--brand); }
@@ -491,9 +464,9 @@ span.tl-label { cursor: default; color: var(--fg-subtle); }
 .tl-now { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-muted); margin-bottom: 8px; }
 .tl-now .ev-icon { width: 28px; height: 28px; }
 .tl-text { margin: 2px 0; overflow-wrap: anywhere; }
-.ev.is-now { background: var(--sel-wash); border-radius: var(--r-sm); box-shadow: inset 2px 0 0 var(--brand); }
+.ev.is-now { background: var(--brand-muted); border-radius: var(--r-sm); }
 .step-title.as-link { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted var(--fg-subtle); text-underline-offset: 3px; }
-.step-title.as-link:hover { text-decoration: underline solid var(--brand); }
+.step-title.as-link:hover { color: var(--brand); }
 
 /* A view's "how to read this": closed by default, a short list when opened. */
 .how { margin-top: 14px; padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-surface); font-size: 0.75rem; color: var(--fg-muted); }
@@ -537,7 +510,7 @@ td.evidence .ev-sum { color: var(--fg); font-weight: 500; }
   background: none; color: var(--fg-body); cursor: pointer; font: inherit;
 }
 .notice:hover { background: var(--bg-hover); }
-.notice.is-unread { background: var(--sel-wash); box-shadow: inset 3px 0 0 var(--brand); }
+.notice.is-unread { background: var(--brand-muted); }
 .notice-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-md); background: var(--bg-tag); color: var(--fg-muted); }
 .notice.n-error .notice-icon, .notice.n-test-failed .notice-icon { background: var(--bad-muted); color: var(--bad); }
 .notice.n-run-finished .notice-icon { background: var(--ok-muted); color: var(--ok); }
@@ -562,7 +535,7 @@ td.evidence .ev-sum { color: var(--fg); font-weight: 500; }
 .filter-row .badges { margin-bottom: 0; align-items: center; }
 .search-field.is-small { flex: 0 1 300px; min-width: 200px; padding: 3px 9px; }
 .case-name { overflow-wrap: anywhere; font-size: 0.75rem; }
-.result { display: inline-block; padding: 0 7px; border-radius: var(--r-full); font: 500 0.625rem/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg-tag); color: var(--fg-muted); margin-right: 4px; }
+.result { display: inline-block; padding: 0 7px; border-radius: var(--r-full); font: 600 0.625rem/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg-tag); color: var(--fg-muted); margin-right: 4px; }
 .result.r-passed { background: var(--ok-muted); color: var(--ok); }
 .result.r-failed { background: var(--bad-muted); color: var(--bad); }
 /* A case's history: a tile per earlier run, oldest first, then this run ringed. Each tile has
@@ -584,11 +557,11 @@ tbody tr.c-overlapping { box-shadow: inset 3px 0 0 var(--bad); }
 .path { overflow-wrap: anywhere; font-size: 0.6875rem; }
 .cmp-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .cmp-pick .select-field { flex: 1; min-width: 240px; }
-.pick-label { font: 700 0.75rem var(--font-mono); color: var(--fg); }
+.pick-label { font: 700 0.75rem var(--font-mono); color: var(--brand); }
 .cmp-table th[scope="row"] { font: 600 0.6875rem var(--font-mono); color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
 .cmp-table td { overflow-wrap: anywhere; }
 .cmp-table tr.is-changed td { color: var(--fg); font-weight: 600; }
-.cmp-table tr.is-changed th { color: var(--fg); box-shadow: inset 2px 0 0 var(--brand); }
+.cmp-table tr.is-changed th { color: var(--brand); }
 .cmp-table tr.is-incomparable td { color: var(--fg-subtle); }
 .cmp-table tbody tr { cursor: default; }
 .related-list li { margin-bottom: 5px; }
@@ -656,24 +629,17 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 /* ---------- the run ---------- */
 
 .hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-/* The eyebrow is ink with a short gold rule before it: gold words in small bold capitals blur
-   on the dark ground. */
-.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 500 0.6875rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-body); }
-.eyebrow::before { content: ''; flex: none; width: 14px; height: 2px; border-radius: 1px; background: var(--brand); }
-.eyebrow:empty::before { display: none; }
+.eyebrow { margin: 0 0 4px; font: 600 0.6875rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
 .hero h2 { font: 600 2rem/1.1 var(--font-heading); }
 .hero-desc { margin: 6px 0 0; color: var(--fg-muted); max-width: 90ch; }
 .status-pill {
   flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-full);
-  font: 500 0.6875rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 600 0.6875rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
   background: var(--bg-tag); color: var(--fg-muted); border: 1px solid var(--border-muted);
 }
-/* A status is outlined in its colour on the card, never a wash, and never in bold. A run the
-   lead stopped (Claude Code's "killed") is no failure, so it stays grey. */
-.status-pill.is-running { background: transparent; color: var(--ok); border-color: currentColor; }
-.status-pill.is-completed { background: transparent; color: var(--info); border-color: currentColor; }
-.status-pill.is-failed, .status-pill.is-unfinished { background: transparent; color: var(--bad); border-color: currentColor; }
-.status-pill.is-killed { background: transparent; color: var(--fg-muted); border-color: currentColor; }
+.status-pill.is-running { background: var(--ok-muted); color: var(--ok); border-color: transparent; }
+.status-pill.is-completed { background: var(--info-muted); color: var(--info); border-color: transparent; }
+.status-pill.is-killed, .status-pill.is-failed, .status-pill.is-unfinished { background: var(--bad-muted); color: var(--bad); border-color: transparent; }
 /* The run's figures: a panel of aligned cells, so a second row lines up under the first. */
 .facts {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 20px;
@@ -690,7 +656,7 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 .hero .why { margin: 0 0 16px; display: flex; align-items: baseline; gap: 6px; }
 .hero .why i { flex: none; font-size: 13px; color: var(--fg-subtle); position: relative; top: 2px; }
 .why:empty { display: none; }
-.why.is-warn { margin: 0 0 8px; padding: 6px 9px; border-radius: var(--r-md); background: var(--warn-muted); color: var(--fg-body); border-left: 3px solid var(--warn); }
+.why.is-warn { margin: 0 0 8px; padding: 6px 9px; border-radius: var(--r-md); background: var(--warn-muted); color: var(--warn); }
 .status-pill.is-inferred { border-style: dashed; border-color: currentColor; }
 
 .rail { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
@@ -707,7 +673,6 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 .step.is-done .step-dot { background: var(--ok); border-color: var(--ok); color: var(--bg-surface); }
 .step.is-active .step-dot { background: var(--brand); border-color: var(--brand); color: var(--bg-surface); animation: glow 2.4s ease-in-out infinite; }
 .step.is-stopped .step-dot { border-color: var(--bad); color: var(--bad); }
-.rail.is-halted .step.is-stopped .step-dot { border-color: var(--fg-muted); color: var(--fg-muted); }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 var(--brand-glow); } 50% { box-shadow: 0 0 0 8px var(--brand-glow); } }
 .step-title { margin: 8px 0 2px; font: 600 1rem/1.2 var(--font-heading); color: var(--fg); }
 .step.is-pending .step-title { color: var(--fg-muted); }
@@ -723,7 +688,7 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-full); cursor: pointer;
   background: var(--bg-tag); border: 1px solid var(--border-muted); color: var(--fg-muted); font: 500 0.75rem var(--font-mono);
 }
-.agent-tab[aria-selected="true"] { background: var(--sel-wash); color: var(--fg); border-color: var(--select); }
+.agent-tab[aria-selected="true"] { background: var(--brand-muted); color: var(--brand); border-color: var(--brand); }
 .agent-tab .live { width: 7px; height: 7px; border-radius: var(--r-full); background: var(--ok); }
 .agent-tab .live.is-quiet { background: var(--warn); }
 .feed { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
@@ -812,7 +777,7 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
   background: none; color: var(--fg-muted); font: 500 0.75rem var(--font-body); cursor: pointer;
 }
 .seg button:hover { color: var(--fg); }
-.seg button[aria-pressed="true"] { background: var(--sel-wash); color: var(--fg); box-shadow: inset 0 0 0 1px var(--select); }
+.seg button[aria-pressed="true"] { background: var(--brand-muted); color: var(--brand); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .kpi {
   display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: var(--r-md);
@@ -885,23 +850,11 @@ td.num { font-family: var(--font-mono); text-align: right; }
 th.num { text-align: right; }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--bg-hover); }
-/* The run shown: a neutral lift and an ink rule; an older one opened from the archive keeps its blue. */
-tbody tr[aria-current="true"] { background: var(--sel-wash); box-shadow: inset 3px 0 0 var(--select); }
-tbody tr.is-older[aria-current="true"] { box-shadow: inset 3px 0 0 var(--info); }
+tbody tr[aria-current="true"] { background: var(--brand-muted); }
 td .run-title { font: 600 0.95rem var(--font-heading); color: var(--fg); }
 td .run-id { display: block; font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
 /* A run's identity: its agents' labels, so runs of one workflow are told apart at a glance. */
 td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color: var(--fg-muted); overflow-wrap: anywhere; }
-/* A stopped run that a later run of its session carried on says so, the later run's name its link:
-   ink, underlined in gold. */
-.run-cont { display: block; margin-top: 5px; font: 500 0.6875rem/1.4 var(--font-mono); color: var(--fg-muted); }
-.hero .why .run-cont { display: inline; margin: 0; font: inherit; }
-.run-cont .run-cont-link {
-  padding: 0; font: 500 0.6875rem/1.4 var(--font-mono); color: var(--fg); text-align: left; overflow-wrap: anywhere;
-  text-decoration: underline 1px var(--brand); text-underline-offset: 3px;
-}
-.hero .why .run-cont-link { font: inherit; }
-.run-cont .run-cont-link:hover { border-color: transparent; color: var(--brand); }
 
 /* ---------- status bar ---------- */
 
@@ -925,7 +878,7 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 @media (max-width: 1100px) { .page.sess-page { grid-template-areas: "list" "hero" "activity" "side"; } }
 .sess-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .sess-controls .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; }
-.chip[aria-pressed="true"] { border-color: var(--select); background: var(--sel-wash); color: var(--fg); }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-muted); color: var(--brand); }
 
 .sess-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .sess-none { grid-column: 1 / -1; }
@@ -939,22 +892,19 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 .sess-card.is-working::before { background: var(--ok); }
 .sess-card.is-waiting::before { background: var(--brand); }
 .sess-card:hover { border-color: var(--brand); }
-/* The card chosen: a crisp ink border, two pixels and no glow, so it never sits as gold against
-   a green edge. */
-.sess-card[aria-pressed="true"] { border-color: var(--select); background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--select); }
+.sess-card[aria-pressed="true"] { border-color: var(--brand); background: var(--bg-card); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
 .sess-card.is-closed { opacity: 0.8; }
 .sess-card-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .sess-project { flex: 0 0 auto; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.875rem var(--font-body); color: var(--fg); }
 .sess-name { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; border-radius: var(--r-sm); background: var(--bg-tag); font: 500 0.6875rem/1.6 var(--font-mono); color: var(--fg-muted); }
-/* Where this Claude runs: outlined, as the board's chips are, so the words clear 4.5:1; the
-   desktop app's marks are ink in a gold outline. */
-.sess-mark { flex: none; padding: 0 6px; border-radius: var(--r-full); border: 1px solid currentColor; font: 500 0.5625rem/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); white-space: nowrap; }
-.sess-mark.is-code, .sess-mark.is-bridge { color: var(--fg-body); border-color: var(--brand); }
+/* Where this Claude runs: outlined in its colour, as the board's chips are, so the words clear 4.5:1. */
+.sess-mark { flex: none; padding: 0 6px; border-radius: var(--r-full); border: 1px solid currentColor; font: 600 0.5625rem/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); white-space: nowrap; }
+.sess-mark.is-code, .sess-mark.is-bridge { color: var(--brand); }
 .sess-desktop { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; font-size: 0.75rem; color: var(--fg-muted); }
 .sess-desktop i { flex: none; font-size: 16px; color: var(--brand); }
-/* The state in words is ink; its colour is in the dot and the left edge. */
-.sess-state { flex: none; margin-left: auto; font: 500 0.625rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); }
-.sess-card.is-working .sess-state, .sess-card.is-waiting .sess-state { color: var(--fg-body); }
+.sess-state { flex: none; margin-left: auto; font: 600 0.625rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); }
+.sess-card.is-working .sess-state { color: var(--ok); }
+.sess-card.is-waiting .sess-state { color: var(--brand); }
 .sess-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 0.8125rem; line-height: 1.4; }
 .sess-card-meta { margin-top: auto; font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); }
 .sess-dot { flex: none; width: 9px; height: 9px; border-radius: var(--r-full); background: var(--fg-subtle); }
@@ -963,19 +913,17 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 @keyframes sess-ring { from { box-shadow: 0 0 0 0 var(--live-ring); } to { box-shadow: 0 0 0 8px var(--live-ring-out); } }
 
 .status-pill.is-waiting { background: var(--brand-muted); color: var(--brand); border-color: transparent; }
-/* The now line: what the session is doing this second, counting up. Its words are ink on the
-   plain surface; what it is doing colours the rule down its left edge and its icon. */
+/* The now line: what the session is doing this second, coloured by what that is, counting up. */
 .sess-now {
   display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 10px 14px; border-radius: var(--r-md);
-  background: var(--bg-surface); border: 1px solid var(--border-muted); border-left: 3px solid var(--border); font: 500 0.9375rem/1.4 var(--font-body); color: var(--fg);
+  background: var(--bg-surface); border: 1px solid var(--border-muted); font: 500 0.9375rem/1.4 var(--font-body); color: var(--fg);
 }
 .sess-now:empty { display: none; }
 .sess-now i { flex: none; font-size: 20px; color: var(--fg-subtle); }
-.sess-now.is-tool, .sess-now.is-agent, .sess-now.is-thinking, .sess-now.is-bridge { border-left-color: var(--ok); }
-.sess-now.is-tool i, .sess-now.is-agent i, .sess-now.is-thinking i, .sess-now.is-bridge i { color: var(--ok); }
-.sess-now.is-waiting { border-left-color: var(--brand); }
+.sess-now.is-tool, .sess-now.is-agent, .sess-now.is-thinking { border-color: var(--ok); background: var(--ok-muted); }
+.sess-now.is-tool i, .sess-now.is-agent i, .sess-now.is-thinking i { color: var(--ok); }
 .sess-now.is-waiting i { color: var(--brand); }
-.sess-now.is-blocked { border-left-color: var(--warn); }
+.sess-now.is-blocked { border-color: var(--warn); background: var(--warn-muted); }
 .sess-now.is-blocked i { color: var(--warn); }
 .sess-now-text { min-width: 0; overflow-wrap: anywhere; }
 .sess-now-since { flex: none; margin-left: auto; font: 500 0.75rem var(--font-mono); color: var(--fg-muted); }
@@ -984,9 +932,9 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 .sess-range { display: flex; align-items: center; gap: 6px; }
 .sess-kind { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; }
 .sess-kind[aria-pressed="false"] { opacity: 0.5; background: transparent; border-color: var(--border-muted); color: var(--fg-muted); }
-.chip-count { font: 500 0.625rem var(--font-mono); color: var(--fg-muted); }
+.chip-count { font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
 /* The person's own words stand apart from everything Claude did with them. */
-.ev.is-prompt { background: var(--brand-muted); border-radius: var(--r-sm); box-shadow: inset 2px 0 0 var(--brand); }
+.ev.is-prompt { background: var(--brand-muted); border-radius: var(--r-sm); }
 .ev.is-prompt .ev-icon { background: var(--brand); color: var(--bg-surface); }
 .ev.is-prompt .ev-text { color: var(--fg); font-weight: 500; }
 .ev.is-queue .ev-icon { background: var(--brand-muted); color: var(--brand); }
@@ -996,8 +944,8 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 .ev.is-turn .ev-icon { height: 20px; background: transparent; color: var(--fg-subtle); }
 .ev.is-turn .ev-text { font: 500 0.6875rem var(--font-mono); letter-spacing: 0.04em; color: var(--fg-subtle); }
 .ev-session {
-  margin-right: 6px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: var(--bg-tag); color: var(--fg-body);
-  box-shadow: inset 2px 0 0 var(--brand); font: 500 0.625rem/1.6 var(--font-mono); cursor: pointer;
+  margin-right: 6px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: var(--brand-muted); color: var(--brand);
+  font: 600 0.625rem/1.6 var(--font-mono); cursor: pointer;
 }
 .ev-session:hover { text-decoration: underline; }
 
@@ -1009,13 +957,13 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
 }
 button.sess-item-btn { cursor: pointer; }
 button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--border-muted); }
-.sess-item.is-current .sess-item-btn { background: var(--sel-wash); border-color: var(--select); }
+.sess-item.is-current .sess-item-btn { background: var(--brand-muted); border-color: var(--brand); }
 .sess-item-icon { display: grid; place-items: center; width: 22px; height: 22px; font-size: 17px; color: var(--fg-muted); }
 .sess-item-icon .live { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--ok); animation: sess-ring 1.8s ease-out infinite; }
 .sess-item-icon .live.is-quiet { background: var(--warn); animation: none; }
 .sess-item.is-done .sess-item-icon, .sess-item.is-completed .sess-item-icon { color: var(--ok); }
 .sess-item.is-running .sess-item-icon { color: var(--ok); }
-.sess-item.is-stopped .sess-item-icon, .sess-item.is-failed .sess-item-icon, .sess-item.is-unfinished .sess-item-icon { color: var(--bad); }
+.sess-item.is-stopped .sess-item-icon, .sess-item.is-failed .sess-item-icon, .sess-item.is-killed .sess-item-icon, .sess-item.is-unfinished .sess-item-icon { color: var(--bad); }
 .sess-item-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sess-item-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 500 0.8125rem/1.35 var(--font-body); color: var(--fg); overflow-wrap: anywhere; }
 .sess-item-meta { font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); }
@@ -1083,7 +1031,7 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
 .lcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--ok); }
 .lcard.is-quiet::before { background: var(--warn); }
 .lcard:hover { border-color: var(--brand); }
-.lcard.is-current { border-color: var(--select); box-shadow: inset 0 0 0 1px var(--select); }
+.lcard.is-current { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
 .lc-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lc-dot { flex: none; width: 9px; height: 9px; border-radius: var(--r-full); background: var(--live); animation: sess-ring 1.8s ease-out infinite; }
 .lcard.is-quiet .lc-dot { background: var(--fg-subtle); animation: none; }
@@ -1092,9 +1040,7 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
 .lc-clock { flex: none; margin-left: auto; font: 600 0.8125rem var(--font-mono); color: var(--fg); font-variant-numeric: tabular-nums; }
 .lc-ident { font: 500 0.6875rem/1.4 var(--font-mono); color: var(--fg-muted); overflow-wrap: anywhere; }
 .lc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
-/* The phase in ink, its flag in gold. */
-.lc-phase { display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; font: 500 0.75rem var(--font-body); color: var(--fg); }
-.lc-phase i { color: var(--brand); }
+.lc-phase { display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; font: 600 0.75rem var(--font-body); color: var(--brand); }
 .lc-agent { padding: 0 7px; border-radius: var(--r-full); border: 1px solid currentColor; color: var(--ok); font: 500 0.6875rem/1.5 var(--font-mono); }
 .lc-agent.is-quiet { color: var(--warn); }
 .lc-last { display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 0.75rem; color: var(--fg-body); }
@@ -1132,7 +1078,6 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
   color: var(--fg-body); text-align: left; cursor: pointer;
 }
 .dcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--info); }
-.dcard.st-killed::before { background: var(--fg-subtle); }
 .dcard.is-bad { border-color: var(--bad); }
 .dcard.is-bad::before { background: var(--bad); }
 .dcard:hover { border-color: var(--brand); }
@@ -1151,11 +1096,11 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
 @media (max-width: 1799px) {
   .elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .elsewhere .card-head { margin: 0; }
-  .else-list { flex: 1 1 320px; min-width: 0; flex-direction: row; flex-wrap: wrap; }
-  .else-item { flex: 1 1 min(260px, 100%); max-width: 440px; }
+  .else-list { flex: 1 1 320px; flex-direction: row; flex-wrap: wrap; }
+  .else-item { flex: 1 1 260px; max-width: 440px; }
 }
 .else-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 8px 7px 10px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-surface); }
-.else-item.is-new { border-color: var(--brand); }
+.else-item.is-new { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
 .else-dot { flex: none; width: 8px; height: 8px; border-radius: var(--r-full); background: var(--fg-subtle); }
 .else-item.is-live .else-dot { background: var(--live); animation: sess-ring 1.8s ease-out infinite; }
 .else-body { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }

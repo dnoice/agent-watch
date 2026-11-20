@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.16.1
+    - Version: 1.16.2
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,10 +12,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
-    - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Done
-      and the Runs table: a run the lead stopped reads stopped, in grey, and
-      names the run that continued it; an agent or command its session
-      closed on reads unfinished; the colours, in the page section.
+    - 1.16.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reverts 1.16.1 at Dennis's
+      request: the clarity restyle changed too much, so the page's colours, labels and selection
+      marks are back to 1.16.0's, and the run wording "stopped, continued as" went with it; he will
+      make targeted style changes himself.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Reviews:
       the section, the review command and its exit codes, the Reviews tab
       and pill, the page's guarded writes in Security, reviews/ in State,
@@ -245,11 +245,9 @@ well. It still listens on 127.0.0.1 only.
   hour folds into one line. **Up next** lists each live run's phases still to come, in order, and
   any agent started with nothing done yet. **Done** lists the runs, agents and commands that
   finished since midnight, or in the last twelve hours when that reaches further back, newest
-  first: outcome, identity line, when it ended, how long it took and its agents, failed and
-  unfinished ones in red (an agent or command still going when its session closed reads
-  unfinished). A run or command the lead stopped, which Claude Code saves as `killed`, is no
-  failure: it reads stopped, in grey, with Claude Code's word in its tooltip. Eight show, the
-  rest one click away, and **Earlier runs in the Archive** opens the Archive.
+  first: outcome, identity line, when it ended, how long it took and its agents, failed, killed,
+  unfinished and stopped ones in red. Eight show, the rest one click away, and **Earlier runs in
+  the Archive** opens the Archive.
 - **A run's identity line**: its agents' labels in the order they started, such as
   `build:P2b · review:P2b`, cut with `+N` when long, else its short id, so three runs of one
   workflow are told apart. It is on the board, in the Runs table and in the Archive.
@@ -290,15 +288,7 @@ well. It still listens on 127.0.0.1 only.
 - **The status bar**: how many sources were read, how many were skipped as unreadable or
   malformed (hover for why), and how long ago the newest one was written.
 - **Runs**: the newest runs of the project, with how many there are in all. Choosing one shows
-  it; choosing the live run again follows it. **Every run** opens the Archive. A stopped run that
-  a later run of its session took over (one that started within five minutes of its end) says
-  **continued as** that run, whose name opens it; the run's status sentence says the same.
-- **The colours**: beyond the gold of the page's own chrome (the tab underline, the buttons, the
-  focus ring), a colour means a status: green at work or passed, blue finished, gold waiting on
-  you or the phase under way, orange quiet or flagged, red failed. What is chosen (a card, a row,
-  an agent's tab) is ringed in ink instead. On the dark theme the status tones are light and
-  calm, never bold, and a status sits on the plain card, marked by a border, a left rule or a dot
-  rather than a tinted wash. Every text tone clears 4.5:1 on its background in both themes.
+  it; choosing the live run again follows it. **Every run** opens the Archive.
 
 The tab bar under the header switches views. Now, Sessions and Reviews come first; the views that
 look closer at one run follow in a quieter group:

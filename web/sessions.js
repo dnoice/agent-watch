@@ -5,7 +5,7 @@
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
  *     - Artifact Type: javascript
- *     - Version: 1.3.1
+ *     - Version: 1.3.0
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,8 +13,6 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.3.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
- *       session's workflow runs say stopped for a run saved as "killed".
  *     - 1.3.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
  *       session's card says when a review it asked for waits on the person
  *       here.
@@ -23,6 +21,10 @@
  *       Desktop chat, with the desktop app's own line; a desktop chat's
  *       hero, feed and side cards from its bridge work, its id taken from
  *       the address.
+ *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       elapsed figure and the now line's "for" count on the page's one
+ *       clock instead of a timer of the view's own; the Artifact Type reads
+ *       javascript, the medium's canonical name.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
@@ -50,13 +52,12 @@
  *       keyboard focus survives each redraw
  *
  * ✒ Other Important Information:
- *     - Dependencies: core.js, board-model.js; the service's /api/sessions
+ *     - Dependencies: core.js; the service's /api/sessions
  *     - Compatible platforms: current evergreen browsers
  * ----------------------------------------------------------------------------
  */
 
 import { $, el, fill, icon, when, clock, span, ago, num, tokens, whyText, sourceOf, store, api, how, onTick } from './core.js';
-import { statusWord } from './board-model.js';
 
 const POLL_MS = 2500;
 const SESSION = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|desktop-[A-Za-z0-9]{1,40})$/i;
@@ -465,9 +466,9 @@ export function createSessionsView(ctx) {
     const live = runs.filter((r) => r.status === 'running').length + bg.filter((x) => x.status === 'running').length;
     $('sess-jobs-count').textContent = runs.length + bg.length ? `${num(runs.length + bg.length)}${live ? ` · ${num(live)} running` : ''}` : '';
     keepFocus($('sess-jobs'), () => fill($('sess-jobs'),
-      runs.slice().reverse().map((r) => item(`is-${r.status}`, icon('tree-structure', 'ph-duotone'), r.title, `${statusWord(r.status)} · ${num(r.done)} of ${num(r.agents)} agents done${r.running ? `, ${num(r.running)} running` : ''} · ${r.status === 'running' ? `started ${ago(r.started)}` : span((r.last || r.started) - r.started)}`,
+      runs.slice().reverse().map((r) => item(`is-${r.status}`, icon('tree-structure', 'ph-duotone'), r.title, `${r.status} · ${num(r.done)} of ${num(r.agents)} agents done${r.running ? `, ${num(r.running)} running` : ''} · ${r.status === 'running' ? `started ${ago(r.started)}` : span((r.last || r.started) - r.started)}`,
         el('span', { class: 'sess-item-action' }, icon('arrow-square-out'), 'Open in Live'), () => ctx.openRun(d.session.slug, r.id), `run:${r.id}`)),
-      bg.map((x) => item(`is-${x.status}`, icon(x.kind === 'shell' ? 'terminal' : x.kind === 'workflow' ? 'tree-structure' : 'gear-six', 'ph-duotone'), x.label, `${x.kind} · ${statusWord(x.status)}${x.started ? ` · ${x.ended ? span(x.ended - x.started) : `for ${span(Date.now() - x.started)}`}` : ''}`,
+      bg.map((x) => item(`is-${x.status}`, icon(x.kind === 'shell' ? 'terminal' : x.kind === 'workflow' ? 'tree-structure' : 'gear-six', 'ph-duotone'), x.label, `${x.kind} · ${x.status}${x.started ? ` · ${x.ended ? span(x.ended - x.started) : `for ${span(Date.now() - x.started)}`}` : ''}`,
         x.summary ? el('span', { class: 'sess-item-latest', text: x.summary }) : null)),
       runs.length || bg.length ? null : el('li', { class: 'empty', text: 'No workflow runs or background commands in this session.' })));
     // Turns
