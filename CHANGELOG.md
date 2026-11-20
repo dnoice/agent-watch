@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.17.1
+    - Version: 1.17.2
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.2, token
+      totals, on top of 1.17.1, and the header entries that rolled out of app.js, app.css and
+      index.html.
     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.1, the tab icon
       by size, and index.html's 1.15.0 header entry in the closing section.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.0, workflow
@@ -89,6 +92,44 @@
 -->
 
 # agent-watch changelog
+
+## 1.17.2 (11/19/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Token totals, from Dennis's note that the Agents
+card's tokens show how full each agent's memory was at its last step, not how many it used in
+all, and that both should show. This lands after 1.17.1 (the favicon sizes, on
+`feat/favicon-sizes`), in that order.
+
+- **Context and Used**, side by side on the Agents card. Context is what 1.17.0 showed, Claude
+  Code's own count: the input, cache written and cache read of the agent's newest reply, how full
+  its memory was at its last step. Used is everything the agent went through: every reply's
+  input, cache read, cache written and output, summed. Each row reads both, with Used's split on
+  hover and in the opened row, which keeps up with a running agent while it is open; each phase
+  carries its Used; the head carries both totals, each named ("8.62 M context · 1.05 B used");
+  and one line under the head says what each means. A figure past a billion reads in B.
+- **Each reply counted once.** Claude Code writes one reply across several lines of the
+  transcript (thinking, text, each tool call), each line carrying the reply's whole usage. A reply
+  is now known by its message id, else its request id; a later line of the same reply replaces
+  the earlier line's figures rather than adding to them, and a reply with a usage of nothing (an
+  error Claude Code wrote itself) is not counted.
+- **Output tokens were overcounted since 1.0.0**: added once per line, not once per reply. Now
+  counted once. The figures that change: the Agent card's out tokens, a running run's Tokens,
+  output in the run's figures and the Runs table, the board's out figures, and the Insights
+  output-token charts. On a finished run of 21 agents the agents' output tokens add up to
+  3,060,712 where they read 7,894,595, 2.58 times over; per agent between 1.84 and 3.64 times.
+  That run's Context sums to 8,617,145 tokens against 8,617,358 in its saved record, and its Used
+  to 1,047,406,463, nearly all of it cache read.
+- **The archive is not rebuilt.** A resumed run indexed before 1.17.2 keeps the output-token
+  figure it was indexed with until it is read again; forcing every project's archive to be read
+  again would cost more than the figure is worth. Every other run's archive figure is its record's
+  total, which never had the overcount.
+- The tally lives in `countUsage()` in `lib/workflow-detail.mjs`; `lib/claude.mjs` folds each
+  line through it and hands out `used` and `usedTokens`. Nothing new is polled, and the state
+  grows by one small object per agent.
+- 7 new checks: a reply across two lines counted once, output tokens counted per reply, a reply
+  known by its request id with its later line replacing the earlier, a reply with no usage, the
+  split and its sum, the phases' and the run's Used, and the card's rows, head, opened row and
+  note. 488 in all, with 1.17.1's, every one passing.
 
 ## 1.17.1 (11/19/2026)
 
@@ -1028,6 +1069,14 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.js
 
+- 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  focus board heads the Live view, called Now in the tabs. The project
+  chosen stays chosen, kept in the address and this browser; Follow
+  activity, first in the menu, moves to the project with work going.
+  The menu reads name, runs and a live marker. A run is told apart by
+  its agents' labels in the Runs table; the run's clock and a running
+  run's Took tick on the page's one clock; projects kept private stay
+  out of Follow activity and the live marker.
 - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Sessions view joins the views; openRun() opens a run in the Live view
   of its own project, so a session's workflow is one click away; the
@@ -1076,6 +1125,14 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  focus board: three lanes as columns from 1280 px, run, agent and
+  command cards with a live dot that dims when quiet, a token count
+  that flashes as it grows, Done cards with failures in red; the
+  Elsewhere rail and the masthead's pill; the wide Live layout from
+  1800 px (up to 2400 px, the side column on the right); Now and
+  Sessions set apart from a quieter group of analysis tabs; the
+  identity line under a run's title.
 - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Sessions view: the machine's session cards with a ring that breathes
   while a session works, the now line in the colour of what it is doing,
@@ -1143,6 +1200,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/index.html
 
+- 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Reviews tab and view (the list, one review, a live region for what
+  saves), the masthead's pill for reviews waiting, reviews.css.
 - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   desktop app's line under the Sessions list.
 - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The

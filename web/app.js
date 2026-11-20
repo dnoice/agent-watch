@@ -5,7 +5,7 @@
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.16.0
+ *     - Version: 1.16.1
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,8 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       Agent card's out tokens say each reply is counted once.
  *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Agents card under the run (workflow.js) with its Script button, and
  *       a tool call's image opened in its Activity row (shots.js).
@@ -21,14 +23,6 @@
  *       state answer, a review's own address #reviews/<id> is read and
  *       written, and the Sessions view can ask whether a session's review
  *       waits.
- *     - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       focus board heads the Live view, called Now in the tabs. The project
- *       chosen stays chosen, kept in the address and this browser; Follow
- *       activity, first in the menu, moves to the project with work going.
- *       The menu reads name, runs and a live marker. A run is told apart by
- *       its agents' labels in the Runs table; the run's clock and a running
- *       run's Took tick on the page's one clock; projects kept private stay
- *       out of Follow activity and the live marker.
  *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:

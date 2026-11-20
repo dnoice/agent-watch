@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.17.1
+    - Version: 1.17.2
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Context and Used:
+      both figures on the Agents card and where they come from, output
+      tokens counted once per reply, and the tests.
     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
       icons and favicon-sizes.svg in the files table.
     - 1.17.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Workflow detail:
@@ -277,8 +280,9 @@ well. It still listens on 127.0.0.1 only.
   the workflow's script declares, done, active or still to come, with the agents of each and how
   long they took.
 - **Agents**: the run's agents by phase, the way Claude Code's own workflow view lists them, each
-  with its model, tokens and time; a row opens on the prompt the agent was given and its result,
-  and the card's Script button shows the run's script. See [Workflow detail](#workflow-detail).
+  with its model, its Context and Used tokens and its time; a row opens on the prompt the agent
+  was given and its result, and the card's Script button shows the run's script. See
+  [Workflow detail](#workflow-detail).
 - **Activity**: the chosen agent's actions, newest first. What it said, each tool it called with
   the description it gave, whether the call came back ok or as an error and how long it took,
   and the errors that came back. Tests and commits are marked so they stand out, and an event
@@ -395,15 +399,21 @@ The page polls every 2.5 seconds while it is visible and stops while its tab is 
 ## Workflow detail
 
 The Agents card under the run follows a workflow run as Claude Code's own workflow view does. Its
-head counts the agents done of all, the run's time and its tokens, and its **Script** button shows
-the orchestration script. Its table groups the agents by phase, in the order the script's `meta`
-lists them, each phase with its agents done of all, phases not started yet included. Each agent's
-row has its status (done, running, failed, or stopped with its run), its model by its short name
-(`claude-opus-5-5` reads Opus 5.5), its tokens and its time, which ticks while it runs.
+head counts the agents done of all, the run's time, its Context and its Used, and its **Script**
+button shows the orchestration script. Its table groups the agents by phase, in the order the
+script's `meta` lists them, each phase with its agents done of all, phases not started yet
+included. Each agent's row has its status (done, running, failed, or stopped with its run), its model by its short name
+(`claude-opus-5-5` reads Opus 5.5), its Context and Used, and its time, which ticks while it
+runs. Each phase carries its Used, and a line under the head says what the two figures mean.
 
-- **Tokens** are counted as Claude Code counts them: the context the agent's newest turn read,
-  its input, cache written and cache read, from the usage on its newest reply. The run's figure
-  sums its agents', which is also what Claude Code's saved record holds as the run's total.
+- **Context** is how full the agent's memory was at its last step, counted as Claude Code counts
+  it: the input, cache written and cache read of its newest reply. The run's figure sums its
+  agents', which is also what Claude Code's saved record holds as the run's total.
+- **Used** is everything the agent went through: every reply's input, cache read, cache written
+  and output, summed. Its split shows on hover and in the opened row. Claude Code writes one reply
+  across several lines of the transcript with the same usage on each, so each reply is counted
+  once, by its message id (or its request id). Most of it is cache read, since every turn reads
+  the context again. No record keeps it, so it shows once the run's transcripts are read.
 - **Opening a row** shows the prompt the agent was given, in full, with a Copy button: the task
   the workflow script computed, the harness's frame taken off, with the user request it relayed
   folded under it. Then its result, structured output as indented JSON or its final text, or,
@@ -436,7 +446,8 @@ page's poll.
 | A session's subagents | `<session>/subagents/agent-<id>.meta.json` (description, type, model, finished) and each agent's transcript |
 | Background commands | The launch message that opens a Bash or Workflow result ("Command running in background with ID", "Task ID"), finished by its task notification; one launched before the session's Claude Code process started reads as stopped, since a restart ends it without one |
 | A run's agents | `<session>/subagents/workflows/<run>/`: each agent's `.meta.json`, the run's `journal.jsonl`, and each agent's transcript |
-| An agent's tokens | The usage on its newest reply in its transcript: input, cache written and cache read; a reply Claude Code wrote itself, with no usage, leaves the count as it was |
+| An agent's Context | The usage on its newest reply in its transcript: input, cache written and cache read; a reply Claude Code wrote itself, with no usage, leaves the count as it was |
+| An agent's Used and output tokens | The usage on every reply in its transcript, each reply once: the lines that share a message id (or a request id) are one reply |
 | An agent's prompt and result | The first user messages of its transcript, read when its row is opened (its first 4 MB at most); the result from the run's journal, else what its transcript's last 256 KB say last |
 | A failed agent | A `failed` line for it in the run's journal |
 | A tool call's picture | The image block of its result in the transcript, else the picture file the call names, checked to be a PNG, JPEG, GIF or WebP |
@@ -487,8 +498,9 @@ Counts keep attempts apart from outcomes:
   pytest, Jest and Vitest, and Mocha. Output none of them recognises is counted as unread, not
   as passed.
 - **Tokens**: a finished run's record gives total tokens (each agent's context at its last turn,
-  summed); a running run's figure is output tokens summed from its transcripts, and is labelled
-  so. The Agents card counts every run the record's way; see [Workflow detail](#workflow-detail).
+  summed); a running run's figure is output tokens summed from its transcripts, each reply
+  counted once, and is labelled so. The Agents card counts every run the record's way; see
+  [Workflow detail](#workflow-detail).
 
 ## Completion criteria and handoff
 
@@ -730,8 +742,9 @@ tokens, Elsewhere with working sessions, the workflow count agreeing with its ru
 (validation, the atomic write, answers, the hand-off and its defaults, the wait woken by a change
 and timing out, every exit code of the `review` command, the API and its write guard, and the
 Reviews view drawn into a small DOM of the suite's own and answered against a running service),
-workflow detail (model names, tokens as Claude Code counts them, failed agents, phase counts, the
-agent, script and picture routes with their refusals, and the Agents card drawn in a small DOM),
+workflow detail (model names, Context as Claude Code counts it, Used with each reply counted once,
+failed agents, phase counts, the agent, script and picture routes with their refusals, and the
+Agents card drawn in a small DOM),
 the server's guards and the command line. It prints one line per check and ends with
 `<n> passed, <m> failed`.
 

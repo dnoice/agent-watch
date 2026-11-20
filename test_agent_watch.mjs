@@ -6,7 +6,7 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.17.1
+ *     - Version: 1.17.2
  *     - Date: 11/19/2026
  *     - Update: Thursday, November 19, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,12 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for Context and Used: a reply written across two lines counted once,
+ *       output tokens counted per reply, a reply known by its request id, a
+ *       reply with no usage, the split and its sum, the phases' and the run's
+ *       Used, and the Agents card's rows, head, opened row and note. 488
+ *       checks.
  *     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the tab icon by size: each icon the page links answers 200 with
  *       its link's type, holds exactly the sizes it declares (a PNG's header,

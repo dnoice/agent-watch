@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.16.0
+    - Version: 1.16.1
     - Date: 11/19/2026
     - Update: Thursday, November 19, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Agents card's note on Context and Used, under its head.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Agents card's place in the Live grid and its rows, an opened row's
       prompt and result, and an image opened in a feed row; new rules only,
@@ -21,14 +23,6 @@
       under the Sessions list; a session card's last change and the rail's
       action line; a session's name gives way before its project on a narrow
       card.
-    - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      focus board: three lanes as columns from 1280 px, run, agent and
-      command cards with a live dot that dims when quiet, a token count
-      that flashes as it grows, Done cards with failures in red; the
-      Elsewhere rail and the masthead's pill; the wide Live layout from
-      1800 px (up to 2400 px, the side column on the right); Now and
-      Sessions set apart from a quieter group of analysis tabs; the
-      identity line under a run's title.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
