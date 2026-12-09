@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.17)
+    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.18)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.17.2
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.18.0
+    - Date: 12/09/2026
+    - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.0, the Usage
+      tab, and the heading 1.6.0's entry (Stage F) never had.
     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.2, token
       totals, on top of 1.17.1, and the header entries that rolled out of app.js, app.css and
       index.html.
@@ -92,6 +94,60 @@
 -->
 
 # agent-watch changelog
+
+## 1.18.0 (12/09/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The Usage tab, from Dennis's request of 12/09/2026
+for "a new tab area with an intuitive and comprehensive weekly token/usage allotment watch
+system with a strong visual layer". When the weekly allotment is spent, another assistant
+stands in until the reset, so the week's figure, its pace and when it would run out are what
+the tab leads with.
+
+- **Where the percentage comes from.** Claude Code hands the status line the account's rate
+  limits each time it draws it. The status line (`statusline-command.sh` 1.12.0, outside this
+  repository) now keeps one line per change in `~/.claude/state/usage/rate-limits.jsonl`: the
+  weekly and five-hour percentages, their resets and the model. Those readings cover every
+  Claude surface on the account. A window's figure is its highest reading, since usage only
+  grows within a window and a lower reading is a stale payload from an idle session.
+- **The week.** It ends at the hand-set reset while that lies ahead, else at the newest
+  reading's reset, else at a known reset rolled forward by whole weeks (estimated), else on
+  Monday at 12:00 AM (assumed). It starts at the previous reset a reading carried: a hand-set
+  reset that has passed may be on an old schedule and would cut a short week.
+- **The tab**: a gauge of the week with its level in words, the even-pace mark and the
+  projection; pace, the projection at the reset and when it would run out, the allowance a day,
+  today's share and tokens per 1 %; the five-hour window; the week as a line against an even
+  week over the tokens per hour; tokens per day by model; an hour by day heatmap, this week or
+  the last four as an average week; the week's tokens by project, model, kind and type; and
+  earlier weeks, each opened by a click. Every figure carries its basis (observed, estimated or
+  assumed), and three measures (all tokens, without cache reads, output) switch every chart at
+  once. Its grid runs one to four columns from a phone to 3440 px, the column widening to
+  3200 px from 3000 px for this view only.
+- **The tokens** are this machine's, from every transcript under `~/.claude/projects`
+  (sessions, subagents and workflow agents), each reply once by its id across every file, the
+  oldest file first so a resumed or forked session's copy counts to the original. They are kept
+  as hourly totals by project, kind and model in `usage/index.json` in the state folder, 84
+  days of them, read once in the background 5 seconds after the service starts and then a few
+  new bytes at a time. Nothing of a message is kept. A project in the clients lane shows by its
+  code only; a project in `private.json` folds into `Private projects (n)`.
+- **The Week meter** in the masthead, after RAM: the week's percentage, amber from 75 % and red
+  from 90 %, opening the tab.
+- **Notices** when the week passes 50, 75, 90 and 100 % and when the five-hour limit is
+  reached, in a Usage group of their own in the bell's panel; a choice of kinds saved before
+  the group existed turns it on. The 100 % notice says who stands in, from `usage.json`'s
+  `standby` (default "Gemini stands in until the reset."). The first look after a start only
+  learns, as with every notice.
+- **Measured** on this machine: the first read of 1,208 transcripts, 8.5 GB, took about two
+  minutes; a view is built in about 11 ms and the masthead's figure in under a millisecond; a
+  restart resumes from the index in about 0.2 s. The index is 2.2 MB. The week's tokens matched
+  a separate count of the same window exactly: 2,829 replies, 5,684 input, 9,765,924 cache
+  written, 690,076,097 cache read and 2,832,721 output.
+- `countUsage()` in `lib/workflow-detail.mjs` now returns what it added (the reply's figures,
+  a later line's difference, or `null`), so the index and the Agents card count a reply the
+  same way; the watch gains `offer()` for notices raised outside its own look.
+- The masthead's machine group wraps under the brand at 1240 px (1100 before), its bars and
+  gaps tighten between 1241 and 1440 px, and the tabs close up below 1600 px with the run's name
+  hidden below 1440 px, so the twelve tabs show at 1280 px without scrolling.
+- 66 new checks, from an invented `~/.claude` of their own: 558 in all, every one passing.
 
 ## 1.17.2 (11/19/2026)
 
@@ -804,6 +860,7 @@ favicon and the motion are this release's.
   stylesheet colours every part; and `logo-sync.mjs` finds both copies current, keeps groups,
   transforms and paint order, and refuses an unnamed shape.
 
+## 1.6.0 (11/15/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — Stage F of the roadmap, its last: evidence-based
 completion and handoff (R10), and the workflow critical-path and rework profiler (R09).

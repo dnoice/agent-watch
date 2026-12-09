@@ -1,18 +1,22 @@
 <!doctype html>
 <!--
 ✒ Metadata
-    - Title: Agent Watch Page (dd1 Tools Edition - v1.17)
+    - Title: Agent Watch Page (dd1 Tools Edition - v1.18)
     - File Name: index.html
     - Relative Path: web/index.html
     - Artifact Type: markup
-    - Version: 1.17.2
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.18.0
+    - Date: 12/09/2026
+    - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Usage tab after Reviews, its panel (the status row with the measure,
+      the banners, the grid of cards and How to read this), and the Week
+      meter in the masthead after RAM.
     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Agents card's one line on what Context and Used mean.
     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
@@ -45,6 +49,8 @@
     - Every run of the project in a table; choosing one shows it
     - Reviews: decisions sessions asked for, a pill in the masthead while
       any wait, answered in the page and handed back
+    - Usage: the weekly allotment's gauge, pace, projection and five-hour
+      window, the tokens behind them, and a Week meter in the masthead
     - A strict Content Security Policy: scripts from this server only
     - The tab icon in the size the browser asks for: the agent with the
       boldest shapes at 16 and 24 px, the middle drawing at 32 px, the
@@ -110,6 +116,11 @@
         <span class="meter-row"><span class="bar"><span id="mem-bar"></span></span><span class="meter-value" id="mem">-</span></span>
       </div>
       <span class="top-rule" aria-hidden="true"></span>
+      <button type="button" class="meter usage-meter" id="usage-meter" title="Weekly usage">
+        <span class="meter-label">Week</span>
+        <span class="meter-row"><span class="bar"><span id="usage-bar"></span></span><span class="meter-value" id="usage-value">-</span></span>
+      </button>
+      <span class="top-rule" aria-hidden="true"></span>
       <div class="bell-wrap">
         <button class="icon-btn bell" id="bell" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notices" title="Notices">
           <i class="ph ph-bell" aria-hidden="true"></i><span class="bell-count" id="bell-count" hidden></span>
@@ -136,6 +147,7 @@
       <button type="button" data-view="live"><i class="ph-duotone ph-broadcast" aria-hidden="true"></i> Now</button>
       <button type="button" data-view="sessions"><i class="ph-duotone ph-terminal-window" aria-hidden="true"></i> Sessions</button>
       <button type="button" data-view="reviews"><i class="ph-duotone ph-list-checks" aria-hidden="true"></i> Reviews <span class="tab-count" id="reviews-tab-count" hidden></span></button>
+      <button type="button" data-view="usage"><i class="ph-duotone ph-chart-donut" aria-hidden="true"></i> Usage</button>
       </div>
       <div class="views-group views-tools" role="group" aria-label="A closer look at a run">
       <span class="views-label" aria-hidden="true">Look closer</span>
@@ -510,6 +522,29 @@
   </div>
   <div id="rv-review-view" hidden></div>
   <p class="sr-only" id="reviews-live" aria-live="polite"></p>
+</main>
+
+<main class="page page-one us-page" id="view-usage" hidden>
+  <section class="card us-status" aria-labelledby="us-title">
+    <div class="us-status-top">
+      <h3 id="us-title"><i class="ph-duotone ph-chart-donut" aria-hidden="true"></i> Usage</h3>
+      <p class="us-line" id="us-line"></p>
+      <button type="button" class="btn us-back" id="us-back" hidden><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to this week</button>
+    </div>
+    <div class="us-controls">
+      <span class="us-control-label" id="us-measure-label">Measure</span>
+      <div class="seg" id="us-measure" role="group" aria-labelledby="us-measure-label">
+        <button type="button" data-measure="all" aria-pressed="true">All tokens</button>
+        <button type="button" data-measure="nocache" aria-pressed="false">Without cache reads</button>
+        <button type="button" data-measure="output" aria-pressed="false">Output</button>
+      </div>
+      <p class="us-scan" id="us-scan"></p>
+    </div>
+    <div class="us-alert" id="us-alert" role="status"></div>
+  </section>
+  <div class="us-banners" id="us-banners"></div>
+  <div class="us-grid" id="us-grid"></div>
+  <div id="us-how"></div>
 </main>
 
 <footer class="status-bar">

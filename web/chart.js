@@ -1,26 +1,34 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Charts (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Charts (dd1 Tools Edition - v1.1)
  *     - File Name: chart.js
  *     - Relative Path: web/chart.js
  *     - Artifact Type: script
- *     - Version: 1.0.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.1.0
+ *     - Date: 12/09/2026
+ *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — For the
+ *       Usage tab: the arc gauge (track, fill, notches, the even-pace mark
+ *       and the projection), a line chart over a time window with reference
+ *       lines, a now line, end labels and a crosshair tooltip, the hour by
+ *       day heatmap (turned to a column per day on a narrow card, arrow keys
+ *       between cells) and a table of meters; their geometry (arcPath,
+ *       gaugeGeometry, burnGeometry, dayTicks, heatLayout) pure and tested.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the Insights view and the Timeline's axis: SVG charts
  *       with no library, drawn to the house chart rules.
  *
  * ✒ Description:
  *     The page's charts, drawn as SVG from plain series: stacked or single
- *     columns on a band or a time axis, ranked horizontal bars, and a step
- *     area. Each sits in a card with its title, a legend for two or more
+ *     columns on a band or a time axis, ranked horizontal bars, a step area,
+ *     lines over a time window, an arc gauge, an hour by day heatmap and a
+ *     table of meters. Each sits in a card with its title, a legend for two or more
  *     series, a tooltip on hover and on keyboard focus, and a table view of
  *     the same numbers. Colours come from classes the stylesheet maps to the
  *     validated palette, so both themes are the stylesheet's business.
@@ -34,6 +42,10 @@
  *     - The hit target of a column is its whole band, full height; arrow keys
  *       move through the columns when the chart has focus
  *     - Every label goes in with textContent, never as markup
+ *     - The gauge is a 240° arc, clockwise from -120° to 120° through
+ *       twelve o'clock; its figure is laid over it in HTML
+ *     - The heatmap's five steps of one hue are --heat-1 to --heat-5, set
+ *       in each theme's block and validated against its chart surface
  *
  * ✒ Usage Instructions:
  *     import { chartCard, columns } from './chart.js';
@@ -415,4 +427,311 @@ export function vizTable(head, rows) {
   return el('table', {},
     el('thead', {}, el('tr', {}, head.map((h, i) => el('th', { scope: 'col', class: i ? 'num' : null, text: h })))),
     el('tbody', {}, rows.map((r) => el('tr', { class: 'is-plain' }, r.map((c, i) => el(i ? 'td' : 'th', { scope: i ? null : 'row', class: i ? 'num' : null, text: c }))))));
+}
+
+/* ---------- the Usage tab's charts (1.1.0) ---------- */
+
+const DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** A point on a circle, the angle in degrees clockwise from twelve o'clock. */
+export function arcPoint(cx, cy, r, deg) {
+  const a = (deg * Math.PI) / 180;
+  return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+}
+
+/** An SVG arc from one angle to another, clockwise, degrees from twelve o'clock; '' when it has no length. */
+export function arcPath(cx, cy, r, fromDeg, toDeg) {
+  if (!(toDeg > fromDeg)) return '';
+  const span = Math.min(359.99, toDeg - fromDeg);
+  const [x1, y1] = arcPoint(cx, cy, r, fromDeg);
+  const [x2, y2] = arcPoint(cx, cy, r, fromDeg + span);
+  const f = (n) => Math.round(n * 100) / 100;
+  return `M${f(x1)},${f(y1)}A${f(r)},${f(r)} 0 ${span > 180 ? 1 : 0} 1 ${f(x2)},${f(y2)}`;
+}
+
+/** The gauge's geometry for a size: centre, radius, the band's width and the SVG's height. */
+export function gaugeGeometry(size) {
+  const band = size >= 260 ? 18 : 16;
+  const r = size / 2 - band / 2 - 30;
+  const cx = size / 2;
+  const cy = size / 2;
+  // The arc's ends sit at ±120°, half a radius under the centre; the labels need room below them.
+  const height = Math.ceil(cy + r / 2 + band / 2 + 30);
+  return { cx, cy, r, band, height, deg: (pct) => -120 + 240 * Math.max(0, Math.min(100, pct)) / 100 };
+}
+
+/**
+ * A 240° gauge open at the bottom: the track in the level's lighter step, the fill to pct in the
+ * level's colour, a tick at even pace, the projection as a dashed arc on the band's centre line,
+ * and notches at the thresholds. The figure in the middle is the page's own HTML, laid over it.
+ */
+export function arcGauge({ size = 300, pct = null, even = null, projected = null, thresholds = [50, 75, 90], level = 'unknown', label = 'Gauge' }) {
+  const g = gaugeGeometry(size);
+  const svg = S('svg', { class: `viz us-gauge is-${level}`, width: size, height: g.height, viewBox: `0 0 ${size} ${g.height}`, role: 'img', 'aria-label': label });
+  svg.append(S('path', { d: arcPath(g.cx, g.cy, g.r, -120, 120), class: 'us-arc-track', 'stroke-width': g.band }));
+  if (pct !== null && pct > 0) svg.append(S('path', { d: arcPath(g.cx, g.cy, g.r, -120, g.deg(pct)), class: 'us-arc-fill', 'stroke-width': g.band }));
+  const outer = g.r + g.band / 2;
+  for (const th of thresholds) {
+    const [x1, y1] = arcPoint(g.cx, g.cy, outer + 3, g.deg(th));
+    const [x2, y2] = arcPoint(g.cx, g.cy, outer + 9, g.deg(th));
+    svg.append(S('line', { x1, y1, x2, y2, class: 'us-notch' }));
+    // A threshold's number gives way to the even-pace label when the two would touch.
+    if (even !== null && Math.abs(even - th) < 8) continue;
+    const [tx, ty] = arcPoint(g.cx, g.cy, outer + 19, g.deg(th));
+    svg.append(S('text', { x: tx, y: ty + 4, 'text-anchor': 'middle', class: 'viz-tick', text: String(th) }));
+  }
+  if (projected !== null && pct !== null && projected > pct + 0.2) {
+    const to = Math.min(100, projected);
+    svg.append(S('path', { d: arcPath(g.cx, g.cy, g.r, g.deg(pct), g.deg(to)), class: 'us-arc-proj' }));
+    if (projected >= 100) {
+      const [dx, dy] = arcPoint(g.cx, g.cy, g.r, g.deg(100));
+      svg.append(S('circle', { cx: dx, cy: dy, r: 4, class: 'us-arc-dot' }));
+    }
+  }
+  if (even !== null) {
+    const [x1, y1] = arcPoint(g.cx, g.cy, g.r - g.band / 2, g.deg(even));
+    const [x2, y2] = arcPoint(g.cx, g.cy, outer + 6, g.deg(even));
+    svg.append(S('line', { x1, y1, x2, y2, class: 'us-even' }));
+    const [tx, ty] = arcPoint(g.cx, g.cy, outer + 20, g.deg(even));
+    const d = g.deg(even);
+    svg.append(S('text', { x: tx, y: ty + 4, 'text-anchor': d < -20 ? 'end' : d > 20 ? 'start' : 'middle', class: 'us-even-label', text: `even ${Math.round(even)} %` }));
+  }
+  return svg;
+}
+
+/** The burn chart's plot box and scales: pure, for the chart and the tests. */
+export function burnGeometry({ width, height, from, to, yMax = 100, margin = {} }) {
+  const m = { left: 46, right: 12, top: 12, bottom: 26, ...margin };
+  const pw = Math.max(10, width - m.left - m.right);
+  const ph = Math.max(10, height - m.top - m.bottom);
+  const x = (t) => m.left + ((t - from) / Math.max(1, to - from)) * pw;
+  const y = (v) => m.top + ph - (Math.max(0, Math.min(yMax, v)) / yMax) * ph;
+  const tAt = (px) => from + ((px - m.left) / pw) * (to - from);
+  return { m, pw, ph, x, y, tAt };
+}
+
+/** Ticks at local midnights labelled Sat 12/05, every day or every few days as the width allows; noons too when there is room. */
+export function dayTicks(from, to, max = 7) {
+  const out = [];
+  const d = new Date(from);
+  d.setHours(0, 0, 0, 0);
+  const days = [];
+  for (; d.getTime() <= to; d.setDate(d.getDate() + 1)) if (d.getTime() >= from) days.push(d.getTime());
+  const every = Math.max(1, Math.ceil(days.length / Math.max(1, max)));
+  days.forEach((t, i) => {
+    if (i % every) return;
+    const dd = new Date(t);
+    out.push({ t, label: `${DOW3[dd.getDay()]} ${pad2(dd.getMonth() + 1)}/${pad2(dd.getDate())}`, major: true });
+  });
+  if (max >= days.length * 2 + 2) {
+    for (const t of days) {
+      const noon = t + 12 * 3600000;
+      if (noon > from && noon < to) out.push({ t: noon, label: '12 PM', major: false });
+    }
+    const before = new Date(from);
+    before.setHours(12, 0, 0, 0);
+    if (before.getTime() > from && before.getTime() < (days[0] ?? to) && !out.some((o) => o.t === before.getTime())) out.push({ t: before.getTime(), label: '12 PM', major: false });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+/**
+ * Lines over time on one y scale from 0 to yMax: step or straight, solid, thin or dashed, with a
+ * wash under the area series; hairlines at refs, dots at marks, a now line, and a crosshair whose
+ * tooltip comes from tipAt(t) → { title, rows }. Arrow keys move the crosshair an hour.
+ */
+export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 25, 50, 75, 100], series = [], refs = [], marks = [], now = null, tip, tipAt = null, snapMs = 600000, fmt = (v) => `${v}`, label = 'Chart' }) {
+  const g = burnGeometry({ width, height, from, to, yMax });
+  const svg = S('svg', { class: 'viz', width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label, tabindex: '0' });
+  const grid = S('g', { class: 'viz-gridlines' }, yTicks.map((v) => S('g', {},
+    S('line', { x1: g.m.left, x2: g.m.left + g.pw, y1: g.y(v), y2: g.y(v), class: v === 0 ? 'viz-base' : 'viz-gridline' }),
+    S('text', { x: g.m.left - 8, y: g.y(v) + 4, 'text-anchor': 'end', class: 'viz-tick', text: fmt(v) }))));
+  const xAxis = S('g', { class: 'viz-xaxis' });
+  for (const tk of dayTicks(from, to, Math.max(2, Math.floor(g.pw / 96)))) {
+    const x = g.x(tk.t);
+    xAxis.append(S('line', { x1: x, x2: x, y1: g.m.top + g.ph, y2: g.m.top + g.ph + (tk.major ? 5 : 3), class: 'viz-base' }));
+    if (tk.major) xAxis.append(S('text', { x: Math.max(g.m.left + 4, Math.min(width - 30, x)), y: height - 6, 'text-anchor': 'middle', class: 'viz-tick', text: tk.label }));
+  }
+  const refG = S('g', {});
+  for (const r of refs) {
+    refG.append(S('line', { x1: g.m.left, x2: g.m.left + g.pw, y1: g.y(r.y), y2: g.y(r.y), class: 'viz-ref' }));
+    if (r.label) refG.append(S('text', { x: g.m.left + g.pw - 4, y: g.y(r.y) - 4, 'text-anchor': 'end', class: 'viz-ref-label', text: r.label }));
+  }
+  const lineG = S('g', {});
+  for (const s of series) {
+    const pts = (s.points || []).filter((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+    if (!pts.length) continue;
+    let d = '';
+    pts.forEach(([t, v], i) => {
+      const x = g.x(Math.max(from, Math.min(to, t)));
+      if (!i) d += `M${x},${g.y(v)}`;
+      else if (s.step) d += `H${x}V${g.y(v)}`;
+      else d += `L${x},${g.y(v)}`;
+    });
+    if (s.end !== null && s.end !== undefined && s.step) d += `H${g.x(Math.min(to, s.end))}`;
+    if (s.area) lineG.append(S('path', { d: `${d}V${g.y(0)}H${g.x(Math.max(from, pts[0][0]))}Z`, class: `viz-area c-${s.cls}` }));
+    lineG.append(S('path', { d, class: `viz-line c-${s.cls}${s.dashed ? ' is-dashed' : ''}${s.thin ? ' is-thin' : ''}` }));
+    if (s.endLabel) {
+      const [t, v] = pts[pts.length - 1];
+      const x = g.x(Math.min(to, t));
+      const anchor = x > g.m.left + g.pw - 120 ? 'end' : 'start';
+      lineG.append(S('text', { x: anchor === 'end' ? x - 6 : x + 6, y: g.y(v) - 8, 'text-anchor': anchor, class: 'viz-end-label', text: s.endLabel }));
+    }
+  }
+  const markG = S('g', {});
+  for (const mk of marks) {
+    if (!Number.isFinite(mk.t) || !Number.isFinite(mk.v)) continue;
+    const x = g.x(Math.max(from, Math.min(to, mk.t)));
+    markG.append(S('circle', { cx: x, cy: g.y(mk.v), r: mk.big ? 4 : 3.5, class: `viz-dot c-${mk.cls}` }));
+    if (mk.label) {
+      const anchor = x > g.m.left + g.pw - 140 ? 'end' : 'start';
+      markG.append(S('text', { x: anchor === 'end' ? x - 8 : x + 8, y: g.y(mk.v) - 8, 'text-anchor': anchor, class: 'viz-end-label', text: mk.label }));
+    }
+  }
+  const nowG = S('g', {});
+  if (now !== null && now > from && now < to) {
+    const x = g.x(now);
+    nowG.append(S('line', { x1: x, x2: x, y1: g.m.top, y2: g.m.top + g.ph, class: 'viz-now' }),
+      S('text', { x: x + 4, y: g.m.top + 9, class: 'viz-now-label', text: 'now' }));
+  }
+  const cross = S('line', { class: 'viz-cross', y1: g.m.top, y2: g.m.top + g.ph, x1: 0, x2: 0, visibility: 'hidden' });
+  let at = null;
+  const showAt = (t, cx, cy) => {
+    if (!tipAt || !tip) return;
+    at = Math.max(from, Math.min(to, Math.round(t / snapMs) * snapMs));
+    const x = g.x(at);
+    cross.setAttribute('x1', x);
+    cross.setAttribute('x2', x);
+    cross.setAttribute('visibility', 'visible');
+    const r = tipAt(at);
+    if (r) tip.show(cx, cy, r.title, r.rows);
+  };
+  const clear = () => {
+    at = null;
+    cross.setAttribute('visibility', 'hidden');
+    tip?.hide();
+  };
+  const hit = S('rect', {
+    x: g.m.left, y: g.m.top, width: g.pw, height: g.ph, class: 'viz-hit',
+    onpointermove: (e) => {
+      const b = svg.getBoundingClientRect();
+      showAt(g.tAt(((e.clientX - b.left) / b.width) * width), e.clientX, e.clientY);
+    },
+    onpointerleave: clear,
+  });
+  svg.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Escape') return clear();
+    const base = at ?? (now !== null && now > from && now < to ? now : from);
+    const t = e.key === 'Home' ? from : e.key === 'End' ? to : base + (e.key === 'ArrowLeft' ? -3600000 : 3600000);
+    const b = svg.getBoundingClientRect();
+    showAt(t, b.left + (g.x(Math.max(from, Math.min(to, t))) / width) * b.width, b.top + 30);
+  });
+  svg.addEventListener('blur', clear);
+  svg.append(grid, refG, nowG, lineG, markG, xAxis, cross, hit);
+  return svg;
+}
+
+/** The heatmap's cells: their size, pitch and the label room, across (days down) or turned (hours down). Pure. */
+export function heatLayout({ width, rows, cols = 24, turned = false }) {
+  if (!turned) {
+    const labelW = 70;
+    const top = 18;
+    const px = Math.max(8, Math.min(40, Math.floor((width - labelW) / cols)));
+    const py = 24;
+    return { turned, labelW, top, px, py, cw: px - 2, ch: py - 2, width: labelW + px * cols, height: top + py * rows };
+  }
+  const labelW = 40;
+  const top = 20;
+  const px = Math.max(10, Math.min(36, Math.floor((width - labelW) / Math.max(1, rows))));
+  const py = 14;
+  return { turned, labelW, top, px, py, cw: px - 2, ch: py - 2, width: labelW + px * rows, height: top + py * cols };
+}
+
+const HOUR_LABEL = (h) => (h === 0 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM`);
+
+/**
+ * Hours by day: a row per day (or, turned, a column per day), a cell per hour in five bins of one
+ * hue; zero draws the empty step, null nothing. cellTip(ri, ci) → { title, rows } for hover and
+ * focus; arrow keys move between cells.
+ */
+export function heatmap({ width, rows, cols = 24, bins, binOf, turned = false, now = null, cellTip = null, tip = null, label = 'Heatmap' }) {
+  const L = heatLayout({ width, rows: rows.length, cols, turned });
+  const svg = S('svg', { class: 'viz viz-heat', width: L.width, height: L.height, viewBox: `0 0 ${L.width} ${L.height}`, role: 'img', 'aria-label': label, tabindex: '0' });
+  const pos = (ri, ci) => (turned ? [L.labelW + ri * L.px, L.top + ci * L.py] : [L.labelW + ci * L.px, L.top + ri * L.py]);
+  const axis = S('g', { class: 'viz-xaxis' });
+  if (!turned) {
+    for (let c = 0; c < cols; c += L.px >= 26 ? 2 : 3) axis.append(S('text', { x: L.labelW + c * L.px + L.cw / 2, y: 12, 'text-anchor': 'middle', class: 'viz-tick', text: L.px >= 30 ? HOUR_LABEL(c) : String(c) }));
+    rows.forEach((r, ri) => axis.append(S('text', { x: L.labelW - 8, y: L.top + ri * L.py + L.ch / 2 + 4, 'text-anchor': 'end', class: 'viz-label', text: r.label })));
+  } else {
+    rows.forEach((r, ri) => axis.append(S('text', { x: L.labelW + ri * L.px + L.cw / 2, y: 13, 'text-anchor': 'middle', class: 'viz-tick', text: r.short || r.label })));
+    for (let c = 0; c < cols; c += 3) axis.append(S('text', { x: L.labelW - 6, y: L.top + c * L.py + L.ch / 2 + 4, 'text-anchor': 'end', class: 'viz-tick', text: HOUR_LABEL(c) }));
+  }
+  const cells = S('g', {});
+  const list = [];
+  rows.forEach((r, ri) => {
+    for (let ci = 0; ci < cols; ci++) {
+      const v = r.cells[ci];
+      if (v === null || v === undefined) continue;
+      const [x, y] = pos(ri, ci);
+      const isNow = now && now.row === ri && now.col === ci;
+      const cell = S('rect', { x, y, width: L.cw, height: L.ch, rx: 2, class: `viz-heat-${binOf(v, bins)}${isNow ? ' is-now' : ''}`, 'data-ri': ri, 'data-ci': ci });
+      cells.append(cell);
+      list.push({ ri, ci, cell });
+    }
+  });
+  let active = -1;
+  const show = (k, cx, cy) => {
+    const it = list[k];
+    if (!it || !tip || !cellTip) return;
+    active = k;
+    for (const o of list) o.cell.classList.toggle('is-active', o === it);
+    const t = cellTip(it.ri, it.ci);
+    if (t) tip.show(cx, cy, t.title, t.rows);
+  };
+  const clear = () => {
+    active = -1;
+    for (const o of list) o.cell.classList.remove('is-active');
+    tip?.hide();
+  };
+  cells.addEventListener('pointermove', (e) => {
+    const c = e.target.closest?.('rect');
+    if (!c) return;
+    const k = list.findIndex((o) => o.cell === c);
+    if (k >= 0) show(k, e.clientX, e.clientY);
+  });
+  cells.addEventListener('pointerleave', clear);
+  svg.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Escape') return clear();
+    if (!list.length) return;
+    let k = active < 0 ? 0 : active;
+    if (e.key === 'Home') k = 0;
+    else if (e.key === 'End') k = list.length - 1;
+    else {
+      const cur = list[k];
+      const across = turned ? { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } : { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+      const [dr, dc] = across[e.key];
+      const want = list.findIndex((o) => o.ri === cur.ri + dr && o.ci === cur.ci + dc);
+      if (want >= 0) k = want;
+    }
+    const b = list[k].cell.getBoundingClientRect();
+    show(k, b.left + b.width / 2, b.top);
+  });
+  svg.addEventListener('blur', clear);
+  svg.append(axis, cells);
+  return svg;
+}
+
+/** A list of meters as a table: a name, a thin bar of its share on a track, the amount and the share. */
+export function meterList({ rows, fmt = compact }) {
+  return el('table', { class: 'meter-list' },
+    el('thead', {}, el('tr', {}, ['Type', 'Share', 'Tokens', '%'].map((h, i) => el('th', { scope: 'col', class: i >= 2 ? 'num' : null, text: h })))),
+    el('tbody', {}, rows.map((r) => el('tr', { class: `is-plain${r.dim ? ' is-dim' : ''}` },
+      el('th', { scope: 'row' }, el('span', { text: r.label }), r.note ? el('span', { class: 'meter-note', text: r.note }) : null),
+      el('td', { class: 'meter-cell' }, el('span', { class: 'meter-track' }, el('span', { class: 'meter-fill', width: `${Math.max(0, Math.min(100, r.share * 100)).toFixed(2)}%` }))),
+      el('td', { class: 'num', text: fmt(r.value) }),
+      el('td', { class: 'num', text: `${(r.share * 100).toFixed(r.share > 0 && r.share < 0.001 ? 2 : 1)} %` })))));
 }

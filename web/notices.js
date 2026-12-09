@@ -1,18 +1,24 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Notices (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Notices (dd1 Tools Edition - v1.2)
  *     - File Name: notices.js
  *     - Relative Path: web/notices.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/09/2026
+ *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Usage
+ *       notices (the week passing 50, 75, 90 and 100 %, the five-hour limit
+ *       reached) in a group of their own that opens the Usage view; a
+ *       notice's line joins only the parts it has, so one with no run reads
+ *       no "null"; a choice of kinds saved before a group existed turns the
+ *       new group on (notices.groupsKnown).
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
  *       project kept private (private.json in the state folder) raises no
  *       notice in the bell or on the desktop unless it is the project
@@ -33,7 +39,7 @@
  *     - Unread counted against the last time the list was marked read,
  *       kept in this browser
  *     - Kinds shown chosen in the panel: run finished or ended, errors,
- *       failing tests, quiet agents
+ *       failing tests, quiet agents, usage thresholds
  *     - Desktop notices only after the button asks the browser and it says
  *       yes; then new notices are checked every 15 s even while the tab is
  *       hidden, and clicking one brings the page to it
@@ -55,8 +61,22 @@ const KIND = {
   error: { icon: 'warning-octagon', label: 'Error', group: 'errors' },
   'test-failed': { icon: 'flask', label: 'Tests failed', group: 'tests' },
   quiet: { icon: 'hourglass-medium', label: 'Quiet agent', group: 'quiet' },
+  usage: { icon: 'chart-donut', label: 'Usage', group: 'usage' },
 };
-const GROUPS = [['finished', 'Runs finishing'], ['errors', 'Errors'], ['tests', 'Failing tests'], ['quiet', 'Quiet agents']];
+const GROUPS = [['finished', 'Runs finishing'], ['errors', 'Errors'], ['tests', 'Failing tests'], ['quiet', 'Quiet agents'], ['usage', 'Usage thresholds']];
+
+/** The kinds chosen: a choice saved before a group existed keeps it on, since it was never turned off. */
+function chosenGroups() {
+  const saved = JSON.parse(store.get('notices.groups') || 'null');
+  if (!saved) return new Set(GROUPS.map((g) => g[0]));
+  // Choices saved before 1.18.0 knew the first four groups only.
+  const known = new Set(JSON.parse(store.get('notices.groupsKnown') || 'null') || ['finished', 'errors', 'tests', 'quiet']);
+  const out = new Set(saved);
+  for (const [g] of GROUPS) if (!known.has(g)) out.add(g);
+  return out;
+}
+/** A notice's line: its project, its run and how long ago, leaving out what it does not have. */
+export const metaOf = (n, agoText) => [n.projectName || n.project, n.runTitle, agoText].filter(Boolean).join(' · ');
 
 export function createNotices(ctx) {
   let list = [];
@@ -64,7 +84,7 @@ export function createNotices(ctx) {
   let lastFetched = 0;
   let open = false;
   let hiddenTimer = null;
-  const groups = new Set(JSON.parse(store.get('notices.groups') || 'null') || GROUPS.map((g) => g[0]));
+  const groups = chosenGroups();
   const shownKind = (n) => groups.has(KIND[n.kind]?.group || 'errors');
   const notify = () => store.get('notices.desktop') === 'on' && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   // A private project's notices stay out unless it is the project chosen.
@@ -91,6 +111,7 @@ export function createNotices(ctx) {
     open = false;
     $('notices').hidden = true;
     $('bell').setAttribute('aria-expanded', 'false');
+    if (n.kind === 'usage') return ctx.go('usage', { run: ctx.ui?.run || null });
     if (n.project && n.project !== ctx.state()?.project?.slug) ctx.setProject(n.project);
     if ((n.kind === 'error' || n.kind === 'test-failed') && n.event) ctx.go('investigate', { run: n.run, params: { event: n.event } });
     else ctx.go('live', { run: n.run, agent: n.agent || null });
@@ -103,12 +124,13 @@ export function createNotices(ctx) {
         el('span', { class: 'notice-icon' }, icon(KIND[n.kind]?.icon || 'bell')),
         el('span', { class: 'notice-body' },
           el('span', { class: 'notice-text', text: n.text }),
-          el('span', { class: 'notice-meta', text: `${n.projectName || n.project} · ${n.runTitle} · ${ago(n.at)}${n.basis === 'inferred' ? ' · inferred' : ''}`, title: `${when(n.at)}. Known from the ${n.evidence || 'service'}.` }))))) : [el('li', { class: 'empty', text: list.length ? 'No notices of the kinds chosen.' : 'Nothing yet. Notices appear when a run finishes, a call fails, tests fail or an agent goes quiet.' })]);
+          el('span', { class: 'notice-meta', text: `${metaOf(n, ago(n.at))}${n.basis === 'inferred' ? ' · inferred' : ''}`, title: `${when(n.at)}. Known from the ${n.evidence || 'service'}.` }))))) : [el('li', { class: 'empty', text: list.length ? 'No notices of the kinds chosen.' : 'Nothing yet. Notices appear when a run finishes, a call fails, tests fail, an agent goes quiet or the weekly usage passes a threshold.' })]);
     fill($('notices-kinds'), GROUPS.map(([g, label]) => el('label', { class: 'check' },
       el('input', { type: 'checkbox', checked: groups.has(g), onchange: (e) => {
         if (e.target.checked) groups.add(g);
         else groups.delete(g);
         store.set('notices.groups', JSON.stringify([...groups]));
+        store.set('notices.groupsKnown', JSON.stringify(GROUPS.map((x) => x[0])));
         drawPanel();
         drawBell();
       } }), label)));
@@ -133,7 +155,7 @@ export function createNotices(ctx) {
     if (!first && notify()) {
       for (const n of fresh.filter(shown).slice(0, 5)) {
         try {
-          const note = new Notification(`Agent Watch · ${KIND[n.kind]?.label || 'Notice'}`, { body: `${n.text}\n${n.projectName || ''} · ${n.runTitle}`, tag: n.id });
+          const note = new Notification(`Agent Watch · ${KIND[n.kind]?.label || 'Notice'}`, { body: `${n.text}\n${metaOf(n, null)}`, tag: n.id });
           note.onclick = () => {
             window.focus();
             goTo(n);

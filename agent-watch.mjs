@@ -2,18 +2,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.17)
+ *     - Title: Agent Watch (dd1 Tools Edition - v1.18)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.17.2
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.18.0
+ *     - Date: 12/09/2026
+ *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.0, the Usage tab: the weekly allotment watched from the status
+ *       line's readings (pace, projection, the five-hour window, notices at
+ *       50, 75, 90 and 100 %) beside this machine's tokens from every
+ *       transcript, and a Week meter in the masthead; no new command.
  *     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.17.2, token totals: the Agents card's Context and Used, and output
  *       tokens counted once per reply.
@@ -123,7 +128,12 @@
  *       Markdown or JSON report; criteria writes a starter set to edit
  *     - notices: what the service's watchpoints noticed, newest first; the
  *       service watches every project while it runs (--no-watch turns it off,
- *       --quiet-alert sets the minutes before a quiet agent is noticed)
+ *       --quiet-alert sets the minutes before a quiet agent is noticed), and
+ *       the weekly usage passing 50, 75, 90 and 100 %
+ *     - The page's Usage view (#usage): the week's allotment, pace and
+ *       projection from the status line's readings, and the tokens behind it
+ *       from every transcript on the machine, by day, hour, project, model,
+ *       kind and type
  *     - review: a session posts questions, approvals and checks for the
  *       person at the page (review new), waits for the hand-off without
  *       polling (review wait), and reads every answer back, each open
@@ -234,7 +244,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.17.2';
+export const VERSION = '1.18.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'
@@ -267,7 +277,8 @@ const HELP = `
                 hold every word given; field:value narrows (status, workflow,
                 branch, agent, file, test, cmd, commit, error)
     notices     What the watchpoints noticed: runs finishing, errors, failing
-                tests, quiet agents, newest first
+                tests, quiet agents, the weekly usage passing 50, 75, 90 and
+                100 %, newest first
     handoff     A run against its workflow's completion criteria, as a report
     criteria    Where a workflow's criteria are kept; writes a starter set to
                 edit when there is none
@@ -306,6 +317,10 @@ const HELP = `
     --session <id>          review new: the asking session (default: this
                             Claude Code session, from CLAUDE_CODE_SESSION_ID)
     --help, --version
+
+  The page's Usage view (http://127.0.0.1:4300/#usage) watches the weekly
+  allotment from the status line's readings (~/.claude/state/usage) and counts
+  this machine's tokens from every transcript; the masthead's Week meter opens it.
 `;
 
 function parseArgs(argv) {

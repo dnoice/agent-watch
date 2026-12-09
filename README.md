@@ -1,17 +1,21 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (dd1 Tools Edition - v1.17)
+    - Title: Agent Watch Readme (dd1 Tools Edition - v1.18)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.17.2
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.18.0
+    - Date: 12/09/2026
+    - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Usage
+      tab: a section of its own after Reviews, the tab and the Week meter in
+      The page, where its figures come from, the usage notices, the token
+      index and usage.json in State, its limits, the new files and the tests.
     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Context and Used:
       both figures on the Agents card and where they come from, output
       tokens counted once per reply, and the tests.
@@ -132,6 +136,10 @@ the same way.
 A session that needs decisions from you can ask for them in a review: questions, approvals and
 checks you answer on the page when you are back, which the session then reads.
 
+The Usage view watches the weekly usage allotment: how much of it the week has used, whether that
+runs ahead of an even week, where it lands at the reset, and the tokens behind it on this
+machine, by day, hour, project, model and kind.
+
 It reads what Claude Code already writes to disk and changes none of it. What it writes stays in
 its own state folder, and it listens on 127.0.0.1 only.
 
@@ -228,7 +236,9 @@ well. It still listens on 127.0.0.1 only.
   the name over its line, Claude Code ▸ workflows with the logo's arrowheads between the words,
   fitted to the name's width; the project, chosen from the masthead; then, on the right, the
   service's state (Live with a beating green dot and the time of the last answer, red as Not
-  answering when it stops), the CPU and memory meters, the notices bell, and the theme switch
+  answering when it stops), the CPU and memory meters, the Week meter (the weekly allotment's
+  percentage, gold, then amber from 75 % and red from 90 %; it opens the Usage view), the
+  notices bell, and the theme switch
   between Parchment and Sentinel. The header and the view tabs stay at the top together as the
   page scrolls, except on a phone. While a review waits on you, a gold pill beside the project
   says how many do and opens them.
@@ -394,6 +404,8 @@ look closer at one run follow in a quieter group:
   `error`. Each result shows the lines that matched. Choosing a run opens it in Live, older ones
   included.
 
+- **Usage**: the weekly allotment and the tokens behind it; see [Usage](#usage).
+
 The page polls every 2.5 seconds while it is visible and stops while its tab is hidden.
 
 ## Workflow detail
@@ -461,6 +473,11 @@ page's poll.
 | Test ports | `netstat -ano` on Windows; on Linux `ss -ltnp`, or `/proc/net/tcp` and `tcp6` where `ss` is not installed. Filtered to the run's own port range, on loopback or every address |
 | Test logs | The newest `.log` files in the run's scratch folder, the last 32 KB of each |
 | The machine | Node's `os` module: CPU from the cores' times, free and total memory |
+| The weekly and five-hour percentages | `~/.claude/state/usage/rate-limits.jsonl`, one line per change written by the status line from what Claude Code hands it (`rate_limits.seven_day` and `five_hour`); a window's figure is the highest reading in it, since usage only grows within a window and a lower one is a stale payload |
+| The week's end | `~/.claude/statusline-week-reset` while it lies ahead (set by hand), else the newest reading's reset, else a known reset rolled forward by whole weeks (estimated), else Monday 12:00 AM (assumed); it starts at the previous reset a reading carried |
+| Usage tokens by hour | Every transcript under `~/.claude/projects` (sessions, subagents, workflow agents; never a journal), each reply once by its message id (or request id) across every file, the oldest file first, so a copy in a resumed or forked session counts to the original |
+| Project names in Usage | The folder its sessions ran in (the first `cwd` in a transcript's first 64 KB); in the clients lane, a segment named `_clients` or `clients`, only the next segment, its code |
+| Tokens per 1 % | The tokens between the week's start (or its first reading) and its newest reading, over the points the percentage moved; shown once it moved 2 points |
 
 Transcripts are read incrementally: each poll reads only the bytes written since the last one,
 so a 100 MB session transcript costs one scan when the service starts and a few kilobytes after
@@ -494,8 +511,8 @@ Counts keep attempts apart from outcomes:
   A `git commit -q`, or output cut short before that line, stays tried and unconfirmed.
 - **Test runs**: a test command is a known runner (`npm test`, `pytest`, `node --test` and the
   like), a script named for tests (`test_x.py`, `x.test.mjs`), or a script run from a `tests/`
-  or `test/` folder. Its output is read for the outcome by narrow adapters: the
-  house suites (`  ok   name`, ` FAIL  name`, `<n> passed, <m> failed`), TAP and node:test,
+  or `test/` folder. Its output is read for the outcome by narrow adapters: the house suites (an
+  indented `ok` or `FAIL` line per check, then `<n> passed, <m> failed`), TAP and node:test,
   pytest, Jest and Vitest, and Mocha. Output none of them recognises is counted as unread, not
   as passed.
 - **Tokens**: a finished run's record gives total tokens (each agent's context at its last turn,
@@ -536,7 +553,9 @@ whether or not a page is open, and raises a notice when:
 - a tool call comes back as an error;
 - a test run's output reports failures;
 - an agent has written nothing for 10 minutes (`--quiet-alert` changes it; 0 turns it off), a
-  notice inferred from inactivity and said to be.
+  notice inferred from inactivity and said to be;
+- the weekly usage passes 50, 75, 90 or 100 %, or the five-hour limit is reached; these open the
+  Usage view, and each comes once a week (once a window for the five-hour one).
 
 The first look only learns where things stand, so starting the service raises nothing about the
 past, and each notice comes once. The bell in the header counts the unread; its panel lists them,
@@ -609,6 +628,51 @@ The review's format, an example, and how a session waits and reads the answers b
 [the review skill](skills/agent-watch-review/SKILL.md). Copied into a Claude Code skills folder
 (`~/.claude/skills/agent-watch-review/`), it teaches every session on the machine to ask this way.
 
+## Usage
+
+The Usage tab, after Reviews (`#usage` is its address), watches the weekly usage allotment. Its
+percentage is the status line's: Claude Code hands the status line the account's rate limits
+each time it draws it, and `statusline-command.sh` (1.12.0 on, outside this repository) keeps a
+line in `~/.claude/state/usage/rate-limits.jsonl` each time a value changes. Those readings
+cover every Claude surface on the account. The tokens beside them are this machine's, from every
+Claude Code transcript, each reply counted once.
+
+- **The status row**: when the week ends and how that is known, the last reading, the measure
+  (all tokens, without cache reads, or output; the charts and lists follow it), and how far the
+  transcripts have been read. **Back to this week** returns from an earlier one.
+- **This week's allotment**: a gauge of the week's highest reading, its level in words beside the
+  colour (within the allotment, high from 75 %, critical from 90 %, spent at 100 %), the even-pace
+  mark and the projection, the countdown to the reset and the time each threshold was crossed.
+- **Pace and projection**: pace against an even week (within 2 points is on pace), where the
+  last 24 hours' rate lands at the reset (the week's average when the readings are younger) and
+  when it would run out, the allowance a day to land on 100 %, today's share since midnight,
+  and tokens per 1 % once the percentage has moved 2 points.
+- **The five-hour window**: the short limit's reading, its countdown and where its rate lands,
+  and each window of the week by its highest reading.
+- **How the week is going**: the weekly percentage against an even week, the projection dashed,
+  the 90 % line, and under it the tokens per hour on the same time axis.
+- **Tokens per day, by model**, and **hour by day**: a heatmap of the week, or of the last four
+  whole weeks as an average week, in five steps of one blue set at the quantiles of the hours
+  with tokens. Below 560 px of card it turns to a column per day.
+- **By project, by model, by kind, by token type**: the week's tokens split each way. A model
+  keeps its colour week to week; a project in the clients lane shows as `client <code>` and
+  nothing more of its path; projects in `private.json` fold into one row, `Private projects (n)`.
+- **Earlier weeks**: the highest reading and the tokens of each week the index holds, up to
+  twelve; a column or a row opens that week.
+
+Each figure carries its basis on a chip: **observed** (read from a reading or a transcript),
+**estimated** (worked out from them, written with ≈) or **assumed** (no reading says, such as
+0 % after a reset before a session draws its status line). When the week reaches 100 % a banner
+says so and who stands in until the reset; the sentence is `usage.json`'s `standby` (see
+[State](#state)). **How to read this**, at the foot, says the same in full.
+
+The transcripts are read once in the background, 5 seconds after the service starts (a few
+minutes for some gigabytes, with a pause after each megabyte), and kept as an index in the state
+folder; after that only the bytes each file gained are read, at most every 15 seconds, with the
+watchpoints' look or the open view's poll. The index keeps 84 days of hourly totals by project,
+kind and model, and a hash of each reply's id to count it once across copies: no message, prompt
+or path is kept.
+
 ## The archive
 
 The service keeps an index of every run of each project it shows, in
@@ -655,7 +719,9 @@ The state folder is `%LOCALAPPDATA%\agent-watch` on Windows and `~/.local/state/
 elsewhere. It holds `state.json` (the background service's process id, port and stop token),
 `agent-watch.log` (its output), `archive/` (the index of every run, one file per project),
 `notices.json` (the last 200 notices), `criteria/` (completion criteria, one file per
-workflow) and `reviews/` (one file per review). Nothing is written in the checkout. The desktop
+workflow), `reviews/` (one file per review) and `usage/index.json` (the Usage view's token
+index: hourly totals and reply-id hashes, rebuilt from the transcripts if it is removed).
+Nothing is written in the checkout. The desktop
 app's log and records are read where the app keeps them and never copied, so following it adds
 no file here.
 
@@ -666,6 +732,15 @@ the project menu, and chosen there they show as any other. It is read again when
 
 ```json
 { "projects": ["E--client-project"] }
+```
+
+`usage.json` in the same folder, also read and never written, is optional. `standby` is the
+sentence the Usage view shows at 100 % (without it, "Gemini stands in until the reset."), and
+`clientRoots`, when given, names the folders whose next segment is a client's code, in place of
+the `_clients` and `clients` rule:
+
+```json
+{ "standby": "Gemini stands in until the reset.", "clientRoots": ["C:/dev/_clients"] }
 ```
 
 `AGENT_WATCH_STATE` moves the folder. `AGENT_WATCH_INDEX_PAUSE` (milliseconds between runs, 60
@@ -691,6 +766,13 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
   carries a chat's title (the app's window says only Claude), so a chat shows none.
 - The desktop app's Code sessions keep no registry entry: open and working are read from the app
   running and the transcript, not from a process.
+- Usage: desktop chats and cloud sessions count toward the weekly percentage but leave no
+  transcript here, and Claude Code's small helper calls (titles and the like, on a Haiku model)
+  write no reply to one, so the token figures cover this machine's Claude Code only and tokens
+  per 1 % is an estimate. Readings come only while a terminal session draws its status line,
+  and the five-hour one only when Claude Code sends it. The index keeps 84 days, so earlier
+  weeks reach back twelve weeks at most. Days are local days made from whole hours, so in a
+  time zone with a half-hour offset a reply lands in the neighbouring local hour.
 - A session started before Claude Code kept its registry is seen only through its transcript, as
   closed. Cost and lines changed are the last record Claude Code wrote, which it writes now and
   then rather than live, so they can trail the work; a resumed session counts from the resume.
@@ -700,6 +782,7 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | File | What it is |
 | ---- | ---------- |
 | `agent-watch.mjs` | The command line: serve, start, stop, status, sessions, projects, index, runs, search, notices, handoff, criteria, review |
+| `lib/usage.mjs` | The Usage view's service side: the status line's readings, the week and its basis, pace and projection, the token index over every transcript, the views built from them and the usage notices |
 | `lib/reviews.mjs` | Reviews: validation, the file per review written whole under a lock, answers, the hand-off with its defaults, close, the list, the wait, and the answers read back |
 | `lib/collect.mjs` | Assembles runs, agents, git, ports, logs and the machine into one state |
 | `lib/workflow-detail.mjs` | An agent's tokens as Claude Code counts them, its prompt and result, and a run's script, read on demand |
@@ -720,8 +803,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/insights.mjs` | The run in focus as series to chart, and the project's runs as trends |
 | `lib/sessions.mjs` | Every Claude on the machine: the registry, the process check, the desktop app's Code sessions and chats, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
 | `lib/desktop.mjs` | The Claude desktop app: where it keeps its log and data, its log read as bridge events (never their words), its chats' folders and projects, and its Code sessions' records |
-| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review writes behind their guard |
-| `web/` | The page: `index.html`, `app.css`, the tab icons `favicon.ico` and `favicon-16.png` to `favicon-256.png` (each exported from the drawing in `favicon-sizes.svg` made for its size), `favicon.svg` (the scalable icon, made from the logo's master), the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), and `shots.js` (a picture opened in its row) |
+| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/usage`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review writes behind their guard |
+| `web/` | The page: `index.html`, `app.css`, the tab icons `favicon.ico` and `favicon-16.png` to `favicon-256.png` (each exported from the drawing in `favicon-sizes.svg` made for its size), `favicon.svg` (the scalable icon, made from the logo's master), the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), `shots.js` (a picture opened in its row), and `usage.js` (the Usage view) with `usage-model.js` (measures, levels, bins and texts, tested in Node) |
 | `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
@@ -745,9 +828,12 @@ and timing out, every exit code of the `review` command, the API and its write g
 Reviews view drawn into a small DOM of the suite's own and answered against a running service),
 workflow detail (model names, Context as Claude Code counts it, Used with each reply counted once,
 failed agents, phase counts, the agent, script and picture routes with their refusals, and the
-Agents card drawn in a small DOM),
-the server's guards and the command line. It prints one line per check and ends with
-`<n> passed, <m> failed`.
+Agents card drawn in a small DOM), the Usage view (from an invented `~/.claude` of its own: the
+reading line, the week's end and start in each basis, pace, rate and projection, the token
+index with its copies, kinds, sums, resume and rebuild, client codes and private projects,
+tokens per 1 %, earlier weeks, the five-hour window, the notices, `/api/usage`, the page's
+model, the charts' geometry and the grid), the server's guards and the command line. It prints
+one line per check and ends with `<n> passed, <m> failed`.
 
 ## License
 

@@ -1,17 +1,24 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (dd1 Tools Edition - v1.16)
+    - Title: Agent Watch Styles (dd1 Tools Edition - v1.17)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.16.1
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.17.0
+    - Date: 12/09/2026
+    - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Usage tab: its grid of named areas at four widths (and a 3200 px
+      column from 3000 px for this view only), the gauge, pace tiles,
+      five-hour meter, banners and basis chips; the heatmap's ramp
+      (--heat-1 to --heat-5, validated in both themes), the model slots
+      .c-s1 to .c-s4, dashed and reference lines; the masthead's Week
+      meter with its critical step.
     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Agents card's note on Context and Used, under its head.
     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -78,6 +85,9 @@
      and a table view. Kinds take them in this order, which is the order validated. */
   --k-say: #2a78d6; --k-tool: #eb6834; --k-read: #1baf7a; --k-edit: #eda100; --k-test: #e87ba4; --k-commit: #008300;
   --v1: #2a78d6; --v2: #eb6834;
+  /* The Usage tab's hour-by-day heatmap: one hue, light to dark, checked against this theme's
+     chart surface (#FAF7F2) with the dataviz validator; zero hours draw --bg-alt. */
+  --heat-1: #6aabf1; --heat-2: #338ced; --heat-3: #2370cd; --heat-4: #1757ac; --heat-5: #0e3d7e;
 }
 [data-theme="sentinel"] {
   color-scheme: dark;
@@ -97,6 +107,8 @@
   /* The same six slots, dark steps, checked against this theme's card (#151A22): all pass. */
   --k-say: #3987e5; --k-tool: #d95926; --k-read: #199e70; --k-edit: #c98500; --k-test: #d55181; --k-commit: #0ca30c;
   --v1: #3987e5; --v2: #d95926;
+  /* The heatmap's ramp, near the surface to bright, checked against #141820. */
+  --heat-1: #0f4a96; --heat-2: #1b64be; --heat-3: #257de0; --heat-4: #519ced; --heat-5: #84b9f3;
 }
 
 * { box-sizing: border-box; }
@@ -217,7 +229,12 @@ button { font: inherit; }
 .meter .bar { width: 64px; height: 6px; border-radius: var(--r-full); background: var(--head-field); overflow: hidden; border: 1px solid var(--head-line); }
 .meter .bar span { display: block; height: 100%; width: 0; background: var(--head-gold); transition: width 0.6s var(--ease); }
 .meter .bar span.is-high { background: var(--head-high); }
-.meter-value { color: var(--head-text); min-width: 3.4em; }
+.meter .bar span.is-critical { background: var(--down); }
+/* The Week meter is a button that opens the Usage view, dressed as the meters beside it. */
+.usage-meter { background: none; border: 0; padding: 0; margin: 0; color: var(--head-sub); font: inherit; text-align: left; cursor: pointer; }
+.usage-meter:hover .meter-label { color: var(--head-gold); }
+.usage-meter:focus-visible { outline: 2px solid var(--head-gold); outline-offset: 4px; border-radius: var(--r-sm); }
+.meter-value { color: var(--head-text); min-width: 3.4em; white-space: nowrap; }
 .top-rule { align-self: stretch; width: 1px; margin: 2px 0; background: var(--head-line); }
 .icon-btn {
   display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md);
@@ -254,8 +271,15 @@ button { font: inherit; }
 /* Every view but Live is one column. Two classes, so it outranks .page's two-column grid,
    which comes later in this file; with one class each view sat in the left column only. */
 .page.page-one { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
-@media (max-width: 1280px) { .views-run { display: none; } }
-@media (max-width: 1100px) { .top-inner { flex-wrap: wrap; row-gap: 12px; } .top-right { margin-left: 0; } }
+/* Twelve tabs: a little less room between them below 1600 px, and no run name beside them below
+   1440 px, so every tab shows at 1280 px without scrolling. */
+@media (max-width: 1599px) { .views-tabs button, .views-tools button { padding-left: 8px; padding-right: 8px; } .views-tools { margin-left: 8px; padding-left: 8px; } }
+@media (max-width: 1440px) { .views-run { display: none; } }
+/* The Week meter makes the machine's group a meter longer: between 1241 and 1440 px its bars and
+   gaps tighten, so the project's name keeps its room. */
+@media (min-width: 1241px) and (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
+/* The machine's group wraps under the brand at 1240 px (1100 before the Week meter joined it). */
+@media (max-width: 1240px) { .top-inner { flex-wrap: wrap; row-gap: 12px; } .top-right { margin-left: 0; } }
 /* A phone: the project under the name, and the machine's group wrapping onto rows of its own, so
    nothing in the masthead runs past the window's edge. */
 @media (max-width: 600px) {
@@ -766,6 +790,8 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 .c-edit { --c: var(--k-edit); } .c-test { --c: var(--k-test); } .c-commit { --c: var(--k-commit); }
 .c-v1 { --c: var(--v1); } .c-v2 { --c: var(--v2); }
 .c-ok { --c: var(--ok); } .c-bad { --c: var(--bad); } .c-open { --c: var(--fg-subtle); }
+/* Models in the Usage tab: the first four the index saw take the first four slots, in order. */
+.c-s1 { --c: var(--k-say); } .c-s2 { --c: var(--k-tool); } .c-s3 { --c: var(--k-read); } .c-s4 { --c: var(--k-edit); }
 .seg { display: inline-flex; gap: 2px; padding: 2px; margin: 0 0 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); }
 .seg button {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: var(--r-sm);
@@ -798,6 +824,7 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 .viz-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.6875rem; color: var(--fg-muted); }
 .viz-key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
 .viz-key.is-line { width: 14px; height: 3px; border-radius: 2px; }
+.viz-key.is-dash { width: 14px; height: 0; border-top: 2px dashed var(--c); background: none; border-radius: 0; }
 .viz-key.is-dot { width: 8px; height: 8px; border-radius: 50%; }
 .viz-dot { fill: var(--c); stroke: var(--bg-surface); stroke-width: 2; }
 .viz-body { min-width: 0; }
@@ -1149,3 +1176,193 @@ tbody tr.wf-more:hover { background: transparent; }
 .ev-shot.is-full { max-height: 80vh; overflow: auto; }
 .ev-shot.is-full img { max-width: none; max-height: none; cursor: zoom-out; }
 .ev.has-shot { cursor: pointer; }
+
+/* ---------- the Usage tab ---------- */
+
+/* The column widens to 3200 px from 3000 px for this view only, the masthead with it. */
+@media (min-width: 3000px) { :root[data-view="usage"] { --page-max: 3200px; } }
+.us-page { align-content: start; }
+.viz-line.is-dashed { stroke-dasharray: 4 4; }
+.viz-line.is-thin { stroke-width: 1; }
+.viz-ref { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; shape-rendering: crispEdges; }
+.viz-ref-label, .viz-now-label { fill: var(--fg-subtle); font: 500 10px var(--font-mono); }
+.viz-now { stroke: var(--fg-muted); stroke-width: 1; stroke-dasharray: 2 2; shape-rendering: crispEdges; }
+.viz-end-label { fill: var(--fg); font: 600 11px var(--font-mono); paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; stroke-linejoin: round; }
+.viz-heat-0 { fill: var(--bg-alt); } .viz-heat-1 { fill: var(--heat-1); } .viz-heat-2 { fill: var(--heat-2); }
+.viz-heat-3 { fill: var(--heat-3); } .viz-heat-4 { fill: var(--heat-4); } .viz-heat-5 { fill: var(--heat-5); }
+.viz-heat rect.is-now { stroke: var(--fg); stroke-width: 2; }
+.viz-heat rect.is-active { stroke: var(--brand); stroke-width: 2; }
+.viz-heat-key.viz-heat-0 { background: var(--bg-alt); box-shadow: inset 0 0 0 1px var(--border-muted); }
+.viz-heat-key.viz-heat-1 { background: var(--heat-1); } .viz-heat-key.viz-heat-2 { background: var(--heat-2); }
+.viz-heat-key.viz-heat-3 { background: var(--heat-3); } .viz-heat-key.viz-heat-4 { background: var(--heat-4); }
+.viz-heat-key.viz-heat-5 { background: var(--heat-5); }
+
+/* The status row: the week's end and the last reading, then the measure and the transcripts. */
+.us-status { display: flex; flex-direction: column; gap: 10px; }
+.us-status-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+.us-status-top h3 { display: flex; align-items: center; gap: 8px; font: 600 1.15rem/1.1 var(--font-heading); }
+.us-status-top h3 i { color: var(--brand); font-size: 18px; }
+.us-line { margin: 0; flex: 1 1 420px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--fg-muted); font-size: 0.8125rem; }
+.us-ends { display: inline-flex; align-items: center; gap: 6px; }
+.us-ends i { color: var(--brand); font-size: 15px; }
+.us-ends b { color: var(--fg); font-weight: 600; }
+.us-dot { color: var(--fg-subtle); }
+.us-back { margin-left: auto; }
+.us-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.us-control-label { font: 600 0.625rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-subtle); }
+.us-controls .seg { margin: 0; }
+.us-scan { margin: 0 0 0 auto; display: inline-flex; align-items: center; gap: 8px; color: var(--fg-muted); font-size: 0.75rem; }
+.us-scan i { color: var(--fg-subtle); }
+.us-scan-bar { flex: none; width: 160px; height: 6px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
+.us-scan-bar span { display: block; height: 100%; background: var(--v1); }
+/* A phone: the status line's parts one under another, with no separator left at a line's start. */
+@media (max-width: 600px) {
+  .us-line { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .us-dot { display: none; }
+  .us-scan { margin-left: 0; }
+}
+.us-alert { display: flex; flex-direction: column; gap: 6px; }
+.us-alert:empty, .us-banners:empty, #us-how:empty { display: none; }
+.us-alert .why.is-warn { margin: 0; }
+/* A basis chip: observed solid, estimated dashed, assumed dotted, the source on hover. */
+.us-basis {
+  display: inline-flex; align-items: center; flex: none; padding: 0 6px; border-radius: var(--r-full); border: 1px solid var(--border);
+  font: 500 0.625rem/1.6 var(--font-mono); letter-spacing: 0.03em; text-transform: none; color: var(--fg-muted); cursor: help; white-space: nowrap;
+}
+.us-basis.is-estimated { border-style: dashed; }
+.us-basis.is-assumed { border-style: dotted; color: var(--fg-subtle); }
+
+/* The spent banner, and the smaller one for the five-hour limit. */
+.us-banners { display: flex; flex-direction: column; gap: 10px; }
+.us-banner {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-lg);
+  border: 1px solid var(--border-muted); border-left: 4px solid var(--bad); background: var(--bad-muted); color: var(--fg);
+}
+.us-banner i { flex: none; font-size: 24px; color: var(--bad); }
+.us-banner p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.us-banner.is-five { border-left-color: var(--bad); background: var(--bg-card); }
+
+/* The grid: named areas, equal tracks and equal gaps, from one column to four. */
+.us-grid {
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch;
+  grid-template-areas: "gauge" "five" "pace" "burn" "daily" "heat" "proj" "model" "kind" "type" "weeks";
+  transition: opacity 0.2s;
+}
+.us-grid.is-stale { opacity: 0.55; }
+.us-a-gauge { grid-area: gauge; } .us-a-pace { grid-area: pace; } .us-a-five { grid-area: five; }
+.us-a-burn { grid-area: burn; } .us-a-daily { grid-area: daily; } .us-a-heat { grid-area: heat; }
+.us-a-proj { grid-area: proj; } .us-a-model { grid-area: model; } .us-a-kind { grid-area: kind; }
+.us-a-type { grid-area: type; } .us-a-weeks { grid-area: weeks; }
+@media (min-width: 1100px) {
+  .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "gauge five" "pace pace" "burn burn" "daily heat" "proj model" "kind type" "weeks weeks"; }
+}
+@media (min-width: 1800px) {
+  .us-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "gauge pace five" "burn burn burn" "daily daily heat" "proj model kind" "type weeks weeks"; }
+}
+@media (min-width: 3000px) {
+  .us-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "gauge pace pace five" "burn burn burn burn" "daily daily heat heat" "proj model kind type" "weeks weeks weeks weeks"; }
+}
+/* Every card in the grid wears the page's card, charts included. */
+.us-grid > .us-card { background: var(--bg-card); border: 1px solid var(--border-muted); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px 12px; }
+.us-card .viz-title { display: flex; align-items: center; gap: 7px; font-size: 1.0625rem; }
+.us-card .viz-title i { color: var(--brand); font-size: 17px; }
+.us-card .viz-head { margin-bottom: 10px; }
+/* A chart inside a card: under a rule, with no card of its own. */
+.us-card .us-inner { margin: 12px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--border-muted); border-radius: 0; background: none; }
+.us-card .us-inner .viz-title { font-size: 0.9375rem; }
+
+/* The week gauge: the dial with its figure laid over it, the countdown and thresholds beside
+   it from 560 px of card, under it below that. */
+.us-gauge-card { container-type: inline-size; }
+.us-gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+@container (min-width: 560px) { .us-gauge-wrap { flex-direction: row; justify-content: center; gap: 28px; } .us-gauge-text { align-items: flex-start; text-align: left; } }
+.us-dial { position: relative; flex: none; max-width: 100%; }
+.us-dial svg { display: block; max-width: 100%; height: auto; }
+.us-dial-centre { position: absolute; left: 0; right: 0; transform: translateY(-58%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; pointer-events: none; }
+.us-dial-centre .us-basis { pointer-events: auto; }
+.us-figure { font: 600 1em/1 var(--font-body); color: var(--fg); letter-spacing: -0.02em; font-variant-numeric: proportional-nums; }
+.us-figure-cap { font-size: 12px; color: var(--fg-muted); }
+.us-figure-at { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--font-mono); color: var(--fg-subtle); }
+.us-arc-track { fill: none; stroke: var(--bg-tag); }
+.us-arc-fill { fill: none; stroke: var(--fg-subtle); transition: d 0.4s var(--ease); }
+.us-arc-proj { fill: none; stroke: var(--fg-subtle); stroke-width: 2; stroke-dasharray: 4 4; }
+.us-arc-dot { fill: var(--fg-subtle); stroke: var(--bg-card); stroke-width: 2; }
+.us-gauge.is-ok .us-arc-track { stroke: var(--ok-muted); }
+.us-gauge.is-critical .us-arc-track, .us-gauge.is-spent .us-arc-track { stroke: var(--bad-muted); }
+.us-gauge.is-ok .us-arc-fill, .us-gauge.is-ok .us-arc-proj { stroke: var(--ok); }
+.us-gauge.is-high .us-arc-fill, .us-gauge.is-high .us-arc-proj { stroke: var(--warn); }
+.us-gauge.is-critical .us-arc-fill, .us-gauge.is-critical .us-arc-proj,
+.us-gauge.is-spent .us-arc-fill, .us-gauge.is-spent .us-arc-proj { stroke: var(--bad); }
+.us-gauge.is-ok .us-arc-dot { fill: var(--ok); } .us-gauge.is-high .us-arc-dot { fill: var(--warn); }
+.us-gauge.is-critical .us-arc-dot, .us-gauge.is-spent .us-arc-dot { fill: var(--bad); }
+.us-notch { stroke: var(--fg-subtle); stroke-width: 1; }
+.us-even { stroke: var(--fg); stroke-width: 2; }
+.us-even-label { fill: var(--fg-muted); font: 500 10px var(--font-mono); }
+.us-gauge-text { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+.us-gauge-text .empty { max-width: 46ch; margin: 4px 0 0; }
+.us-countdown { margin: 0; color: var(--fg-muted); font-size: 0.875rem; }
+.us-countdown b { color: var(--fg); font: 600 1.125rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.us-reset { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 500 0.8125rem var(--font-mono); color: var(--fg); }
+.us-thresholds-row { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: inherit; gap: 4px 10px; }
+.us-thresholds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 0.75rem var(--font-mono); color: var(--fg-subtle); }
+.us-thresholds li.is-crossed { color: var(--fg); }
+.us-thresholds li:not(.is-crossed) b { font-weight: 500; }
+
+/* Pace tiles: two across, three from 520 px of card, six in a row where pace has a row to itself. */
+.us-pace-card { container-type: inline-size; }
+.us-pace-card .kpis { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 520px) { .us-pace-card .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) and (max-width: 1799px) { .us-pace-card .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.us-kpi { min-width: 0; }
+.us-kpi .kpi-value { font-size: 1.25rem; overflow-wrap: anywhere; }
+.us-kpi .kpi-value.is-words { font-size: 1rem; line-height: 1.3; }
+.us-kpi-foot { margin-top: auto; padding-top: 4px; display: flex; }
+
+/* The five-hour window: its figure, a meter in the level's colour, the countdown. */
+.us-five-figure { margin: 0 0 8px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
+.us-five-figure b { font: 600 1.75rem/1 var(--font-body); color: var(--fg); }
+.us-level { font: 600 0.6875rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.us-level.is-ok { color: var(--ok); } .us-level.is-high { color: var(--warn); }
+.us-level.is-critical, .us-level.is-spent { color: var(--bad); }
+.us-meter { height: 10px; margin: 0 0 10px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
+.us-meter span { display: block; height: 100%; border-radius: var(--r-full); background: var(--fg-subtle); }
+.us-meter.is-ok { background: var(--ok-muted); } .us-meter.is-ok span { background: var(--ok); }
+.us-meter.is-high span { background: var(--warn); }
+.us-meter.is-critical, .us-meter.is-spent { background: var(--bad-muted); }
+.us-meter.is-critical span, .us-meter.is-spent span { background: var(--bad); }
+.us-five-line { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--fg-muted); font-size: 0.8125rem; }
+.us-five-line b { color: var(--fg); font: 600 0.875rem var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* The burn chart's second plot, tokens per hour, under the first on the same x scale. */
+.us-burn-sub { margin: 6px 0 0 46px; font: 600 0.625rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); }
+.us-heat { overflow-x: auto; }
+.us-heat-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 8px; }
+.us-heat-controls .seg { margin: 0; }
+.us-heat-legend { margin: 0; }
+
+/* Token types as meters: a bar of each type's share on a track, the amount and the share. */
+.meter-list { width: 100%; border-collapse: collapse; }
+.meter-list thead th { padding: 4px 10px 6px; font: 600 0.625rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-subtle); text-align: left; border-bottom: 1px solid var(--border-muted); }
+.meter-list thead th.num { text-align: right; }
+.meter-list th[scope="row"] { display: flex; flex-direction: column; gap: 1px; }
+.meter-list td { padding: 6px 10px; border-bottom: 1px solid var(--border-muted); font: 500 0.75rem var(--font-mono); color: var(--fg-body); }
+.meter-list td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meter-list .meter-cell { width: 40%; }
+.meter-track { display: block; height: 6px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
+.meter-fill { display: block; height: 100%; border-radius: var(--r-full); background: var(--v1); }
+.meter-note { font-size: 0.625rem; color: var(--fg-subtle); }
+.meter-list tr.is-dim th, .meter-list tr.is-dim td { color: var(--fg-subtle); }
+.meter-list tr.is-dim .meter-fill { background: var(--fg-subtle); }
+
+/* Earlier weeks: two charts and the table side by side on a wide card, charts over the table on
+   a middling one, all stacked on a narrow one. */
+.us-weeks-card { container-type: inline-size; }
+.us-weeks { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@container (min-width: 900px) { .us-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .us-weeks-table { grid-column: 1 / -1; } }
+@container (min-width: 1800px) { .us-weeks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); } .us-weeks-table { grid-column: auto; } }
+.us-card .us-weeks .us-inner { margin: 0; padding: 0; border-top: 0; }
+.us-week-link { padding: 0; border: 0; background: none; color: var(--brand); font: 500 0.75rem var(--font-body); text-align: left; cursor: pointer; }
+.us-week-link:hover { text-decoration: underline; }
+.us-weeks-table tr.is-shown th, .us-weeks-table tr.is-shown td { background: var(--brand-muted); }
+/* A narrow card scrolls the table sideways rather than folding each date onto three lines. */
+.us-weeks-table th, .us-weeks-table td { white-space: nowrap; }

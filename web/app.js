@@ -1,18 +1,24 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.16)
+ *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.17)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.16.1
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.17.0
+ *     - Date: 12/09/2026
+ *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       Usage view joins the views (#view=usage, and #usage as its short
+ *       address); the masthead's Week meter follows every state answer and
+ *       opens it; the page carries the view's name (data-view) so a view
+ *       can widen the column; #theme=parchment or sentinel in the address
+ *       shows that theme without keeping it, for screenshots.
  *     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Agent card's out tokens say each reply is counted once.
  *     - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -45,7 +51,8 @@
  *       page's one clock
  *     - The address holds the project, the view and the run:
  *       #project=<slug>, #view=archive, #run=wf_...; the Sessions view adds
- *       the session, lane and scope; a review is #reviews/<id>
+ *       the session, lane and scope; a review is #reviews/<id>; #usage is
+ *       the Usage view
  *     - A project chosen is pinned: the page never moves to another by
  *       itself; Follow activity is the one choice that moves
  *     - Dates month/day/year, times on the 12-hour clock
@@ -77,6 +84,8 @@ import { createReviewsView } from './reviews.js';
 import { routeOf } from './reviews-model.js';
 import { createWorkflowView } from './workflow.js';
 import { createShots } from './shots.js';
+import { createUsageView } from './usage.js';
+import { resetText, clockText } from './usage-model.js';
 
 const POLL_MS = 2500;
 /** The project menu's first choice, and its value in the address and the store. */
@@ -106,8 +115,13 @@ const ui = {
 function readHash() {
   // A review's own address, #reviews/<id>, as the review command prints it.
   const review = routeOf(location.hash);
-  const p = review ? new URLSearchParams(review.id ? { view: 'reviews', review: review.id } : { view: 'reviews' }) : new URLSearchParams(location.hash.slice(1));
+  // #usage is the Usage view's short address, as #reviews is the Reviews view's.
+  const short = /^#usage(?:&|$)/.test(location.hash) ? `view=usage${location.hash.slice(6)}` : null;
+  const p = review ? new URLSearchParams(review.id ? { view: 'reviews', review: review.id } : { view: 'reviews' }) : new URLSearchParams(short ?? location.hash.slice(1));
   ui.params = p;
+  // A theme named in the address is shown, not kept: a screenshot can ask for either.
+  const theme = p.get('theme');
+  if (theme === 'parchment' || theme === 'sentinel') applyTheme(theme);
   const pj = p.get('project');
   if (pj === FOLLOW) ui.follow = true;
   else if (pj && SLUG.test(pj)) {
@@ -277,10 +291,34 @@ function drawHeader(s) {
   $('mem').textContent = `${gb(m.memFree)} free`;
   $('mem-bar').style.width = `${pct}%`;
   $('mem-bar').classList.toggle('is-high', pct >= 85);
+  drawUsageMeter(s.usage);
   const run = s.runs.find((r) => r.id === s.focus);
   $('views-run').textContent = run ? run.title : '';
   $('views-run').title = run ? `${run.id}, ${run.status}` : '';
 }
+
+/** The masthead's Week meter: the weekly percentage from the status line's newest reading. */
+function drawUsageMeter(u) {
+  const w = u?.week;
+  const bar = $('usage-bar');
+  const meter = $('usage-meter');
+  if (!w || w.pct === null || w.pct === undefined) {
+    $('usage-value').textContent = '-';
+    bar.style.width = '0%';
+    bar.classList.remove('is-high', 'is-critical');
+    meter.title = `${u?.empty === 'no-limits' ? 'Claude Code sent no usage limits yet.' : 'No usage reading yet.'} Open Usage.`;
+    return;
+  }
+  const pct = Math.max(0, Math.min(100, w.pct));
+  $('usage-value').textContent = `${Math.floor(w.pct)}%`;
+  bar.style.width = `${pct}%`;
+  bar.classList.toggle('is-high', w.pct >= 75 && w.pct < 90);
+  bar.classList.toggle('is-critical', w.pct >= 90);
+  meter.title = u.sinceReset
+    ? `No reading since the reset: 0 % is assumed. Resets ${resetText(w.end)}. Open Usage.`
+    : `${w.pct} % of the weekly allotment used, as of ${clockText(w.at)}; resets ${resetText(w.end)}. Open Usage.`;
+}
+$('usage-meter').addEventListener('click', () => go('usage', { run: ui.run }));
 
 /* ---------- the Live view ---------- */
 
@@ -572,6 +610,7 @@ const views = {
   live,
   sessions: createSessionsView(ctx),
   reviews,
+  usage: createUsageView(ctx),
   insights: createInsightsView(ctx),
   archive: createArchiveView(ctx),
   investigate: createInvestigateView(ctx),
@@ -592,6 +631,8 @@ function showView() {
     else v.hide?.();
   }
   for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-current', b.dataset.view === ui.view ? 'page' : 'false');
+  // The view's name on the page, so the stylesheet can widen the column for one view.
+  document.documentElement.dataset.view = ui.view;
   if (ui.state) draw();
 }
 

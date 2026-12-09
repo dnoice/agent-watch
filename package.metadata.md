@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Package Manifest (dd1 Tools Edition - v1.17)
+    - Title: Agent Watch Package Manifest (dd1 Tools Edition - v1.18)
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.17.2
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.18.0
+    - Date: 12/09/2026
+    - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+      1.18.0, the Usage tab; the description names the weekly usage watch.
     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.17.2, token totals.
     - 1.17.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version

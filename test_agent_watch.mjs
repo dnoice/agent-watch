@@ -2,18 +2,29 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.17)
+ *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.18)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.17.2
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.18.0
+ *     - Date: 12/09/2026
+ *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the Usage tab, from an invented ~/.claude of its own (readings, a
+ *       hand-set reset, transcripts of every kind): the reading line, the
+ *       week's end and start in each basis, windows and the running maximum,
+ *       pace, rate, projection, allowance and today; the token index (kinds,
+ *       a reply over two lines, copies across projects, the journal never
+ *       read, sums that agree, resumed, replaced and rebuilt), names (the
+ *       clients lane by code, private projects folded), tokens per 1 %,
+ *       earlier weeks, the five-hour window, the notices and their keys,
+ *       GET /api/usage and the masthead's reading, the page's model, the
+ *       charts' geometry and the page's grid. 558 checks.
  *     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for Context and Used: a reply written across two lines counted once,
  *       output tokens counted per reply, a reply known by its request id, a
@@ -2257,6 +2268,312 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
   check('the page has the Agents card with its script button, under the run', /id="wf-card"/.test(html) && /id="wf-script-btn"/.test(html) && html.indexOf('id="wf-card"') > html.indexOf('id="rail"') && html.indexOf('id="wf-card"') < html.indexOf('id="activity-title"'));
   check('the Agents card says in one line what Context and Used mean', /class="why wf-why"[^>]*>[\s\S]*?Context is how full each agent's memory was at its last step; Used is everything it went through/.test(html));
+}
+
+/* ---------- the Usage tab (1.18.0) ---------- */
+
+{
+  const U = await import('./lib/usage.mjs');
+  const UM = await import('./web/usage-model.js');
+  const CH = await import('./web/chart.js');
+  const WD = await import('./lib/workflow-detail.mjs');
+  const H = 3600000;
+  const D = 24 * H;
+  // Noon today: every reading and reply is placed from it, so a run near midnight reads the same.
+  const NOW = U.localDayStart(Date.now()) + 12 * H;
+  const W = NOW + 3.5 * D; // the week's reset, three and a half days ahead
+  const S = W - 7 * D; // the week's start
+  const sec = (ms) => Math.round(ms / 1000);
+  const reading = (t, week, extra = {}) => JSON.stringify({ v: 1, t: sec(t), five: null, fiveReset: null, week, weekReset: sec(W), model: 'claude-opus-5-5', ...extra });
+
+  // T1: a reading line
+  {
+    const full = U.parseReading('{"v":1,"t":1796859600,"five":12.3,"fiveReset":1796877600,"week":41.2,"weekReset":1797111000,"model":"claude-opus-5-5"}');
+    check('usage: a reading line reads its time, both percentages and both resets, times in ms', full && full.t === 1796859600000 && full.five === 12.3 && full.fiveReset === 1796877600000 && full.week === 41.2 && full.weekReset === 1797111000000 && full.model === 'claude-opus-5-5', JSON.stringify(full));
+    const nulls = U.parseReading('{"v":1,"t":1796859600,"five":null,"fiveReset":null,"week":null,"weekReset":null,"model":""}');
+    check('usage: nulls stay null, and a string percentage or one over 100 is refused', nulls && nulls.week === null && nulls.five === null && U.parseReading('{"t":1796859600,"week":"41"}').week === null && U.parseReading('{"t":1796859600,"week":140}').week === null);
+    check('usage: a line that is not JSON, or has no time, is no reading; CRLF reads the same', U.parseReading('{"t":') === null && U.parseReading('{"week":4}') === null && JSON.stringify(U.parseReading('{"t":1796859600,"week":4}\r')) === JSON.stringify(U.parseReading('{"t":1796859600,"week":4}')));
+  }
+
+  // T2: the week's end and start
+  {
+    const r = (t, week, weekReset) => ({ t, five: null, fiveReset: null, week, weekReset, model: '' });
+    const a = U.weekWindow({ readings: [r(NOW - H, 10, W + 2 * D)], override: W, now: NOW });
+    check('usage: a hand-set reset ahead wins over the reading\'s (observed, hand-set), the reading kept as the other', a.end === W && a.basis === 'observed' && /hand/.test(a.label) && a.alt && a.alt.end === W + 2 * D, JSON.stringify(a));
+    const b = U.weekWindow({ readings: [r(NOW - H, 10, W)], override: W - 10 * D, now: NOW });
+    check('usage: once the hand-set reset has passed, the reading\'s reset (observed)', b.end === W && b.basis === 'observed' && b.source === 'rate-limits.jsonl', JSON.stringify(b));
+    const c = U.weekWindow({ readings: [], override: W - 14 * D, now: NOW });
+    check('usage: a passed reset with nothing newer rolls forward by whole weeks (estimated)', c.end === W && c.basis === 'estimated' && c.start === W - 7 * D, JSON.stringify(c));
+    const d = U.weekWindow({ readings: [], override: null, now: NOW });
+    const dd = new Date(d.end);
+    check('usage: nothing known gives next Monday 12:00 AM local (assumed)', d.basis === 'assumed' && dd.getDay() === 1 && dd.getHours() === 0 && dd.getMinutes() === 0 && d.end > NOW && d.end - NOW <= 7 * D + H, new Date(d.end).toString());
+    const e = U.weekWindow({ readings: [r(S - 2 * H, 90, S + 30 * 60000), r(NOW - H, 10, W)], override: null, now: NOW });
+    check('usage: the week starts at the previous reset a reading carried, when it lies within the week before', e.end === W && e.start === S + 30 * 60000, `${e.start - S}`);
+  }
+
+  // T3: windows and the running maximum
+  {
+    const r = (t, week, weekReset) => ({ t, five: null, fiveReset: null, week, weekReset, model: '' });
+    const rs = [r(NOW - 5 * H, 10, W), r(NOW - 4 * H, 12, W + 60000), r(NOW - 3 * H, 11, W), r(NOW - 2 * H, 2, W + H)];
+    const wins = U.windowsOf(rs, 'week');
+    check('usage: resets 60 s apart are one window; a reset an hour later starts another', wins.length === 2 && wins[0].readings.length === 3 && wins[1].readings.length === 1, wins.map((w) => w.readings.length).join(','));
+    const env = U.envelope(wins[0].readings, 'week');
+    check('usage: a stale lower reading does not lower the value, and is counted', JSON.stringify(env.map((p) => p[1])) === '[10,12]' && env.stale === 1 && U.valueAt(env, NOW - 3 * H) === 12 && U.valueAt(env, NOW - 6 * H) === null, JSON.stringify(env));
+  }
+
+  // T4: pace
+  {
+    const p = (pct) => U.paceOf({ pct, start: S, end: W, now: S + 3.5 * D });
+    check('usage: pace is the share used against the share gone: ahead, behind, on pace within 2 points', Math.abs(p(60).elapsed - 0.5) < 1e-9 && Math.abs(p(60).evenPct - 50) < 1e-9 && Math.abs(p(60).points - 10) < 1e-9 && Math.abs(p(60).ratio - 1.2) < 1e-9 && p(60).word === 'ahead' && p(40).word === 'behind' && p(51.5).word === 'on pace' && p(48).word === 'on pace' && p(52.5).word === 'ahead', JSON.stringify(p(60)));
+  }
+
+  // T5: rate, projection, allowance and today
+  {
+    const r1 = U.rateOf([[NOW - 24 * H, 20], [NOW - 12 * H, 26], [NOW, 32]], { now: NOW });
+    check('usage: the rate over the last 24 h of readings', r1 && Math.abs(r1.pctPerHour - 0.5) < 1e-9 && r1.from === NOW - 24 * H, JSON.stringify(r1));
+    const r2 = U.rateOf([[NOW - 3 * H, 10], [NOW, 13]], { now: NOW });
+    check('usage: a younger history gives its own span\'s rate when it is an hour or more; one reading, or less than an hour, gives none', r2 && Math.abs(r2.pctPerHour - 1) < 1e-9 && U.rateOf([[NOW - 3 * H, 10]], { now: NOW }) === null && U.rateOf([[NOW - 30 * 60000, 10], [NOW, 11]], { now: NOW }) === null);
+    const pa = U.projectionOf({ pct: 32, rate: r1, end: NOW + 100 * H, now: NOW });
+    const pb = U.projectionOf({ pct: 32, rate: r1, end: NOW + 200 * H, now: NOW });
+    check('usage: the projection at the reset, and when it would run out only when it reaches 100', Math.abs(pa.atReset - 82) < 1e-9 && pa.runsOutAt === null && Math.abs(pb.atReset - 132) < 1e-9 && pb.runsOutAt === NOW + 136 * H, JSON.stringify([pa, pb]));
+  }
+
+  // The fixture for the service's side: a fake ~/.claude with readings, a hand-set reset and transcripts.
+  const UX = path.join(TMP, 'usage-fx');
+  const CL = path.join(UX, 'claude');
+  const PR = path.join(CL, 'projects');
+  const HIST = path.join(CL, 'state', 'usage', 'rate-limits.jsonl');
+  const USTATE = path.join(UX, 'state');
+  const cwdA = path.join(UX, 'work', 'alpha');
+  const cwdC = 'C:\\dev\\_clients\\ACM\\site';
+  const tline = (o) => `${JSON.stringify({ type: 'assistant', timestamp: new Date(o.t).toISOString(), cwd: o.cwd, sessionId: 's', ...(o.entry ? { entrypoint: o.entry } : {}), ...(o.req ? { requestId: o.req } : {}), message: { ...(o.id ? { id: o.id } : {}), model: o.model || 'claude-opus-5-5', role: 'assistant', content: [{ type: 'text', text: 'hello' }], ...(o.u ? { usage: { input_tokens: o.u[0], cache_creation_input_tokens: o.u[1], cache_read_input_tokens: o.u[2], output_tokens: o.u[3] } } : {}) } })}\n`;
+  const uline = (t, cwd) => `${JSON.stringify({ type: 'user', timestamp: new Date(t).toISOString(), cwd, message: { role: 'user', content: 'A prompt that is long enough to fill the first sixty-four bytes of the file.' } })}\n`;
+  const T0 = NOW - 6 * H;
+  const A = path.join(PR, 'C--work-alpha');
+  write(path.join(A, 'sess-a.jsonl'), uline(T0, cwdA)
+    + tline({ t: T0 + 60000, cwd: cwdA, id: 'm1', u: [10, 100, 1000, 5] })
+    + tline({ t: T0 + 60000, cwd: cwdA, id: 'm1', u: [10, 100, 1000, 7] })
+    + tline({ t: T0 + 70000, cwd: cwdA, id: 'nouse' })
+    + tline({ t: T0 + 80000, cwd: cwdA, id: 'syn', model: '<synthetic>', u: [0, 0, 0, 0] })
+    + tline({ t: T0 + 90000, cwd: cwdA, id: 'zero', u: [0, 0, 0, 0] })
+    + tline({ t: NOW - 90 * D, cwd: cwdA, id: 'ancient', u: [1, 1, 1, 1] }));
+  write(path.join(A, 'sess-d.jsonl'), uline(T0, cwdA) + tline({ t: T0 + 2 * H, cwd: cwdA, id: 'm2', entry: 'claude-desktop', model: 'claude-fable-5-2', u: [1, 20, 300, 4] }));
+  write(path.join(A, 'sess-a', 'subagents', 'agent-x1.jsonl'), uline(T0, cwdA) + tline({ t: T0 + 3 * H, cwd: cwdA, id: 'm3', u: [2, 30, 400, 6] }));
+  write(path.join(A, 'sess-a', 'subagents', 'workflows', 'wf_abc-123', 'agent-y1.jsonl'), uline(T0, cwdA) + tline({ t: T0 + 4 * H, cwd: cwdA, req: 'r4', u: [3, 40, 500, 8] }));
+  write(path.join(A, 'sess-a', 'subagents', 'workflows', 'wf_abc-123', 'journal.jsonl'), tline({ t: T0 + 4 * H, cwd: cwdA, id: 'journal-reply', u: [9, 9, 9, 9] }));
+  for (const f of ['sess-a.jsonl', 'sess-d.jsonl']) fs.utimesSync(path.join(A, f), new Date(NOW - 2 * H), new Date(NOW - 2 * H));
+  await new Promise((r) => setTimeout(r, 30));
+  // A younger copy of m1 in another project (a resumed session's copy) and a client's project.
+  const B = path.join(PR, 'C--work-beta');
+  write(path.join(B, 'sess-b.jsonl'), uline(T0, path.join(UX, 'work', 'beta')) + tline({ t: T0 + 60000, cwd: path.join(UX, 'work', 'beta'), id: 'm1', u: [10, 100, 1000, 7] }) + tline({ t: T0 + 5 * H, cwd: path.join(UX, 'work', 'beta'), id: 'm5', u: [4, 50, 600, 10] }));
+  const C = path.join(PR, 'C--dev--clients-ACM-site');
+  write(path.join(C, 'sess-c.jsonl'), uline(T0, cwdC) + tline({ t: T0 + 5 * H, cwd: cwdC, id: 'm6', u: [5, 60, 700, 12] }));
+  // Readings: the week from 2 % to 41.2 %, crossing 50 later; a reading from the week before.
+  write(HIST, [reading(S - 2 * H, 88, { weekReset: sec(S) }), reading(S + H, 2), reading(U.localDayStart(NOW) - 2 * H, 30), reading(NOW - H, 41.2)].join('\n') + '\n');
+  write(path.join(CL, 'statusline-week-reset'), `${new Date(W - 21 * D).toISOString()}\n`);
+  write(path.join(USTATE, 'usage.json'), JSON.stringify({ standby: 'Gemini covers until the reset.' }));
+  let hiddenSlugs = [];
+  const mk = (opts = {}) => U.createUsage({ root: PR, stateDir: USTATE, scanDelayMs: 60000, pauseMs: 0, now: () => NOW, hidden: () => hiddenSlugs, ...opts });
+  const sumOf = (s) => s[0] + s[1] + s[2] + s[3];
+  const u1 = mk();
+  await u1.refresh({ wait: true });
+  const v1 = u1.view();
+
+  // T8: kinds, the journal, a reply over two lines, zeros, synthetic and no usage
+  const kind = Object.fromEntries(v1.tokens.byKind.map((k) => [k.key, k.split]));
+  check('usage tokens: each kind from its place (terminal, desktop by its entrypoint, subagent, workflow agent), the journal never read', JSON.stringify(kind.cli) === JSON.stringify([10 + 4 + 5, 100 + 50 + 60, 1000 + 600 + 700, 7 + 10 + 12]) && JSON.stringify(kind.desktop) === '[1,20,300,4]' && JSON.stringify(kind.subagent) === '[2,30,400,6]' && JSON.stringify(kind.workflow) === '[3,40,500,8]', JSON.stringify(kind));
+  check('usage tokens: a reply over two lines counts once; a reply of nothing, <synthetic> or no usage is no reply; one older than the horizon is left out', v1.tokens.replies === 6 && JSON.stringify(v1.tokens.total) === JSON.stringify([25, 300, 3500, 47]), `${v1.tokens.replies} ${JSON.stringify(v1.tokens.total)}`);
+
+  // T9: copies
+  const proj = Object.fromEntries(v1.tokens.byProject.map((p) => [p.name, p.split]));
+  check('usage tokens: a reply copied into a younger transcript of another project counts once, to the older one\'s project', JSON.stringify(proj.beta) === '[4,50,600,10]' && sumOf(proj.alpha) === 10 + 100 + 1000 + 7 + 325 + 438 + 551, JSON.stringify(proj));
+
+  // T10: the sums agree
+  const tot = sumOf(v1.tokens.total);
+  const sums = [v1.tokens.byKind, v1.tokens.byProject, v1.tokens.byModel].map((list) => list.reduce((n, x) => n + sumOf(x.split), 0));
+  const hourly = v1.tokens.hourly.reduce((n, [, s]) => n + sumOf(s), 0);
+  const daily = v1.tokens.daily.reduce((n, d) => n + Object.values(d.models).reduce((m, s) => m + sumOf(s), 0), 0);
+  check('usage tokens: hours, days, projects, models and kinds each sum to the total', sums.every((x) => x === tot) && hourly === tot && daily === tot, `${tot} ${sums} ${hourly} ${daily}`);
+  check('usage tokens: hourly buckets on the hour, local days from midnight', v1.tokens.hourly.every(([t]) => t % H === 0) && v1.tokens.daily.every((d) => new Date(d.t).getHours() === 0) && v1.tokens.daily.length >= 7 && v1.tokens.daily.length <= 9, v1.tokens.daily.length);
+
+  // T12: names
+  check('usage names: the clients lane by its code, from _clients or clients, and nothing more of the path', U.clientCodeOf('C:\\dev\\_clients') === null && U.clientCodeOf('C:\\dev\\_clients\\ACM') === 'ACM' &&U.clientCodeOf('C:\\dev\\_clients\\ACM\\site') === 'ACM' && U.clientCodeOf('C:\\Users\\x\\OneDrive\\digiSpace\\clients\\ACM\\job') === 'ACM' && U.clientCodeOf('C:\\dev\\projects\\alpha') === null && proj['client ACM'] && !Object.keys(proj).some((n) => /site|_clients/.test(n)), Object.keys(proj).join(', '));
+  check('usage names: clientRoots replaces the segment rule', U.clientCodeOf('D:\\work\\acme\\x', ['D:/work']) === 'acme' && U.clientCodeOf('C:\\dev\\_clients\\ACM\\site', ['D:/work']) === null);
+  hiddenSlugs = ['C--work-beta'];
+  const vPriv = u1.view();
+  check('usage names: a private project folds into "Private projects (1)", its tokens still counted', vPriv.tokens.byProject.some((p) => p.name === 'Private projects (1)' && JSON.stringify(p.split) === '[4,50,600,10]') && !vPriv.tokens.byProject.some((p) => p.name === 'beta') && sumOf(vPriv.tokens.total) === tot);
+  hiddenSlugs = [];
+
+  // The week from the readings: the reading's reset wins over a passed hand-set one.
+  const w1 = v1.week;
+  check('usage week: the reading\'s reset (observed), the highest reading, its level and the start at the previous reset', w1.end === W && w1.boundary.basis === 'observed' && w1.start === S && w1.pct === 41.2 && w1.level === 'ok' && w1.why.basis === 'observed', JSON.stringify({ end: w1.end - W, start: w1.start - S, pct: w1.pct, b: w1.boundary }));
+  check('usage week: today from the reading before midnight (observed), the allowance to the reset', w1.today && Math.abs(w1.today.pct - 11.2) < 1e-6 && w1.today.basis === 'observed' && w1.allowance && Math.abs(w1.allowance.pctPerDay - Math.round(((100 - 41.2) / 3.5) * 10) / 10) < 1e-9, JSON.stringify([w1.today, w1.allowance]));
+  check('usage week: a projection at the recent rate, and pace against the week gone', w1.projection && w1.projection.from === 'recent' && w1.pace && w1.pace.word === 'behind' && Math.abs(w1.evenPct - 50) < 0.1, JSON.stringify([w1.projection, w1.pace, w1.evenPct]));
+
+  // T13: tokens per 1 %
+  check('usage: tokens per 1 % over the points the week moved, from its start (0 %) when the history covers it', v1.perPercent && v1.perPercent.enough && Math.abs(v1.perPercent.pctSpan - 41.2) < 1e-9 && v1.perPercent.from === S && sumOf(v1.perPercent.split) === tot, JSON.stringify(v1.perPercent));
+  check('usage: a day\'s change in the weekly percentage, for tokens per 1 % that day', v1.tokens.daily.some((d) => d.pctDelta !== null && d.pctDelta > 0), JSON.stringify(v1.tokens.daily.map((d) => d.pctDelta)));
+  {
+    const pp = U.createUsage({ root: null, historyFile: path.join(UX, 'pp.jsonl'), overrideFile: null, now: () => NOW });
+    write(path.join(UX, 'pp.jsonl'), `${reading(NOW - 5 * H, 1)}\n${reading(NOW - H, 2.5)}\n`);
+    check('usage: tokens per 1 % needs the percentage to move 2 points', pp.view().perPercent.enough === false && pp.view().perPercent.split === null);
+  }
+
+  // T14: earlier weeks
+  const wk = v1.weeks;
+  const cur = wk[wk.length - 1];
+  check('usage weeks: the current week last; the one before ends at the reset a reading carried (observed); older ones step back 7 days (estimated)', cur.current && cur.end === W && wk.length >= 2 && wk[wk.length - 2].end === S && wk[wk.length - 2].boundary === 'observed' && wk[wk.length - 2].peak === 88 && (wk.length < 3 || (wk[wk.length - 3].end === S - 7 * D && wk[wk.length - 3].boundary === 'estimated')), JSON.stringify(wk.map((w) => [(w.end - W) / D, w.boundary, w.peak])));
+  const vPrev = u1.view({ week: S });
+  check('usage weeks: an earlier week by its end, its highest reading, no pace or projection', vPrev.current === false && vPrev.week.pct === 88 && vPrev.week.pace === null && vPrev.week.projection === null && vPrev.week.today === null && vPrev.five === null);
+  check('usage weeks: a week that is not in the list is refused', u1.view({ week: 12345 }).$status === 400);
+
+  // T11: incremental, resumed, rebuilt
+  fs.appendFileSync(path.join(A, 'sess-a.jsonl'), tline({ t: NOW - H, cwd: cwdA, id: 'm7', u: [1, 2, 3, 4] }));
+  await u1.refresh({ force: true });
+  const v2 = u1.view();
+  check('usage index: an appended reply is read on the next look, and only it is added', sumOf(v2.tokens.total) === tot + 10 && v2.tokens.replies === 7, `${sumOf(v2.tokens.total) - tot}`);
+  await u1.close();
+  const saved = JSON.parse(fs.readFileSync(path.join(USTATE, 'usage', 'index.json'), 'utf8'));
+  check('usage index: kept in the state folder as numbers, slugs and model ids, never a message', saved.v === U.INDEX_VERSION && saved.horizonDays === 84 && Array.isArray(saved.buckets) && !JSON.stringify(saved).includes('hello') && !JSON.stringify(saved).includes('A prompt'));
+  // An earlier line changed in place: a resumed index never reads those bytes again.
+  const fa = path.join(A, 'sess-a.jsonl');
+  fs.writeFileSync(fa, fs.readFileSync(fa, 'utf8').replace('"id":"m1","model":"claude-opus-5-5","role":"assistant","content":[{"type":"text","text":"hello"}],"usage":{"input_tokens":10,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":7', '"id":"mZ","model":"claude-opus-5-5","role":"assistant","content":[{"type":"text","text":"hello"}],"usage":{"input_tokens":10,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":7'));
+  fs.utimesSync(fa, new Date(NOW - 2 * H), new Date(NOW - 2 * H));
+  const u2 = mk();
+  await u2.refresh({ wait: true });
+  check('usage index: a second start resumes from index.json with the same totals, without reading old bytes again', JSON.stringify(u2.view().tokens.total) === JSON.stringify(v2.tokens.total) && u2.view().tokens.replies === 7, JSON.stringify(u2.view().tokens.total));
+  // A file replaced by a shorter one is read again from its start, and its replies are not counted twice.
+  fs.writeFileSync(fa, uline(T0, cwdA) + tline({ t: T0 + 60000, cwd: cwdA, id: 'm1', u: [10, 100, 1000, 7] }));
+  await u2.refresh({ force: true });
+  check('usage index: a file replaced by a shorter one is read again, its replies not counted twice', JSON.stringify(u2.view().tokens.total) === JSON.stringify(v2.tokens.total), JSON.stringify(u2.view().tokens.total));
+  await u2.close();
+  write(path.join(USTATE, 'usage', 'index.json'), JSON.stringify({ ...saved, v: 999 }));
+  const u3 = mk();
+  await u3.refresh({ wait: true });
+  check('usage index: an index of another version is rebuilt from the transcripts', u3.view().tokens.status.rebuilt === true && u3.view().tokens.replies >= 6, JSON.stringify(u3.view().tokens.status));
+  await u3.close();
+
+  // T15: countUsage's delta
+  {
+    const st = {};
+    const d1 = WD.countUsage(st, { message: { id: 'q1', usage: { input_tokens: 1, output_tokens: 5 } } });
+    const d2 = WD.countUsage(st, { message: { id: 'q1', usage: { input_tokens: 1, output_tokens: 9 } } });
+    const d3 = WD.countUsage(st, { message: { id: 'q1', usage: { input_tokens: 1, output_tokens: 9 } } });
+    check('countUsage returns what it added: a new reply, a later line\'s difference, then nothing', JSON.stringify(d1) === JSON.stringify({ input: 1, cacheWrite: 0, cacheRead: 0, output: 5, replies: 1 }) && JSON.stringify(d2) === JSON.stringify({ input: 0, cacheWrite: 0, cacheRead: 0, output: 4, replies: 0 }) && d3 === null && WD.countUsage(st, { message: { id: 'q2', usage: { input_tokens: 0, output_tokens: 0 } } }) === null && WD.countUsage(st, { message: {} }) === null, JSON.stringify([d1, d2, d3]));
+  }
+
+  // T6: the five-hour window
+  {
+    const F = NOW + 2 * H;
+    const hf = path.join(UX, 'five.jsonl');
+    const five = (t, v, reset = F) => reading(t, 10, { five: v, fiveReset: sec(reset) });
+    write(hf, `${five(NOW - 2 * H, 30)}\n${five(NOW - 30 * 60000, 45)}\n`);
+    const fu = U.createUsage({ root: null, historyFile: hf, overrideFile: null, now: () => NOW });
+    const f1 = fu.view().five;
+    check('usage five-hour: its window from its reset, its highest reading, and the projection to the reset', f1.pct === 45 && f1.end === F && f1.start === F - 5 * H && Math.abs(f1.rate.pctPerHour - 15) < 1e-6 && f1.projection.atReset === 75 && f1.projection.hitsAt === null, JSON.stringify(f1));
+    fs.appendFileSync(hf, `${five(NOW, 66)}\n`);
+    const f2 = fu.view().five;
+    check('usage five-hour: when it would reach 100 before its reset, the time it would', f2.projection.hitsAt && Math.abs(f2.projection.hitsAt - (NOW + (34 / 22) * H)) < 2000, JSON.stringify(f2.projection));
+    const hg = path.join(UX, 'five-ended.jsonl');
+    write(hg, `${five(NOW - 3 * H, 80, NOW - H)}\n`);
+    const f3 = U.createUsage({ root: null, historyFile: hg, overrideFile: null, now: () => NOW }).view().five;
+    check('usage five-hour: a window whose reset has passed reads 0, assumed', f3.pct === 0 && f3.basis === 'assumed' && f3.ended === true && f3.endedAt === NOW - H, JSON.stringify(f3));
+  }
+
+  // T7: notices
+  {
+    const hn = path.join(UX, 'notices.jsonl');
+    write(hn, `${reading(S + H, 2)}\n${reading(NOW - 5 * H, 51.3)}\n${reading(NOW - 4 * H, 52)}\n`);
+    const nu = U.createUsage({ root: null, historyFile: hn, overrideFile: null, stateDir: USTATE, now: () => NOW });
+    const nf = path.join(UX, 'notices.json');
+    const w = createWatch({ collector: null, file: nf });
+    const first = nu.pending();
+    for (const n of first) w.offer(n, { learn: true });
+    check('usage notices: a crossing carries the first reading at or over it; the first look only learns', first.length === 1 && first[0].key === `usage|week|${W}|50` && first[0].at === NOW - 5 * H && /passed 50 % \(51\.3 %\)/.test(first[0].text) && first[0].projectName === 'Claude usage' && first[0].runTitle === null && w.all().length === 0, JSON.stringify(first));
+    fs.appendFileSync(hn, `${reading(NOW - 3 * H, 76)}\n`);
+    const raised = nu.pending().map((n) => w.offer(n)).filter(Boolean);
+    const again = nu.pending().map((n) => w.offer(n)).filter(Boolean);
+    check('usage notices: a later crossing raises once, as kind usage, observed', raised.length === 1 && raised[0].key === `usage|week|${W}|75` && raised[0].kind === 'usage' && raised[0].level === 'high' && raised[0].basis === 'observed' && again.length === 0, JSON.stringify(raised));
+    fs.appendFileSync(hn, `${reading(NOW - 2 * H, 100, { five: 100, fiveReset: sec(NOW + H) })}\n`);
+    const spent = nu.pending().map((n) => w.offer(n)).filter(Boolean);
+    const all100 = spent.find((n) => n.key === `usage|week|${W}|100`);
+    check('usage notices: 100 % says who stands in, from usage.json, and the five-hour limit has its own', all100 && /^Weekly allotment spent: Gemini covers until the reset on /.test(all100.text) && spent.some((n) => n.key === `usage|five|${NOW + H}|100` && /five-hour limit is reached/.test(n.text)) && spent.some((n) => n.key === `usage|week|${W}|90`), spent.map((n) => n.text).join(' | '));
+    w.flush();
+    // Learned keys are not kept (the service learns again on its first look after a start); raised ones are.
+    const w2 = createWatch({ collector: null, file: nf });
+    check('usage notices: a key raised before a restart is never raised again', w2.all().length === 4 && nu.pending().filter((n) => !n.key.endsWith('|50')).map((n) => w2.offer(n)).filter(Boolean).length === 0, String(w2.all().length));
+    const w3 = createWatch({ collector: null, rules: { usage: false } });
+    check('usage notices: rules.usage off only records them', nu.pending().map((n) => w3.offer(n)).filter(Boolean).length === 0 && w3.all().length === 0 && createWatch({ collector: null }).rules.usage === true);
+  }
+
+  // T16: the route
+  {
+    const SR = path.join(UX, 'srv');
+    const SPR = path.join(SR, 'claude', 'projects');
+    write(path.join(SPR, 'C--work-alpha', 'sess-a.jsonl'), uline(T0, cwdA) + tline({ t: T0 + H, cwd: cwdA, id: 'n1', u: [1, 2, 3, 4] }));
+    const us = await startServer({ port: 0, root: SPR, version: VERSION, stateDir: path.join(SR, 'state'), indexDelayMs: 60000, watch: false, registryDir: path.join(SR, 'no-registry'), usage: { scanDelayMs: 0, pauseMs: 0 } });
+    const UP = us.port;
+    const j = async (p) => JSON.parse((await get(UP, p)).body);
+    const e1 = await j('/api/usage');
+    check('GET /api/usage: no readings file says so (no-file)', e1.empty.readings === 'no-file' && e1.week.pct === null && e1.week.empty === 'no-file');
+    const SH = path.join(SR, 'claude', 'state', 'usage', 'rate-limits.jsonl');
+    write(SH, '{"v":1,"t":1796859600,"five":null,"fiveReset":null,"week":null,"weekReset":null,"model":""}\n');
+    const e2 = await j('/api/usage');
+    check('GET /api/usage: a file whose readings carry no limits says so (no-limits)', e2.empty.readings === 'no-limits', JSON.stringify(e2.empty));
+    fs.appendFileSync(SH, `${reading(NOW - 2 * H, 12.5)}\n`);
+    await us.usage.refresh({ wait: true });
+    const v = await j('/api/usage');
+    const keys = (o) => Object.keys(o || {}).sort().join(',');
+    const want = ['now', 'stamp', 'current', 'week', 'five', 'tokens', 'perPercent', 'weeks', 'empty', 'health', 'notes'];
+    check('GET /api/usage: the shape of the view', want.every((k) => k in v) && ['start', 'end', 'boundary', 'pct', 'at', 'level', 'why', 'elapsed', 'evenPct', 'pace', 'rate', 'weekRate', 'projection', 'allowance', 'today', 'thresholds', 'series', 'historySince', 'standby'].every((k) => k in v.week) && ['status', 'total', 'replies', 'hourly', 'daily', 'heat', 'heat4w', 'models', 'byProject', 'byModel', 'byKind', 'lastReply'].every((k) => k in v.tokens) && v.week.pct === 12.5 && v.tokens.replies === 1, keys(v.week));
+    check('GET /api/usage: a week not in the list, or not a number, is 400 "No such week."', (await get(UP, '/api/usage?week=12345')).status === 400 && (await get(UP, '/api/usage?week=abc')).body === 'No such week.');
+    const stt = await j('/api/state');
+    check('GET /api/state carries the week\'s reading for the masthead', stt.usage && stt.usage.week.pct === 12.5 && stt.usage.week.end === W && stt.usage.empty === null, JSON.stringify(stt.usage));
+    check('GET /api/usage answers only its own host', (await get(UP, '/api/usage', { headers: { Host: `evil.example:${UP}` } })).status === 403);
+    await us.close();
+    check('the service saves the token index when it closes', fs.existsSync(path.join(SR, 'state', 'usage', 'index.json')));
+  }
+
+  // T17: the page's model
+  {
+    check('usage model: the three measures over the four types', UM.amount([1, 2, 3, 4], 'all') === 10 && UM.amount([1, 2, 3, 4], 'nocache') === 7 && UM.amount([1, 2, 3, 4], 'output') === 4 && UM.measureOf('bogus').key === 'all');
+    check('usage model: levels at 75, 90 and 100', UM.levelOf(74.9) === 'ok' && UM.levelOf(75) === 'high' && UM.levelOf(90) === 'critical' && UM.levelOf(100) === 'spent' && UM.levelOf(null) === 'unknown');
+    const bins = UM.heatBins([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1e9]);
+    check('usage model: heat bins at the quantiles of the hours with tokens, so one huge hour does not wash out the rest', bins.length === 4 && UM.binOf(0, bins) === 0 && UM.binOf(1, bins) === 1 && UM.binOf(1e9, bins) === 5 && UM.binOf(6, bins) === 3, JSON.stringify(bins));
+    check('usage model: the countdown in days, hours and minutes, or minutes and seconds', UM.countdown(2 * D + 6 * H + 14 * 60000) === '2 d 06 h 14 min' && UM.countdown(6 * H + 14 * 60000) === '6 h 14 min' && UM.countdown(42 * 60000 + 9000) === '42 min 09 s' && UM.countdown(-5) === 'now');
+    check('usage model: the reset as people read it', UM.resetText(new Date(2026, 11, 12, 13, 30).getTime()) === 'Sat 12/12/2026 1:30 PM' && UM.resetText(new Date(2026, 11, 14, 0, 0).getTime()) === 'Mon 12/14/2026 12:00 AM');
+    const models = [{ index: 0, id: 'claude-opus-5-5', slot: 1 }, { index: 1, id: 'claude-fable-5-2', slot: 2 }, { index: 2, id: 'claude-fable-5-1', slot: 3 }, { index: 3, id: 'claude-haiku-5-5', slot: 4 }, { index: 4, id: 'claude-sonnet-5', slot: 0 }];
+    const s1 = UM.modelSeries(models, [0, 1, 2, 4]);
+    const s2 = UM.modelSeries(models, [1, 2]);
+    check('usage model: a model keeps its slot when another drops out of the week; the fifth folds into Other', s1.map((s) => s.cls).join(',') === 's1,s2,s3,open' && s2.map((s) => s.cls).join(',') === 's2,s3' && s1[0].label === 'Opus 5.5' && s1[3].label === 'Other models', s1.map((s) => `${s.label}:${s.cls}`).join(','));
+    const ft = UM.foldTop([{ value: 1 }, { value: 9 }, { value: 5 }, { value: 3 }], 2);
+    check('usage model: foldTop keeps the first n by value and folds the rest into Other (n)', ft.length === 3 && ft[0].value === 9 && ft[1].value === 5 && ft[2].name === 'Other (2)' && ft[2].value === 4);
+  }
+
+  // T18: the charts' geometry
+  {
+    const p1 = CH.arcPath(100, 100, 50, -90, 90);
+    check('chart: arcPath from 9 to 3 o\'clock over the top, a large arc past 180°', p1 === 'M50,100A50,50 0 0 1 150,100' && / 0 1 1 /.test(CH.arcPath(100, 100, 50, -120, 120)) && CH.arcPath(0, 0, 1, 10, 10) === '', p1);
+    const L346 = CH.heatLayout({ width: 346, rows: 8, cols: 24, turned: true });
+    const L610 = CH.heatLayout({ width: 610, rows: 8, cols: 24 });
+    const L777 = CH.heatLayout({ width: 777, rows: 8, cols: 24 });
+    check('chart: heatLayout cells at 346 px turned (34 x 12), 610 px (20 x 22) and 777 px (27 x 22)', L346.cw === 34 && L346.ch === 12 && L346.width <= 346 && L610.cw === 20 && L610.ch === 22 && L777.cw === 27 && L777.width <= 777, JSON.stringify([L346, L610, L777].map((l) => [l.cw, l.ch, l.width])));
+    const g = CH.burnGeometry({ width: 1000, height: 300, from: 0, to: 1000 });
+    check('chart: burnGeometry puts the window\'s ends at the plot\'s edges and 0 to 100 % bottom to top', g.x(0) === 46 && g.x(1000) === 988 && g.y(0) === 274 && g.y(100) === 12 && g.y(150) === 12);
+  }
+
+  // T19: the page
+  {
+    const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
+    const app = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
+    const css = fs.readFileSync(path.join(HERE, 'web', 'app.css'), 'utf8');
+    check('the page has the Usage tab after Reviews, its panel and the Week meter', /data-view="reviews"[\s\S]*?data-view="usage"/.test(html) && /id="view-usage"/.test(html) && /id="usage-meter"/.test(html) && html.indexOf('id="usage-meter"') > html.indexOf('id="mem"') && html.indexOf('id="usage-meter"') < html.indexOf('id="bell"'));
+    check('app.js lists the Usage view, reads #usage as #view=usage and names the view on the page', /usage: createUsageView\(ctx\)/.test(app) && /#usage\(\?:&\|\$\)/.test(app) && /dataset\.view = ui\.view/.test(app));
+    const areas = ['"gauge pace pace five"', '"gauge pace five"', '"gauge five" "pace pace"', '"gauge" "five" "pace"'];
+    check('app.css lays the Usage grid out at each width, and widens the column for it from 3000 px', areas.every((a) => css.includes(a)) && /@media \(min-width: 3000px\) \{ :root\[data-view="usage"\] \{ --page-max: 3200px; \} \}/.test(css), areas.filter((a) => !css.includes(a)).join(' '));
+    const block = (sel) => (new RegExp(`(^|\\n)${sel.replace(/[[\]"=]/g, '\\$&')} \\{([\\s\\S]*?)\\n\\}`).exec(css) || [])[2] || '';
+    check('the heatmap\'s five steps are in both theme blocks', [1, 2, 3, 4, 5].every((n) => block(':root').includes(`--heat-${n}:`) && block('[data-theme="sentinel"]').includes(`--heat-${n}:`)));
+  }
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });
