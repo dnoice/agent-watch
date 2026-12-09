@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.17.0
+    - Version: 1.17.1
     - Date: 12/09/2026
     - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,11 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      Usage grid puts the breakdowns ahead of the charts, four across in
+      one row from 1800 px; the banner as running text; the shown week
+      marked by the house row bar; the weeks table's scroll shadows; the
+      gauge's dashed key; a halo behind the reference and now labels.
     - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Usage tab: its grid of named areas at four widths (and a 3200 px
       column from 3000 px for this view only), the gauge, pace tiles,
@@ -21,15 +26,6 @@
       meter with its critical step.
     - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Agents card's note on Context and Used, under its head.
-    - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      Agents card's place in the Live grid and its rows, an opened row's
-      prompt and result, and an image opened in a feed row; new rules only,
-      in the theme's tokens.
-    - 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The kind
-      marks on session cards, outlined in their colour; the desktop app's line
-      under the Sessions list; a session card's last change and the rail's
-      action line; a session's name gives way before its project on a narrow
-      card.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -1185,7 +1181,7 @@ tbody tr.wf-more:hover { background: transparent; }
 .viz-line.is-dashed { stroke-dasharray: 4 4; }
 .viz-line.is-thin { stroke-width: 1; }
 .viz-ref { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; shape-rendering: crispEdges; }
-.viz-ref-label, .viz-now-label { fill: var(--fg-subtle); font: 500 10px var(--font-mono); }
+.viz-ref-label, .viz-now-label { fill: var(--fg-subtle); font: 500 10px var(--font-mono); paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; stroke-linejoin: round; }
 .viz-now { stroke: var(--fg-muted); stroke-width: 1; stroke-dasharray: 2 2; shape-rendering: crispEdges; }
 .viz-end-label { fill: var(--fg); font: 600 11px var(--font-mono); paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; stroke-linejoin: round; }
 .viz-heat-0 { fill: var(--bg-alt); } .viz-heat-1 { fill: var(--heat-1); } .viz-heat-2 { fill: var(--heat-2); }
@@ -1239,13 +1235,16 @@ tbody tr.wf-more:hover { background: transparent; }
   border: 1px solid var(--border-muted); border-left: 4px solid var(--bad); background: var(--bad-muted); color: var(--fg);
 }
 .us-banner i { flex: none; font-size: 24px; color: var(--bad); }
-.us-banner p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+/* Running text, the chip inline in it: a flex row put a gap before every full stop. */
+.us-banner p { margin: 0; line-height: 1.6; }
+.us-banner p .us-basis { display: inline-flex; vertical-align: 1px; }
 .us-banner.is-five { border-left-color: var(--bad); background: var(--bg-card); }
 
-/* The grid: named areas, equal tracks and equal gaps, from one column to four. */
+/* The grid: named areas, equal tracks and equal gaps, from one column to four. What is eating
+   the week (the breakdowns) comes straight after where it stands, ahead of the charts. */
 .us-grid {
   display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch;
-  grid-template-areas: "gauge" "five" "pace" "burn" "daily" "heat" "proj" "model" "kind" "type" "weeks";
+  grid-template-areas: "gauge" "five" "pace" "proj" "model" "kind" "type" "burn" "daily" "heat" "weeks";
   transition: opacity 0.2s;
 }
 .us-grid.is-stale { opacity: 0.55; }
@@ -1254,13 +1253,12 @@ tbody tr.wf-more:hover { background: transparent; }
 .us-a-proj { grid-area: proj; } .us-a-model { grid-area: model; } .us-a-kind { grid-area: kind; }
 .us-a-type { grid-area: type; } .us-a-weeks { grid-area: weeks; }
 @media (min-width: 1100px) {
-  .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "gauge five" "pace pace" "burn burn" "daily heat" "proj model" "kind type" "weeks weeks"; }
+  .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "gauge five" "pace pace" "proj model" "kind type" "burn burn" "daily heat" "weeks weeks"; }
 }
+/* Four across from 1800 px: the four breakdowns side by side in one row, so none stands far
+   taller than what it holds, and the weeks in a row of their own. */
 @media (min-width: 1800px) {
-  .us-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "gauge pace five" "burn burn burn" "daily daily heat" "proj model kind" "type weeks weeks"; }
-}
-@media (min-width: 3000px) {
-  .us-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "gauge pace pace five" "burn burn burn burn" "daily daily heat heat" "proj model kind type" "weeks weeks weeks weeks"; }
+  .us-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "gauge pace pace five" "proj model kind type" "burn burn burn burn" "daily daily heat heat" "weeks weeks weeks weeks"; }
 }
 /* Every card in the grid wears the page's card, charts included. */
 .us-grid > .us-card { background: var(--bg-card); border: 1px solid var(--border-muted); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px 12px; }
@@ -1363,6 +1361,23 @@ tbody tr.wf-more:hover { background: transparent; }
 .us-card .us-weeks .us-inner { margin: 0; padding: 0; border-top: 0; }
 .us-week-link { padding: 0; border: 0; background: none; color: var(--brand); font: 500 0.75rem var(--font-body); text-align: left; cursor: pointer; }
 .us-week-link:hover { text-decoration: underline; }
-.us-weeks-table tr.is-shown th, .us-weeks-table tr.is-shown td { background: var(--brand-muted); }
-/* A narrow card scrolls the table sideways rather than folding each date onto three lines. */
+/* The week on show: the house row marker, a 3 px bar at its start, and no fill. */
+.us-weeks-table tr.is-shown th[scope="row"] { box-shadow: inset 3px 0 0 var(--brand); }
+.us-weeks-table tr.is-shown .us-week-link { font-weight: 600; }
+/* A narrow card scrolls the table sideways rather than folding each date onto three lines; the
+   card's colour fades in at an edge with more beyond it (scroll shadows, drawn by the
+   backgrounds alone: the local layers cover the scroll ones at each end). */
 .us-weeks-table th, .us-weeks-table td { white-space: nowrap; }
+.us-weeks-table {
+  background:
+    linear-gradient(to right, var(--bg-card) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--bg-card) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--border), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--border), transparent) right / 14px 100% no-repeat scroll;
+  background-color: var(--bg-card);
+}
+/* The gauge's key for its dashed arc. */
+.us-proj-key { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--fg-muted); font-size: 0.75rem; }
+.us-dash-key { flex: none; width: 22px; height: 0; border-top: 2px dashed var(--fg-subtle); }
+.us-dash-key.is-ok { border-top-color: var(--ok); } .us-dash-key.is-high { border-top-color: var(--warn); }
+.us-dash-key.is-critical, .us-dash-key.is-spent { border-top-color: var(--bad); }

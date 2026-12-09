@@ -6,7 +6,7 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.0
+ *     - Version: 1.18.1
  *     - Date: 12/09/2026
  *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,14 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the Usage tab's review fixes: a reading drawn after its own reset
+ *       kept out of the new week and its notices and the boundary kept
+ *       observed, a spent week with no projection, the five-hour card's
+ *       cause, one tokens per 1 %, files read counted once, IDE sessions,
+ *       worktrees under their project (private ones too), the gauge's side
+ *       room, the heatmap's growing cells and 12-hour axis, the burn chart's
+ *       labels on a narrow card. 574 checks.
  *     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the Usage tab, from an invented ~/.claude of its own (readings, a
  *       hand-set reset, transcripts of every kind): the reading line, the
@@ -2569,10 +2577,118 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     const css = fs.readFileSync(path.join(HERE, 'web', 'app.css'), 'utf8');
     check('the page has the Usage tab after Reviews, its panel and the Week meter', /data-view="reviews"[\s\S]*?data-view="usage"/.test(html) && /id="view-usage"/.test(html) && /id="usage-meter"/.test(html) && html.indexOf('id="usage-meter"') > html.indexOf('id="mem"') && html.indexOf('id="usage-meter"') < html.indexOf('id="bell"'));
     check('app.js lists the Usage view, reads #usage as #view=usage and names the view on the page', /usage: createUsageView\(ctx\)/.test(app) && /#usage\(\?:&\|\$\)/.test(app) && /dataset\.view = ui\.view/.test(app));
-    const areas = ['"gauge pace pace five"', '"gauge pace five"', '"gauge five" "pace pace"', '"gauge" "five" "pace"'];
+    // From 1.18.1 the breakdowns come straight after the first row, ahead of the charts.
+    const areas = ['"gauge pace pace five" "proj model kind type" "burn burn burn burn"', '"gauge five" "pace pace" "proj model" "kind type" "burn burn"', '"gauge" "five" "pace" "proj" "model" "kind" "type" "burn"'];
     check('app.css lays the Usage grid out at each width, and widens the column for it from 3000 px', areas.every((a) => css.includes(a)) && /@media \(min-width: 3000px\) \{ :root\[data-view="usage"\] \{ --page-max: 3200px; \} \}/.test(css), areas.filter((a) => !css.includes(a)).join(' '));
     const block = (sel) => (new RegExp(`(^|\\n)${sel.replace(/[[\]"=]/g, '\\$&')} \\{([\\s\\S]*?)\\n\\}`).exec(css) || [])[2] || '';
     check('the heatmap\'s five steps are in both theme blocks', [1, 2, 3, 4, 5].every((n) => block(':root').includes(`--heat-${n}:`) && block('[data-theme="sentinel"]').includes(`--heat-${n}:`)));
+  }
+
+  /* ---------- the Usage tab's review fixes (1.18.1) ---------- */
+
+  // T20: a payload drawn after its own reset is stale, in the week and in the notices
+  {
+    const R1 = NOW - 2 * H;
+    const R2 = R1 + 7 * D;
+    const hs = path.join(UX, 'stale.jsonl');
+    write(hs, `${reading(R1 - 3 * H, 94, { weekReset: sec(R1) })}\n${reading(R1 - H, 95, { weekReset: sec(R1) })}\n${reading(R1 + 5 * 60000, 94, { weekReset: sec(R1) })}\n`);
+    let at = R1 + 10 * 60000;
+    const su = U.createUsage({ root: null, historyFile: hs, overrideFile: null, now: () => at });
+    const s1 = su.view();
+    check('usage stale: a reading drawn after its own reset does not count in the new week (0 % assumed, no threshold crossed, no notice)', s1.week.end === R2 && s1.week.pct === 0 && s1.week.empty === 'since-reset' && s1.week.thresholds.every((x) => x.crossedAt === null) && su.pending().length === 0, JSON.stringify({ end: s1.week.end - R2, pct: s1.week.pct, th: s1.week.thresholds, n: su.pending().map((n) => n.text) }));
+    check('usage stale: it still counts in the week that reset, whose highest reading stays 95 %', s1.weeks.some((w) => w.end === R1 && w.peak === 95), JSON.stringify(s1.weeks.map((w) => [w.end - R1, w.peak])));
+    fs.appendFileSync(hs, `${reading(R1 + 15 * 60000, 1, { weekReset: sec(R2) })}\n${reading(R1 + 20 * 60000, 94, { weekReset: sec(R1) })}\n`);
+    at = R1 + 25 * 60000;
+    const s2 = su.view();
+    check('usage stale: the newest reading by time being stale leaves the boundary observed, from the fresh one', s2.week.end === R2 && s2.week.boundary.basis === 'observed' && s2.week.pct === 1 && su.pending().length === 0, JSON.stringify({ b: s2.week.boundary, pct: s2.week.pct }));
+    check('usage stale: staleReading is at or after the reset it carries, within 120 s', U.staleReading({ t: R1 + 1, weekReset: R1 }) && U.staleReading({ t: R1 - 60000, weekReset: R1 }) && !U.staleReading({ t: R1 - 5 * 60000, weekReset: R1 }) && !U.staleReading({ t: R1, weekReset: null }));
+  }
+
+  // T21: a spent week has no projection, and says when it ran out; the five-hour card says why it has no figure
+  {
+    const hp = path.join(UX, 'spent.jsonl');
+    write(hp, `${reading(S + H, 2)}\n${reading(NOW - 5 * H, 60)}\n${reading(NOW - 3 * H, 100)}\n`);
+    const sp = U.createUsage({ root: null, historyFile: hp, overrideFile: null, now: () => NOW }).view();
+    check('usage spent: no projection, the time it ran out (observed) and who stands in', sp.week.pct === 100 && sp.week.level === 'spent' && sp.week.projection === null && sp.week.spentAt === NOW - 3 * H && /Gemini/.test(sp.week.standby), JSON.stringify({ p: sp.week.projection, at: sp.week.spentAt }));
+    check('usage five-hour: with no figure, how many readings there were, since when, and that none carried one', sp.five.pct === null && sp.five.none && sp.five.none.readings === 3 && sp.five.none.withFive === 0 && sp.five.none.since === S + H, JSON.stringify(sp.five.none));
+  }
+
+  // T22: tokens per 1 % one way, in the pace card and in the weeks table
+  {
+    const cw = v1.weeks[v1.weeks.length - 1];
+    check('usage: this week\'s row in the weeks table carries the same tokens per 1 % as the pace card', cw.current && JSON.stringify(cw.perPercent) === JSON.stringify(v1.perPercent), JSON.stringify([cw.perPercent, v1.perPercent]));
+  }
+
+  // T23: the transcripts read never exceed the transcripts, on a first scan or a resumed one
+  {
+    const st1 = v1.tokens.status;
+    const fu = mk();
+    await fu.refresh({ wait: true });
+    const st2 = fu.view().tokens.status;
+    await fu.close();
+    check('usage index: files read never counts a file twice (first scan and resumed scan end at files of files)', st1.filesRead === st1.files && st2.filesRead === st2.files && st2.files > 0, JSON.stringify([st1.filesRead, st1.files, st2.filesRead, st2.files]));
+  }
+
+  // T24: IDE sessions are their own kind; a worktree's sessions count to its project
+  {
+    const P2 = path.join(UX, 'claude2', 'projects');
+    const cwdG = path.join(UX, 'work', 'gamma');
+    const cwdWT = path.join(cwdG, '.claude', 'worktrees', 'fields');
+    write(path.join(P2, 'C--work-gamma', 'g1.jsonl'), uline(T0, cwdG) + tline({ t: T0 + H, cwd: cwdG, id: 'g1', entry: 'claude-vscode', u: [1, 2, 3, 4] }));
+    write(path.join(P2, 'C--work-gamma--claude-worktrees-fields', 'g2.jsonl'), uline(T0, cwdWT) + tline({ t: T0 + 2 * H, cwd: cwdWT, id: 'g2', entry: 'cli', u: [1, 1, 1, 1] }));
+    let hid = [];
+    const gu = U.createUsage({ root: P2, scanDelayMs: 60000, pauseMs: 0, now: () => NOW, hidden: () => hid });
+    await gu.refresh({ wait: true });
+    const gv = gu.view();
+    const gk = Object.fromEntries(gv.tokens.byKind.map((k) => [k.key, k.split]));
+    check('usage kinds: claude-vscode is an IDE session, kept apart from the terminal\'s', JSON.stringify(gk.ide) === '[1,2,3,4]' && JSON.stringify(gk.cli) === '[1,1,1,1]' && gv.tokens.byKind.find((k) => k.key === 'ide').label === 'IDE sessions' && U.kindOf('a/b.jsonl', { entrypoint: 'sdk-cli' }) === 'cli', JSON.stringify(gk));
+    check('usage names: a worktree\'s sessions fold into their project, one row by its name', gv.tokens.byProject.length === 1 && gv.tokens.byProject[0].name === 'gamma' && gv.tokens.byProject[0].key === 'C--work-gamma' && sumOf(gv.tokens.byProject[0].split) === 14, JSON.stringify(gv.tokens.byProject));
+    hid = ['C--work-gamma'];
+    const gp = gu.view().tokens.byProject;
+    check('usage names: a private project\'s worktrees are private too, the project counted once', gp.length === 1 && gp[0].name === 'Private projects (1)' && sumOf(gp[0].split) === 14, JSON.stringify(gp));
+    await gu.close();
+  }
+
+  // T25: the charts' fixes
+  {
+    check('chart: the gauge takes side room only when its even-pace label overhangs, the same on both sides', CH.gaugePad(260, 50) === 0 && CH.gaugePad(260, null) === 0 && CH.gaugePad(260, 27) > 20 && CH.gaugePad(260, 27) < 60 && CH.gaugePad(260, 73) === CH.gaugePad(260, 27), [CH.gaugePad(260, 27), CH.gaugePad(260, 73)].join(','));
+    const wide = CH.heatLayout({ width: 1538, rows: 8, cols: 24 });
+    check('chart: heatmap cells grow with a wide card to 60 px, rows taller with them', wide.px === 60 && wide.py === 34 && wide.width === 70 + 60 * 24 && wide.width <= 1538, JSON.stringify(wide));
+    // The burn chart's labels on a phone-width card, drawn into a bare SVG document of the check's own.
+    {
+      class SN {
+        constructor(tag) { Object.assign(this, { nodeType: 1, tag, attrs: {}, children: [], text: '' }); }
+        setAttribute(k, v) { this.attrs[k] = String(v); }
+        getAttribute(k) { return this.attrs[k] ?? null; }
+        set textContent(v) { this.text = String(v); }
+        get textContent() { return this.text; }
+        append(...k) { this.children.push(...k); }
+        addEventListener() {}
+        all() { return this.children.flatMap((c) => [c, ...(c.all ? c.all() : [])]); }
+      }
+      const savedDoc = globalThis.document;
+      globalThis.document = { createElementNS: (_, tag) => new SN(tag) };
+      try {
+        const from = 0;
+        const to = 7 * D;
+        const now = 1.6 * D;
+        const svg = CH.lines({ width: 346, height: 210, from, to, now, nowSide: 'before', refs: [{ y: 90, label: 'critical, 90 %', at: 'start' }],
+          series: [{ key: 'used', cls: 'v1', points: [[from, 0], [1.5 * D, 92.4]], step: true, end: now }, { key: 'proj', cls: 'v1', points: [[now, 92.4], [6.5 * D, 100]], dashed: true, endLabel: '≈ runs out Sun 12/13 11:10 PM' }],
+          marks: [{ t: now, v: 92.4, cls: 'v1', big: true, label: '92.4 % now' }] });
+        const g = CH.burnGeometry({ width: 346, height: 210, from, to });
+        const texts = svg.all().filter((n) => n.tag === 'text');
+        const ref = texts.find((n) => n.text === 'critical, 90 %');
+        const rx = Number(ref?.getAttribute('x'));
+        const nx = g.x(now);
+        check('chart: the 90 % label keeps clear of the now line and its label on a narrow card', !!ref && (rx > nx + 4 || rx + 14 * 6.2 < nx - 30), `${rx} vs now at ${nx}`);
+        const end = texts.find((n) => n.text.startsWith('≈ runs out'));
+        check('chart: an end label that would run past the plot ends at its point instead', end?.getAttribute('text-anchor') === 'end', end?.getAttribute('text-anchor'));
+      } finally {
+        if (savedDoc === undefined) delete globalThis.document; else globalThis.document = savedDoc;
+      }
+    }
+    const t21 = CH.heatHourTicks(21);
+    check('chart: the heatmap\'s hours on the 12-hour clock at every width', t21.length === 8 && t21[0].label === '12 AM' && t21[4].label === '12 PM' && t21[7].label === '9 PM' && CH.heatHourTicks(12)[1].label === '3a' && CH.heatHourTicks(60).length === 24 && CH.heatHourTicks(32)[1].label === '2 AM', JSON.stringify(t21));
   }
 }
 

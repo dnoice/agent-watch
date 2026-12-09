@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Usage View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Usage View (dd1 Tools Edition - v1.1)
  *     - File Name: usage.js
  *     - Relative Path: web/usage.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
+ *     - Version: 1.1.0
  *     - Date: 12/09/2026
  *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,12 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Review
+ *       fixes: a spent week's own tiles (ran out, back, none left) and no
+ *       projection on the burn chart; the projection capped at 100 %; the
+ *       breakdowns ahead of the charts; one tokens per 1 % on the page; the
+ *       gauge's key, plain level line and room for its labels; the status
+ *       row's times filled at once; the five-hour card's cause.
  *     - 1.0.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, the Usage tab Dennis asked for on 12/09/2026: the weekly
  *       allotment's gauge, pace and projection, the five-hour window, the
@@ -32,7 +38,10 @@
  *       measure (all tokens, without cache reads, output) for every token
  *       figure, and the transcripts read
  *     - The week gauge, pace tiles and the five-hour card, their countdowns
- *       ticking on the page's one clock
+ *       ticking on the page's one clock; once the week is spent, when it ran
+ *       out and when it comes back in place of a projection
+ *     - The breakdowns by project, model, kind and token type straight under
+ *       them, ahead of the charts
  *     - The burn chart (used, even pace, projection) over tokens per hour,
  *       tokens per day by model, hour by day (this week or an average of
  *       the last four), and the breakdowns
@@ -53,13 +62,17 @@
  * ----------------------------------------------------------------------------
  */
 
-import { $, el, fill, icon, num, whyText, api, onTick, store, how } from './core.js';
-import { chartCard, columns, hbars, vizTable, compact, arcGauge, gaugeGeometry, lines, heatmap, meterList } from './chart.js';
+import { $, el, fill, icon, num, whyText, api, onTick, store, how, agoShort } from './core.js';
+import { chartCard, columns, hbars, vizTable, compact, arcGauge, gaugeGeometry, gaugePad, lines, heatmap, meterList } from './chart.js';
 import * as M from './usage-model.js';
 
 const LOAD_MS = 15000;
 const HOUR = 3600000;
-const KIND_WORD = { cli: 'Terminal sessions', desktop: 'Desktop Code', subagent: 'Subagents', workflow: 'Workflow agents' };
+const KIND_WORD = { cli: 'Terminal sessions', ide: 'IDE sessions', desktop: 'Desktop Code', subagent: 'Subagents', workflow: 'Workflow agents' };
+// The gauge card's line under its title: the level in words, so the colour is never alone.
+const LEVEL_LINE = { ok: 'Within the allotment', high: 'High: 75 % or more used', critical: 'Critical: 90 % or more used', unknown: 'No reading yet' };
+/** An hour of the day as the heatmap's table heads it: 12a, 1a ... 11p. */
+const hourShort = (h) => (h === 0 ? '12a' : h === 12 ? '12p' : h < 12 ? `${h}a` : `${h - 12}p`);
 
 const EMPTY = {
   'no-file': 'No usage reading yet. The status line keeps them from version 1.12.0 of statusline-command.sh; the first appears the next time a Claude Code session in a terminal draws its status line.',
@@ -88,12 +101,19 @@ function placed(area, iconName, c) {
   return c;
 }
 
-// A tile: its label, the value (words, not a figure, set smaller), the line under it and its basis.
+// A tile: its label, the value (words, not a figure, set smaller), the line under it (text, or
+// nodes such as a ticking countdown) and its basis.
 const tile = (label, value, sub, { tone = null, basis = null, why = null } = {}) => el('div', { class: `kpi us-kpi${tone ? ` is-${tone}` : ''}` },
   el('span', { class: 'kpi-label', text: label }),
   el('b', { class: `kpi-value${/^[≈\d.\s%-]*$/.test(value) || value.length < 9 ? '' : ' is-words'}`, text: value }),
-  sub ? el('span', { class: 'kpi-sub', text: sub }) : null,
+  sub ? el('span', { class: 'kpi-sub' }, sub) : null,
   basis ? el('span', { class: 'us-kpi-foot' }, chip(basis, why)) : null);
+
+/** Tokens per 1 % under the measure from a perPercent record, or null until it is enough. */
+const perOf = (pp, amt) => (pp && pp.enough && pp.split && pp.pctSpan ? amt(pp.split) / pp.pctSpan : null);
+const PER_WHY = 'Estimated: the tokens over the points the percentage moved while readings were kept (from the week\'s start at 0 % when the readings reach back to it). It reads low when desktop chats or cloud sessions were busy: they count toward the percentage but leave no transcript here.';
+/** A short day and time: Wed 8:22 AM. */
+const shortWhen = (t) => `${M.dayText(t).slice(0, 3)} ${M.clockText(t)}`;
 
 export function createUsageView(ctx) {
   let data = null;
@@ -192,7 +212,8 @@ export function createUsageView(ctx) {
     if (!d.current) parts.push(el('span', { text: `from ${M.resetText(w.start)}` }));
     if (w.lastReading) {
       parts.push(el('span', {}, `last reading ${M.clockText(w.lastReading)}${new Date(w.lastReading).toDateString() !== new Date().toDateString() ? ` ${M.dayText(w.lastReading)}` : ''}, `,
-        el('span', { 'data-tick-from': String(w.lastReading), 'data-tick-format': 'ago', text: '' })));
+        // Filled now, not on the next tick, so the row never shows a blank on a reload.
+        el('span', { 'data-tick-from': String(w.lastReading), 'data-tick-format': 'ago', text: `${agoShort(Date.now() - w.lastReading)} ago` })));
     }
     if (w.historySince) parts.push(el('span', { text: `history since ${M.dateText(w.historySince)}` }));
     fill($('us-line'), parts.flatMap((p, i) => [i ? el('span', { class: 'us-dot', 'aria-hidden': 'true', text: '·' }) : null, p]));
@@ -207,7 +228,7 @@ export function createUsageView(ctx) {
     } else {
       fill($('us-scan'), el('span', { title: whyText(d.tokens.why) },
         icon('files'), ` Transcripts: ${num(st.files)} files, ${(st.bytes / 1e9).toFixed(1)} GB, read `,
-        st.lastLook ? el('span', { 'data-tick-from': String(st.lastLook), 'data-tick-format': 'ago', text: '' }) : 'not yet'));
+        st.lastLook ? el('span', { 'data-tick-from': String(st.lastLook), 'data-tick-format': 'ago', text: `${agoShort(Date.now() - st.lastLook)} ago` }) : 'not yet'));
     }
     const warns = [];
     if (failed) warns.push('The service did not answer; retrying.');
@@ -228,9 +249,11 @@ export function createUsageView(ctx) {
     const d = data;
     const out = [];
     if (d.current && d.week.pct !== null && d.week.pct >= 100) {
+      // One sentence of running text (the paragraph is a block, the chip inline in it), so no gap
+      // lands before a full stop; times read day first, as everywhere on the page.
       out.push(el('div', { class: 'us-banner is-spent', role: 'status' }, icon('battery-warning', 'ph-duotone'),
         el('p', {}, el('b', { text: 'Weekly allotment spent' }),
-          d.week.spentAt ? ` at ${M.clockText(d.week.spentAt)} ${M.dayText(d.week.spentAt)} ` : ' ', chip('observed', d.week.why), '. ',
+          d.week.spentAt ? ` at ${M.dayText(d.week.spentAt)} ${M.clockText(d.week.spentAt)} ` : ' ', chip('observed', d.week.why), '. ',
           `${(d.week.standby || d.standbyText || '').replace(/\s*until the reset\.?$/i, ' until the reset')}: ${M.resetText(d.week.end)}, in `,
           el('span', { class: 'us-tick', 'data-until': String(d.week.end), text: M.countdown(d.week.end - Date.now()) }), '.')));
     } else if (d.current && d.five && d.five.pct !== null && d.five.pct >= 100 && d.five.end) {
@@ -251,20 +274,30 @@ export function createUsageView(ctx) {
   function gaugeCard() {
     const d = data;
     const w = d.week;
-    const size = gaugeSize();
     const pct = w.pct;
+    const even = d.current ? w.evenPct : null;
+    // On a phone the dial and the room its even-pace label needs must fit the card: the dial gives way.
+    let size = gaugeSize();
+    const room = window.innerWidth < 600 ? window.innerWidth - 72 : Infinity;
+    while (size > 180 && size + 2 * gaugePad(size, even) > room) size -= 10;
+    const pad = gaugePad(size, even);
     const projected = d.current && w.projection ? w.projection.atReset : null;
     const label = pct === null ? 'No weekly reading.'
       : `${M.pctText(pct)} of ${d.current ? 'this' : 'that'} week's allotment used${d.current && w.evenPct !== null ? `; even pace ${Math.round(w.evenPct)} percent` : ''}; ${d.current ? 'resets' : 'reset'} ${M.resetWords(w.end)}`;
-    const svg = arcGauge({ size, pct, even: d.current ? w.evenPct : null, projected, level: w.level, label: label.replace(/ %/g, ' percent') });
+    const svg = arcGauge({ size, pct, even, projected, level: w.level, label: label.replace(/ %/g, ' percent') });
     const g = gaugeGeometry(size);
+    const figText = pct === null ? '-' : M.pctText(pct);
     const fig = el('div', { class: 'us-dial-centre' },
-      el('b', { class: 'us-figure', text: pct === null ? '-' : M.pctText(pct) }),
+      el('b', { class: 'us-figure', text: figText }),
       el('span', { class: 'us-figure-cap', text: pct === null ? 'no reading' : w.level === 'spent' ? 'spent' : d.current ? 'of this week\'s allotment' : 'highest reading that week' }),
       pct !== null ? el('span', { class: 'us-figure-at' }, chip(w.pct === 0 && w.empty === 'since-reset' ? 'assumed' : 'observed', w.why), w.at ? ` ${M.clockText(w.at)}` : null) : null);
-    fig.style.fontSize = `${Math.round(size * 0.17)}px`;
+    // The figure fits inside the band: its width in ems (digits about 0.58, % 0.85, the rest 0.3)
+    // kept to three quarters of the inner diameter, and never over 0.17 of the dial.
+    const inner = 2 * (g.r - g.band / 2);
+    const ems = [...figText].reduce((n, ch) => n + (/\d/.test(ch) ? 0.58 : ch === '%' ? 0.85 : 0.3), 0);
+    fig.style.fontSize = `${Math.round(Math.min(size * 0.17, (inner * 0.74) / Math.max(1, ems)))}px`;
     fig.style.top = `${Math.round(g.cy)}px`;
-    const dial = el('div', { class: `us-dial is-${w.level}`, width: `${size}px` }, svg, fig);
+    const dial = el('div', { class: `us-dial is-${w.level}`, width: `${size + 2 * pad}px` }, svg, fig);
     const lines2 = [];
     if (d.current) {
       lines2.push(el('p', { class: 'us-countdown' },
@@ -272,6 +305,12 @@ export function createUsageView(ctx) {
         el('span', { class: 'sr-only', id: null, 'data-sr-until': String(w.end), text: `resets in ${M.countdown(w.end - Date.now()).replace(/ \d+ s$/, '')}` })));
     } else lines2.push(el('p', { class: 'us-countdown', text: 'ended' }));
     lines2.push(el('p', { class: 'us-reset' }, el('span', { text: M.resetText(w.end) }), chip(w.boundary?.basis, w.boundary?.label ? `The reset time is ${w.boundary.label}.` : null)));
+    // The dashed arc's key, whenever the dial draws it.
+    if (projected !== null && pct !== null && projected > pct + 0.2) {
+      const out = w.projection.runsOutAt && w.projection.runsOutAt < w.end ? w.projection.runsOutAt : null;
+      lines2.push(el('p', { class: 'us-proj-key' }, el('span', { class: `us-dash-key is-${w.level}`, 'aria-hidden': 'true' }),
+        out ? `dashed: at this rate it runs out ≈ ${M.dayText(out)} ${M.clockText(out)}` : `dashed: ≈ ${M.pctText(projected)} at the reset, at this rate`));
+    }
     // The thresholds: one crossed reads its time, one not yet crossed its figure alone, dimmed.
     lines2.push(el('div', { class: 'us-thresholds-row' }, el('span', { class: 'us-control-label', text: 'Thresholds' }),
       el('ul', { class: 'us-thresholds', 'aria-label': 'Thresholds, with the time each was crossed' }, (w.thresholds || []).map((t) => el('li', { class: t.crossedAt ? 'is-crossed' : null, title: t.crossedAt ? `Crossed ${M.resetWords(t.crossedAt)}` : 'Not crossed yet' },
@@ -279,7 +318,8 @@ export function createUsageView(ctx) {
     const why = [];
     if (w.empty === 'no-file' || w.empty === 'no-limits') why.push(el('p', { class: 'empty', text: EMPTY[w.empty] }));
     else if (w.empty === 'since-reset') why.push(el('p', { class: 'empty', text: `No reading since the reset at ${M.dayText(w.start)} ${M.clockText(w.start)}: 0 % is assumed until a session draws its status line.` }));
-    return card('gauge', d.current ? 'This week\'s allotment' : `The week of ${M.rangeText(w.start, w.end)}`, 'gauge', d.current ? `${M.LEVEL_WORD[w.level]}${w.level === 'ok' || w.level === 'unknown' ? '' : ' (status colour)'}` : 'an earlier week',
+    const sub = !d.current ? 'an earlier week' : w.level === 'spent' ? `Spent. ${(w.standby || d.standbyText || '').trim()}` : LEVEL_LINE[w.level] || LEVEL_LINE.unknown;
+    return card('gauge', d.current ? 'This week\'s allotment' : `The week of ${M.rangeText(w.start, w.end)}`, 'gauge', sub,
       el('div', { class: 'us-gauge-wrap' }, dial, el('div', { class: 'us-gauge-text' }, ...lines2, ...why)));
   }
 
@@ -290,29 +330,48 @@ export function createUsageView(ctx) {
     const w = d.week;
     if (!d.current) {
       const row = d.weeks.find((x) => x.end === w.end);
-      const per = row && row.peak >= 2 ? amt(row.split) / row.peak : null;
+      const per = perOf(row?.perPercent, amt);
       return card('pace', 'That week', 'trend-up', 'Pace and projection belong to the current week',
         el('div', { class: 'kpis' },
           tile('Highest reading', M.pctText(w.pct), 'the highest the status line read that week', { basis: w.pct === null ? null : 'observed', why: w.why }),
           tile('Tokens', compact(amt(d.tokens.total)), mw(), { basis: 'observed', why: d.tokens.why }),
-          tile('Tokens per 1 %', per ? M.approx(compact(per), 'estimated') : '-', per ? `${mw()} over ${M.pctText(row.peak)}` : 'needs a reading of 2 % or more', { basis: per ? 'estimated' : null }),
+          tile('Tokens per 1 %', per ? M.approx(compact(per), 'estimated') : '-', per ? `${mw()}, over the ${M.pctText(row.perPercent.pctSpan)} the readings saw it move` : 'needs the readings to see the percentage move 2 points', { basis: per ? 'estimated' : null, why: PER_WHY }),
           tile('Replies', num(d.tokens.replies), 'each reply once, by its id', { basis: 'observed', why: d.tokens.why })));
     }
     const p = w.pace;
     const r = w.projection;
     const rateWords = r ? (r.from === 'recent' ? `at ${w.rate?.label === 'the last 24 h of readings' ? 'the last 24 h\'s' : 'the recent'} rate, ${r.pctPerHour.toFixed(2)} % an hour` : `at the week's average, ${r.pctPerHour.toFixed(2)} % an hour`) : EMPTY.rate;
-    const runsOut = r && r.runsOutAt;
-    const per = d.perPercent && d.perPercent.enough && d.perPercent.split ? amt(d.perPercent.split) / d.perPercent.pctSpan : null;
+    // Only a time still ahead is a run-out time; at 100 % the week ran out at spentAt.
+    const runsOut = r && r.runsOutAt && r.runsOutAt > d.now ? r.runsOutAt : null;
+    const per = perOf(d.perPercent, amt);
     const left = per && w.pct !== null ? Math.max(0, 100 - w.pct) * per : null;
     const noPct = w.pct === null;
+    const spent = !noPct && w.pct >= 100;
+    const paceTile = tile('Pace', noPct ? '-' : M.paceText(p), noPct ? 'no reading' : `${M.pctText(w.pct)} used, ${M.pctText(w.evenPct)} of the week gone`, { tone: p && p.word === 'ahead' ? 'bad' : p && p.word === 'behind' ? 'ok' : null, basis: p ? p.basis : null, why: w.why });
+    const todayTile = tile('Today', w.today ? M.pctText(w.today.pct) : '-', w.today ? (w.today.since === w.start ? 'since the reset' : 'since midnight') : 'no reading', { basis: w.today ? w.today.basis : null, why: w.today?.basis === 'estimated' ? 'Estimated: no reading before midnight, so the value then lies on the line from the reset (0 %) to the first reading.' : w.why });
+    const perTile = tile('Tokens per 1 %', per ? M.approx(compact(per), 'estimated') : '-', per ? `${mw()}, over the ${M.pctText(d.perPercent.pctSpan)} the readings saw it move${spent ? '' : `; ${M.approx(compact(left), 'estimated')} left`}` : 'needs the readings to see the percentage move 2 points', { basis: per ? 'estimated' : null, why: PER_WHY });
+    if (spent) {
+      // The week is spent: when it ran out (observed) and when it comes back, not a projection.
+      const back = el('span', {}, 'in ', el('span', { 'data-until': String(w.end), text: M.countdown(w.end - Date.now()) }), `, ${M.dayText(w.end)}`);
+      return card('pace', 'Pace and projection', 'trend-up', 'The week is spent: when it ran out and when it comes back',
+        el('div', { class: 'kpis' },
+          paceTile,
+          tile('Ran out', w.spentAt ? shortWhen(w.spentAt) : 'spent', w.spentAt ? `${M.dayText(w.spentAt)}, the first reading of 100 %` : 'the week reads 100 %', { tone: 'bad', basis: 'observed', why: w.why }),
+          tile('Back', shortWhen(w.end), back, { basis: w.boundary?.basis || null, why: w.boundary?.label ? `The reset time is ${w.boundary.label}.` : null }),
+          tile('Allowance', 'none left', (w.standby || d.standbyText || '').trim() || 'until the reset', { tone: 'bad', basis: 'observed', why: w.why }),
+          todayTile,
+          perTile));
+    }
+    // A projection past 100 % lands on 100 % at the reset: it runs out first, at runsOut.
+    const over = r && r.atReset >= 100;
     return card('pace', 'Pace and projection', 'trend-up', 'Against an even week, and where the rate lands at the reset',
       el('div', { class: 'kpis' },
-        tile('Pace', noPct ? '-' : M.paceText(p), noPct ? 'no reading' : `${M.pctText(w.pct)} used, ${M.pctText(w.evenPct)} of the week gone`, { tone: p && p.word === 'ahead' ? 'bad' : p && p.word === 'behind' ? 'ok' : null, basis: p ? p.basis : null, why: w.why }),
-        tile('At the reset', r ? M.approx(M.pctText(r.atReset), 'estimated') : '-', rateWords, { tone: r && r.atReset >= 100 ? 'bad' : null, basis: r ? 'estimated' : null, why: 'Estimated: the weekly percentage plus the rate times the hours left.' }),
-        tile('Runs out', runsOut ? M.approx(`${M.dayText(runsOut).slice(0, 3)} ${M.clockText(runsOut)}`, 'estimated') : r ? 'not before the reset' : '-', runsOut ? `${M.dayText(runsOut)}, at that rate` : r ? 'at that rate' : EMPTY.rate, { tone: runsOut ? 'bad' : null, basis: r ? 'estimated' : null, why: 'Estimated: when the projection reaches 100 %, at the same rate.' }),
+        paceTile,
+        tile('At the reset', r ? M.approx(M.pctText(Math.min(100, r.atReset)), 'estimated') : '-', over ? `capped: it runs out before the reset, ${rateWords}` : rateWords, { tone: over ? 'bad' : null, basis: r ? 'estimated' : null, why: 'Estimated: the weekly percentage plus the rate times the hours left, at most 100 %.' }),
+        tile('Runs out', runsOut ? M.approx(shortWhen(runsOut), 'estimated') : r ? 'not before the reset' : '-', runsOut ? `${M.dayText(runsOut)}, at that rate` : r ? 'at that rate' : EMPTY.rate, { tone: runsOut ? 'bad' : null, basis: r ? 'estimated' : null, why: 'Estimated: when the projection reaches 100 %, at the same rate.' }),
         tile('Allowance', w.allowance ? M.approx(`${w.allowance.pctPerDay.toFixed(1)} % a day`, 'estimated') : '-', w.allowance ? `to land on 100 % at the reset, ${w.allowance.daysLeft.toFixed(1)} days left` : 'no reading', { basis: w.allowance ? 'estimated' : null, why: 'Estimated: what is left, spread evenly over the days to the reset.' }),
-        tile('Today', w.today ? M.pctText(w.today.pct) : '-', w.today ? (w.today.since === w.start ? 'since the reset' : 'since midnight') : 'no reading', { basis: w.today ? w.today.basis : null, why: w.today?.basis === 'estimated' ? 'Estimated: no reading before midnight, so the value then lies on the line from the reset (0 %) to the first reading.' : w.why }),
-        tile('Tokens per 1 %', per ? M.approx(compact(per), 'estimated') : '-', per ? `${mw()}, over ${M.pctText(d.perPercent.pctSpan)} this week; ${M.approx(compact(left), 'estimated')} left` : 'needs the percentage to move 2 points, with tokens beside it', { basis: per ? 'estimated' : null, why: 'Estimated, and low when desktop chats or cloud sessions were busy: they count toward the percentage but leave no transcript here.' })));
+        todayTile,
+        perTile));
   }
 
   /* ---------- five-hour ---------- */
@@ -327,19 +386,28 @@ export function createUsageView(ctx) {
     const f = d.five;
     const body = [];
     if (f.pct === null) {
-      body.push(el('p', { class: 'empty', text: d.empty.readings ? EMPTY[d.empty.readings] : 'No five-hour reading in the history yet: it comes with the weekly one when Claude Code sends it.' }));
+      // One message, naming the cause: no history, or readings that carried no five-hour figure.
+      const n = f.none || {};
+      let text = 'No five-hour reading yet.';
+      if (d.empty.readings) text = EMPTY[d.empty.readings];
+      else if (n.readings && !n.withFive) text = `The ${num(n.readings)} ${n.readings === 1 ? 'reading' : 'readings'} since ${M.dayText(n.since)} ${M.clockText(n.since)} carried no five-hour figure: Claude Code's status line sent none with ${n.readings === 1 ? 'it' : 'them'}. It shows here when one comes.`;
+      else if (n.newestFive) text = `No five-hour window is open: the last five-hour figure came at ${M.dayText(n.newestFive)} ${M.clockText(n.newestFive)}, over five hours ago. A new window opens with the next message.`;
+      body.push(el('p', { class: 'empty', text }));
     } else {
       body.push(el('p', { class: 'us-five-figure' }, el('b', { text: M.pctText(f.pct) }), el('span', { class: `us-level is-${f.level}`, text: f.ended ? 'window ended' : M.LEVEL_WORD[f.level] }), chip(f.basis, f.basis === 'assumed' ? 'Assumed: the window ended, and a new one starts with the next message.' : data.week.why)));
       body.push(el('div', { class: `us-meter is-${f.level}`, role: 'img', 'aria-label': `${M.pctText(f.pct)} of the five-hour limit` }, el('span', { width: `${Math.min(100, f.pct)}%` })));
       if (f.ended) body.push(el('p', { class: 'us-five-line', text: `The window ended at ${M.clockText(f.endedAt)}. A new one starts with the next message.` }));
       else if (f.end) {
         body.push(el('p', { class: 'us-five-line' }, `resets ${M.clockText(f.end)}, in `, el('b', { class: 'us-tick', 'data-until': String(f.end), text: M.countdown(f.end - Date.now()) })));
-        if (f.projection) {
-          body.push(el('p', { class: 'us-five-line' }, f.projection.hitsAt && f.pct < 100 ? `${M.approx(`reaches 100 % at ${M.clockText(f.projection.hitsAt)}`, 'estimated')}` : f.pct >= 100 ? 'reached 100 %' : M.approx(`${M.pctText(Math.min(100, f.projection.atReset))} at its reset`, 'estimated'), ' ', chip('estimated', 'Estimated: the window\'s percentage over the hours since it opened, carried to its reset.')));
+        // A projection only while the window has room left; at 100 % the figure above says it.
+        if (f.projection && f.pct < 100) {
+          body.push(el('p', { class: 'us-five-line' }, f.projection.hitsAt ? M.approx(`reaches 100 % at ${M.clockText(f.projection.hitsAt)}`, 'estimated') : M.approx(`${M.pctText(Math.min(100, f.projection.atReset))} at its reset`, 'estimated'), ' ', chip('estimated', 'Estimated: the window\'s percentage over the hours since it opened, carried to its reset.')));
         }
       }
     }
     const wins = f.windows || [];
+    // No window this week: the message above says why, and an empty strip would only repeat it.
+    if (!wins.length) return card('five', 'Five-hour window', 'clock-countdown', 'The short limit, for every Claude surface', ...body);
     const rows = wins.map((w) => ({ t: w.start, label: `${M.dayText(w.start)} ${M.clockText(w.start)} to ${M.clockText(w.end)}`, values: w.current ? { now: w.peak } : { past: w.peak } }));
     const series = [{ key: 'past', label: 'earlier windows', cls: 'open' }, { key: 'now', label: 'this window', cls: 'v1' }];
     const strip = chartCard({
@@ -370,9 +438,11 @@ export function createUsageView(ctx) {
       }
       return v;
     };
-    const proj = d.current && w.projection && w.pct !== null ? w.projection : null;
+    const spent = d.current && w.pct !== null && w.pct >= 100;
+    // A projection only while the week has room left and its end lies ahead of now.
+    const proj = d.current && !spent && w.projection && w.pct !== null && !(w.projection.runsOutAt && w.projection.runsOutAt <= now) ? w.projection : null;
     const projEnd = proj ? (proj.runsOutAt && proj.runsOutAt < w.end ? [proj.runsOutAt, 100] : [w.end, Math.min(100, proj.atReset)]) : null;
-    const projText = proj ? (proj.runsOutAt && proj.runsOutAt < w.end ? `≈ runs out ${M.dayText(proj.runsOutAt)} ${M.clockText(proj.runsOutAt)}` : `≈ ${M.pctText(proj.atReset)} at the reset`) : null;
+    const projText = proj ? (proj.runsOutAt && proj.runsOutAt < w.end ? `≈ runs out ${M.dayText(proj.runsOutAt)} ${M.clockText(proj.runsOutAt)}` : `≈ ${M.pctText(Math.min(100, proj.atReset))} at the reset`) : null;
     const legendItems = [{ label: 'used (highest reading so far)', cls: 'v1', shape: 'line' }, { label: 'even pace', cls: 'open', shape: 'line' }];
     if (proj) legendItems.push({ label: 'projection', cls: 'v1', shape: 'dash' });
     const hourRows = [];
@@ -389,19 +459,27 @@ export function createUsageView(ctx) {
       legendItems,
       note,
       render: (wd, tip) => {
-        // 420 high at the widest card (3440 px); less as the card narrows, so the week fits a screen.
-        const h = wd >= 2000 ? 420 : wd >= 1100 ? 340 : wd >= 700 ? 300 : wd >= 500 ? 260 : 210;
+        // At most 280 high, so the week and the cards under it share a screen; less on a narrow card.
+        const h = wd >= 1100 ? 280 : wd >= 700 ? 260 : wd >= 500 ? 240 : 210;
         const pts = series.map(([t, v]) => [t, v]);
+        const even = [[w.start, 0], [w.end, 100]];
         const marks = [];
         for (const th of w.thresholds || []) if (th.crossedAt && th.at < 100) marks.push({ t: th.crossedAt, v: val(th.crossedAt) ?? th.at, cls: 'v1' });
-        if (d.current && w.pct !== null && pts.length) marks.push({ t: now, v: w.pct, cls: 'v1', big: true, label: `${M.pctText(w.pct)} now` });
+        if (spent && w.spentAt) {
+          // Spent: one observed mark where it ran out, and no projection.
+          marks.push({ t: w.spentAt, v: 100, cls: 'v1', big: true, label: `spent ${M.clockText(w.spentAt)}`, below: true });
+        } else if (d.current && w.pct !== null && pts.length) {
+          // The now label goes under its dot when even pace or the projection would run through it above.
+          marks.push({ t: now, v: w.pct, cls: 'v1', big: true, label: `${M.pctText(w.pct)} now`, avoid: projEnd ? [even, [[now, w.pct], projEnd]] : even });
+        }
         const sers = [
-          { key: 'even', label: 'even pace', cls: 'open', points: [[w.start, 0], [w.end, 100]], thin: true },
+          { key: 'even', label: 'even pace', cls: 'open', points: even, thin: true },
           { key: 'used', label: 'used', cls: 'v1', points: pts, step: true, area: true, end: d.current ? now : w.end },
         ];
         if (projEnd) sers.push({ key: 'proj', label: 'projection', cls: 'v1', points: [[now, w.pct], projEnd], dashed: true, endLabel: wd >= 500 ? projText : null });
         const top = lines({
-          width: wd, height: h, from: w.start, to: w.end, series: sers, refs: [{ y: 90, label: 'critical, 90 %' }], marks, now: d.current ? now : null, tip,
+          // The 90 % line's label sits at its left end, where even pace is still near 0.
+          width: wd, height: h, from: w.start, to: w.end, series: sers, refs: [{ y: 90, label: 'critical, 90 %', at: 'start' }], marks, now: d.current ? now : null, nowSide: projEnd ? 'before' : 'after', tip,
           fmt: (v) => `${v} %`,
           label: `The weekly percentage over the week${w.pct !== null ? `, ${M.pctText(w.pct)}` : ''}, against even pace`,
           tipAt: (t) => {
@@ -414,8 +492,12 @@ export function createUsageView(ctx) {
               const pv = t >= et ? ev : w.pct + ((ev - w.pct) * (t - now)) / Math.max(1, et - now);
               rows.push({ cls: 'v1', value: M.approx(M.pctText(pv), 'estimated'), label: 'projected' });
             }
-            const s = hourly.get(Math.floor(t / HOUR) * HOUR);
-            rows.push({ value: compact(s ? amt(s) : 0), label: `${mw()} that hour` });
+            // An hour still to come has no tokens to count, not zero.
+            const hr = Math.floor(t / HOUR) * HOUR;
+            if (!(d.current && hr > now)) {
+              const s = hourly.get(hr);
+              rows.push({ value: compact(s ? amt(s) : 0), label: `${mw()} that hour` });
+            }
             return { title: `${M.dayText(t)} ${M.clockText(t)}`, rows };
           },
         });
@@ -539,7 +621,7 @@ export function createUsageView(ctx) {
           },
         }));
       },
-      table: () => vizTable(['Day', ...Array.from({ length: 24 }, (_, i) => String(i))], rows.map((r) => [r.label, ...r.cells.map((v) => (v === null ? '' : compact(v)))])),
+      table: () => vizTable(['Day', ...Array.from({ length: 24 }, (_, i) => hourShort(i))], rows.map((r) => [r.label, ...r.cells.map((v) => (v === null ? '' : compact(v)))])),
     });
     // The bins' legend and the week switch sit under the title, above what they scope.
     const head = c.querySelector('.viz-head');
@@ -638,7 +720,7 @@ export function createUsageView(ctx) {
       sub: 'The highest the status line read in each week',
       legendItems: peakSeries,
       empty: weeks.some((w) => w.peak !== null) ? null : 'No week has a reading yet.',
-      render: (wd, tip) => columns({ width: wd, height: 200, series: peakSeries, rows: peakRows, tip, fmt: (v) => `${Math.round(v)}`, label: 'Highest weekly reading per week', tipTitle: (r) => `${r.label}${r.w.current ? ' (this week)' : ''}`, onPick: (r) => open(r.w) }),
+      render: (wd, tip) => columns({ width: wd, height: 200, series: peakSeries, rows: peakRows, tip, fmt: (v) => `${Math.round(v)}`, label: 'Highest weekly reading per week', tipTitle: (r) => `${r.label}${r.w.current ? ' (this week)' : ''}`, onPick: (r) => open(r.w), labelLast: true }),
       table: () => vizTable(['Week', 'Highest reading'], peakRows.map((r) => [r.label, r.w.peak === null ? 'no reading' : M.pctText(r.w.peak)])),
     });
     const toks = chartCard({
@@ -646,26 +728,34 @@ export function createUsageView(ctx) {
       sub: `${M.measureOf(measure).label} on this machine`,
       legendItems: mSeries,
       empty: weeks.some((w) => (w.split || []).some(Boolean)) ? null : 'No tokens in the index yet.',
-      render: (wd, tip) => columns({ width: wd, height: 200, series: mSeries, rows: tokRows, tip, label: `${mw()} per week by model`, tipTitle: (r) => `${r.label}${r.w.current ? ' (this week so far)' : ''}`, onPick: (r) => open(r.w) }),
+      render: (wd, tip) => columns({ width: wd, height: 200, series: mSeries, rows: tokRows, tip, label: `${mw()} per week by model`, tipTitle: (r) => `${r.label}${r.w.current ? ' (this week so far)' : ''}`, onPick: (r) => open(r.w), labelLast: true }),
       table: () => vizTable(['Week', ...mSeries.map((s) => s.label)], tokRows.map((r) => [r.label, ...mSeries.map((s) => compact(r.values[s.key] || 0))])),
     });
     peaks.classList.add('us-inner');
     toks.classList.add('us-inner');
     const shown = week;
+    // The figures first, so a narrow card shows them before it scrolls; with the Output measure
+    // the second token column is all tokens, not output twice.
+    const second = measure === 'output' ? { head: 'All tokens', of: (w) => M.amount(w.split, 'all') } : { head: 'Output', of: (w) => w.split?.[3] || 0 };
+    const heads = [
+      { text: 'Week' }, { text: 'Highest', num: true }, { text: `Tokens (${M.measureOf(measure).label.toLowerCase()})`, num: true },
+      { text: 'Per 1 %', num: true, title: 'Tokens per 1 %, estimated: the tokens over the points the percentage moved while readings were kept, as in Pace and projection' },
+      { text: '5 h peak', num: true }, { text: second.head, num: true }, { text: 'Ended' }, { text: 'Boundary' },
+    ];
     const table = el('div', { class: 'table-wrap us-weeks-table' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['Week', 'Ended', 'Highest', '5 h peak', `Tokens (${M.measureOf(measure).label.toLowerCase()})`, 'Output', 'Per 1 %', 'Boundary'].map((h, i) => el('th', { scope: 'col', class: i >= 2 && i <= 6 ? 'num' : null, text: h })))),
+      el('thead', {}, el('tr', {}, heads.map((h) => el('th', { scope: 'col', class: h.num ? 'num' : null, title: h.title || null, text: h.text })))),
       el('tbody', {}, weeks.slice().reverse().map((w) => {
         const tokens = amt(w.split);
-        const per = w.peak !== null && w.peak >= 2 && tokens ? tokens / w.peak : null;
+        const per = perOf(w.perPercent, amt);
         const isShown = (shown === null && w.current) || shown === w.end;
         return el('tr', { class: `is-plain${isShown ? ' is-shown' : ''}` },
           el('th', { scope: 'row' }, el('button', { type: 'button', class: 'us-week-link', 'aria-current': isShown ? 'true' : null, onclick: () => open(w), title: w.current ? 'Show this week' : 'Show that week' }, `${M.rangeText(w.start, w.end)}${w.current ? ' (this week)' : ''}`)),
-          el('td', { text: w.current ? 'not yet' : M.resetText(w.end) }),
           el('td', { class: 'num', text: w.peak === null ? 'no reading' : M.pctText(w.peak) }),
-          el('td', { class: 'num', text: w.fivePeak === null ? '-' : M.pctText(w.fivePeak) }),
           el('td', { class: 'num', text: compact(tokens) }),
-          el('td', { class: 'num', text: compact(w.split?.[3] || 0) }),
-          el('td', { class: 'num', text: per ? M.approx(compact(per), 'estimated') : '-' }),
+          el('td', { class: 'num', title: per ? PER_WHY : null, text: per ? M.approx(compact(per), 'estimated') : '-' }),
+          el('td', { class: 'num', text: w.fivePeak === null ? '-' : M.pctText(w.fivePeak) }),
+          el('td', { class: 'num', text: compact(second.of(w)) }),
+          el('td', { text: w.current ? 'not yet' : M.resetText(w.end) }),
           el('td', {}, chip(w.boundary)));
       }))));
     const oldest = t.status.oldest;
@@ -685,7 +775,8 @@ export function createUsageView(ctx) {
     const key = `${data.stamp}|${measure}|${heat4w}|${week}|${gaugeSize()}`;
     if (!force && key === drawnKey) return;
     drawnKey = key;
-    fill($('us-grid'), gaugeCard(), paceCard(), fiveCard(), burnCard(), dailyCard(), heatCard(), projCard(), modelCard(), kindCard(), typeCard(), weeksCard());
+    // In reading order: where the week stands, what is eating it, then how it went and the weeks before.
+    fill($('us-grid'), gaugeCard(), paceCard(), fiveCard(), projCard(), modelCard(), kindCard(), typeCard(), burnCard(), dailyCard(), heatCard(), weeksCard());
     fill($('us-how'), how([
       'The percentages are the status line\'s readings: Claude Code sends them with every status line it draws, and statusline-command.sh keeps one line in ~/.claude/state/usage/rate-limits.jsonl each time a value changes.',
       'They cover every Claude surface on the account: this machine\'s terminals, the desktop app and cloud sessions.',
@@ -693,7 +784,7 @@ export function createUsageView(ctx) {
       'The tokens are this machine\'s Claude Code transcripts, each reply counted once by its id across every file; desktop chats and cloud sessions leave no transcript here, and Claude Code\'s own small helper calls are not in them.',
       'Observed figures were read; estimated ones (written with ≈) are worked out from them; assumed ones stand in where nothing was read.',
       'Pace compares the share used with the share of the week gone: behind means room to spare, ahead means spending faster than an even week allows.',
-      'Tokens per 1 % divides the tokens by the points the percentage moved, so it reads low when desktop chats or cloud sessions were busy.',
+      'Tokens per 1 % divides the tokens by the points the percentage moved while readings were kept, the same way in the pace card and the weeks table, so it reads low when desktop chats or cloud sessions were busy.',
       ...data.notes.filter((n) => !/^Desktop chats and cloud sessions/.test(n)),
     ].join(' '), 'How to read this'));
     collectTicks();

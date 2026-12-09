@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.0
+    - Version: 1.18.1
     - Date: 12/09/2026
     - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.1, the Usage
+      tab's review fixes; 1.18.0's count of new checks corrected from 66 to 70; app.css's
+      1.16.0 and 1.15.0 header entries rolled into the closing section.
     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.0, the Usage
       tab, and the heading 1.6.0's entry (Stage F) never had.
     - 1.17.2 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.17.2, token
@@ -95,6 +98,53 @@
 
 # agent-watch changelog
 
+## 1.18.1 (12/09/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The Usage tab's review fixes, from a fresh review of
+1.18.0 that read the code and drew the tab at every width, on parchment and sentinel, with the
+week on pace, critical and spent.
+
+- **Stale readings after a reset.** An idle session that draws its status line just after the
+  week turns sends the reset that passed and the old, high percentage. Such a reading (taken at
+  or after the reset it carries) now belongs only to the week that reset: it no longer counts
+  in the new week while that week's end is estimated or hand-set, so it can no longer raise the
+  50, 75 and 90 % notices for the new week at once (which would have hidden the real crossings
+  later that week), and it no longer turns an observed boundary into an estimate when it is the
+  newest reading.
+- **A spent week** has no projection. Its tiles say when it ran out (observed), when it comes
+  back with the countdown, and that none is left; the burn chart marks where it ran out instead
+  of drawing a projection from now to now under two labels. Before the week is spent, the
+  projection at the reset reads at most 100 % ("capped: it runs out before the reset").
+- **The layout.** The breakdowns by project, model, kind and token type come straight after the
+  gauge, pace and five-hour cards, ahead of the charts, and the burn chart is at most 280 px
+  high, so what is eating the week shows on the first screen. From 1800 px the grid has four
+  columns, as it had from 3000 px: the four breakdowns side by side in one row, so By token
+  type no longer stands 500 px taller than what it holds, and the weeks in a row of their own.
+  At 3440 px the heatmap's cells grow to 60 px and fill their card.
+- **One tokens per 1 %.** The weeks table worked it out as the week's tokens over its highest
+  reading, the pace card over the points the readings saw the percentage move; both now use the
+  pace card's way, and say so.
+- **Kinds and projects.** Sessions from the VS Code extension are IDE sessions, a kind of their
+  own (they were filed as terminal sessions); the token index's version is 2, so it is read
+  again once. A worktree's sessions count to their project, one row by its name, where they
+  showed as rows of the same name; a private project's worktrees are private too.
+- **Smaller fixes.** The status row's "ago" times are filled when drawn, not blank until the
+  next tick; the transcripts read no longer count a file twice ("2,415 of 1,210 files" after a
+  restart); the five-hour card says why it has no figure, in one message; its "reached 100 %"
+  line is gone (the figure says it); the gauge has room for its even-pace label, a key for its
+  dashed arc, a figure that stays inside the band and its level in plain words; the banner is
+  one sentence with no space before its full stops, the time day first; the 90 % line's label
+  sits at its left end, clear of even pace; each label on the burn chart takes the place with
+  the least in its way (the 90 % label moves past the now line, or under its line; the now
+  label goes under its dot when even pace or the projection would cross it; the runs-out label
+  ends at its point near the right edge), and the 90 % and now labels have a halo where a
+  line still crosses them; an hour still to come has no token row in the tooltip; the
+  heatmap's hours read on the 12-hour clock at every width; the shown week is marked by the
+  house's 3 px row bar, not a fill; with the Output measure the weeks table's second token
+  column is all tokens; its figures come first, with scroll shadows on a narrow card; and both
+  weekly charts always label the current week.
+- 16 new checks: 574 in all, every one passing.
+
 ## 1.18.0 (12/09/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — The Usage tab, from Dennis's request of 12/09/2026
@@ -147,7 +197,7 @@ the tab leads with.
 - The masthead's machine group wraps under the brand at 1240 px (1100 before), its bars and
   gaps tighten between 1241 and 1440 px, and the tabs close up below 1600 px with the run's name
   hidden below 1440 px, so the twelve tabs show at 1280 px without scrolling.
-- 66 new checks, from an invented `~/.claude` of their own: 558 in all, every one passing.
+- 70 new checks, from an invented `~/.claude` of their own: 558 in all, every one passing.
 
 ## 1.17.2 (11/19/2026)
 
@@ -1182,6 +1232,15 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Agents card's place in the Live grid and its rows, an opened row's
+  prompt and result, and an image opened in a feed row; new rules only,
+  in the theme's tokens.
+- 1.15.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The kind
+  marks on session cards, outlined in their colour; the desktop app's line
+  under the Sessions list; a session card's last change and the rail's
+  action line; a session's name gives way before its project on a narrow
+  card.
 - 1.14.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   focus board: three lanes as columns from 1280 px, run, agent and
   command cards with a live dot that dims when quiet, a token count

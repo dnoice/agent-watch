@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Charts (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Charts (dd1 Tools Edition - v1.2)
  *     - File Name: chart.js
  *     - Relative Path: web/chart.js
- *     - Artifact Type: script
- *     - Version: 1.1.0
+ *     - Artifact Type: javascript
+ *     - Version: 1.2.0
  *     - Date: 12/09/2026
  *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,15 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       gauge takes side room for its even-pace label (gaugePad); heatmap
+ *       cells grow to 60 px with the 12-hour clock on its axis
+ *       (heatHourTicks); in lines(), a reference label at either end or past
+ *       the now line, above or under its line, where least is in its way, a
+ *       mark's label under its dot where a line or the now label would cross
+ *       it, end and mark labels before their point near the right edge, and
+ *       the now label before its line (nowSide); band labels counted back
+ *       from the last, the last kept inside the chart.
  *     - 1.1.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — For the
  *       Usage tab: the arc gauge (track, fill, notches, the even-pace mark
  *       and the projection), a line chart over a time window with reference
@@ -247,7 +256,7 @@ function frame(width, height, top, { left = 46, right = 12, topPad = 10, bottom 
  * Columns, stacked by series, on a band axis (rows in order) or a time axis (rows with t, and from,
  * to and step). Each row: { label?, t?, values: { key: n }, title? }.
  */
-export function columns({ width, height = 200, series, rows, tip, time = null, bands = null, marker = null, fmt = compact, integer = true, tipTitle = null, onPick = null, label = 'Chart' }) {
+export function columns({ width, height = 200, series, rows, tip, time = null, bands = null, marker = null, fmt = compact, integer = true, tipTitle = null, onPick = null, label = 'Chart', labelLast = false }) {
   const totals = rows.map((r) => series.reduce((s, k) => s + (r.values[k.key] || 0), 0));
   const f = frame(width, height, Math.max(1, ...totals), { fmt, integer, topPad: bands && bands.length && time ? 34 : 10 });
   const n = rows.length;
@@ -308,8 +317,13 @@ export function columns({ width, height = 200, series, rows, tip, time = null, b
   } else {
     const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(f.pw / 84))));
     rows.forEach((r, i) => {
-      if (i % every) return;
-      xAxis.append(S('text', { x: f.m.left + i * band + band / 2, y: height - 6, 'text-anchor': 'middle', class: 'viz-tick', text: r.short || r.label }));
+      // labelLast counts back from the last band, so the newest (such as this week) always has its label.
+      if ((labelLast ? n - 1 - i : i) % every) return;
+      // A label that would run past the chart's right edge ends at it (10 px mono, ~6.2 px a character).
+      const lx = f.m.left + i * band + band / 2;
+      const text = r.short || r.label;
+      const over = lx + (text.length * 6.2) / 2 > width - 2;
+      xAxis.append(S('text', { x: over ? width - 2 : lx, y: height - 6, 'text-anchor': over ? 'end' : 'middle', class: 'viz-tick', text }));
     });
   }
   svg.addEventListener('keydown', (e) => {
@@ -460,14 +474,39 @@ export function gaugeGeometry(size) {
   return { cx, cy, r, band, height, deg: (pct) => -120 + 240 * Math.max(0, Math.min(100, pct)) / 100 };
 }
 
+/** The even-pace label's text, anchor and spot for a gauge of a size. */
+function evenLabel(size, even) {
+  const g = gaugeGeometry(size);
+  const d = g.deg(even);
+  const [x, y] = arcPoint(g.cx, g.cy, g.r + g.band / 2 + 20, d);
+  return { text: `even ${Math.round(even)} %`, x, y, anchor: d < -20 ? 'end' : d > 20 ? 'start' : 'middle' };
+}
+
+/**
+ * The room the gauge needs on each side, in px, so its even-pace label stays inside the SVG (and
+ * the card): 0 when the label fits, else what it overhangs, the same on both sides so the dial
+ * stays centred. Pure; the label is 10 px mono, about 6.2 px a character.
+ */
+export function gaugePad(size, even = null) {
+  if (even === null || even === undefined || !Number.isFinite(even)) return 0;
+  const L = evenLabel(size, even);
+  const w = L.text.length * 6.2 + 2;
+  const left = L.anchor === 'end' ? L.x - w : L.anchor === 'middle' ? L.x - w / 2 : L.x;
+  const right = L.anchor === 'start' ? L.x + w : L.anchor === 'middle' ? L.x + w / 2 : L.x;
+  const over = Math.max(0, -left, right - size);
+  return over > 0 ? Math.ceil(over) + 2 : 0;
+}
+
 /**
  * A 240° gauge open at the bottom: the track in the level's lighter step, the fill to pct in the
  * level's colour, a tick at even pace, the projection as a dashed arc on the band's centre line,
  * and notches at the thresholds. The figure in the middle is the page's own HTML, laid over it.
+ * The SVG is gaugePad() wider on each side than size when the even-pace label needs the room.
  */
 export function arcGauge({ size = 300, pct = null, even = null, projected = null, thresholds = [50, 75, 90], level = 'unknown', label = 'Gauge' }) {
   const g = gaugeGeometry(size);
-  const svg = S('svg', { class: `viz us-gauge is-${level}`, width: size, height: g.height, viewBox: `0 0 ${size} ${g.height}`, role: 'img', 'aria-label': label });
+  const pad = gaugePad(size, even);
+  const svg = S('svg', { class: `viz us-gauge is-${level}`, width: size + 2 * pad, height: g.height, viewBox: `${-pad} 0 ${size + 2 * pad} ${g.height}`, role: 'img', 'aria-label': label });
   svg.append(S('path', { d: arcPath(g.cx, g.cy, g.r, -120, 120), class: 'us-arc-track', 'stroke-width': g.band }));
   if (pct !== null && pct > 0) svg.append(S('path', { d: arcPath(g.cx, g.cy, g.r, -120, g.deg(pct)), class: 'us-arc-fill', 'stroke-width': g.band }));
   const outer = g.r + g.band / 2;
@@ -492,9 +531,8 @@ export function arcGauge({ size = 300, pct = null, even = null, projected = null
     const [x1, y1] = arcPoint(g.cx, g.cy, g.r - g.band / 2, g.deg(even));
     const [x2, y2] = arcPoint(g.cx, g.cy, outer + 6, g.deg(even));
     svg.append(S('line', { x1, y1, x2, y2, class: 'us-even' }));
-    const [tx, ty] = arcPoint(g.cx, g.cy, outer + 20, g.deg(even));
-    const d = g.deg(even);
-    svg.append(S('text', { x: tx, y: ty + 4, 'text-anchor': d < -20 ? 'end' : d > 20 ? 'start' : 'middle', class: 'us-even-label', text: `even ${Math.round(even)} %` }));
+    const L = evenLabel(size, even);
+    svg.append(S('text', { x: L.x, y: L.y + 4, 'text-anchor': L.anchor, class: 'us-even-label', text: L.text }));
   }
   return svg;
 }
@@ -537,10 +575,11 @@ export function dayTicks(from, to, max = 7) {
 
 /**
  * Lines over time on one y scale from 0 to yMax: step or straight, solid, thin or dashed, with a
- * wash under the area series; hairlines at refs, dots at marks, a now line, and a crosshair whose
+ * wash under the area series; hairlines at refs, dots at marks, a now line (its label after it, or
+ * before it with nowSide: 'before'), and a crosshair whose
  * tooltip comes from tipAt(t) → { title, rows }. Arrow keys move the crosshair an hour.
  */
-export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 25, 50, 75, 100], series = [], refs = [], marks = [], now = null, tip, tipAt = null, snapMs = 600000, fmt = (v) => `${v}`, label = 'Chart' }) {
+export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 25, 50, 75, 100], series = [], refs = [], marks = [], now = null, nowSide = 'after', tip, tipAt = null, snapMs = 600000, fmt = (v) => `${v}`, label = 'Chart' }) {
   const g = burnGeometry({ width, height, from, to, yMax });
   const svg = S('svg', { class: 'viz', width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label, tabindex: '0' });
   const grid = S('g', { class: 'viz-gridlines' }, yTicks.map((v) => S('g', {},
@@ -552,11 +591,21 @@ export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 
     xAxis.append(S('line', { x1: x, x2: x, y1: g.m.top + g.ph, y2: g.m.top + g.ph + (tk.major ? 5 : 3), class: 'viz-base' }));
     if (tk.major) xAxis.append(S('text', { x: Math.max(g.m.left + 4, Math.min(width - 30, x)), y: height - 6, 'text-anchor': 'middle', class: 'viz-tick', text: tk.label }));
   }
-  const refG = S('g', {});
-  for (const r of refs) {
-    refG.append(S('line', { x1: g.m.left, x2: g.m.left + g.pw, y1: g.y(r.y), y2: g.y(r.y), class: 'viz-ref' }));
-    if (r.label) refG.append(S('text', { x: g.m.left + g.pw - 4, y: g.y(r.y) - 4, 'text-anchor': 'end', class: 'viz-ref-label', text: r.label }));
-  }
+  // Where labels go: boxes are [left, top, right, bottom] in pixels, and segments [[x, y], [x, y]].
+  const nowX = now !== null && now > from && now < to ? g.x(now) : null;
+  const nowBox = nowX === null ? null : nowSide === 'before' ? [nowX - 26, g.m.top - 1, nowX - 4, g.m.top + 10] : [nowX + 4, g.m.top - 1, nowX + 26, g.m.top + 10];
+  const hitBox = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const hitSeg = ([[x0, y0], [x1, y1]], b) => {
+    if (Math.abs(x1 - x0) < 0.5) return x0 >= b[0] && x0 <= b[2] && Math.max(y0, y1) >= b[1] && Math.min(y0, y1) <= b[3];
+    const a = Math.max(b[0], Math.min(x0, x1));
+    const z = Math.min(b[2], Math.max(x0, x1));
+    if (a > z) return false;
+    const yAt = (x) => y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+    return Math.max(yAt(a), yAt(z)) >= b[1] && Math.min(yAt(a), yAt(z)) <= b[3];
+  };
+  const px = ([t, v]) => [g.x(Math.max(from, Math.min(to, t))), g.y(v)];
+  const labelBoxes = nowBox ? [nowBox] : [];
+  const segments = [];
   const lineG = S('g', {});
   for (const s of series) {
     const pts = (s.points || []).filter((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]));
@@ -567,14 +616,24 @@ export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 
       if (!i) d += `M${x},${g.y(v)}`;
       else if (s.step) d += `H${x}V${g.y(v)}`;
       else d += `L${x},${g.y(v)}`;
+      if (i && s.step) segments.push([px(pts[i - 1]), px([t, pts[i - 1][1]])], [px([t, pts[i - 1][1]]), px([t, v])]);
+      else if (i) segments.push([px(pts[i - 1]), px([t, v])]);
     });
-    if (s.end !== null && s.end !== undefined && s.step) d += `H${g.x(Math.min(to, s.end))}`;
+    if (s.end !== null && s.end !== undefined && s.step) {
+      d += `H${g.x(Math.min(to, s.end))}`;
+      const [t, v] = pts[pts.length - 1];
+      segments.push([px([t, v]), px([s.end, v])]);
+    }
     if (s.area) lineG.append(S('path', { d: `${d}V${g.y(0)}H${g.x(Math.max(from, pts[0][0]))}Z`, class: `viz-area c-${s.cls}` }));
     lineG.append(S('path', { d, class: `viz-line c-${s.cls}${s.dashed ? ' is-dashed' : ''}${s.thin ? ' is-thin' : ''}` }));
     if (s.endLabel) {
       const [t, v] = pts[pts.length - 1];
       const x = g.x(Math.min(to, t));
-      const anchor = x > g.m.left + g.pw - 120 ? 'end' : 'start';
+      // Turned to end at its point when it would run past the plot: 11 px mono, ~6.8 px a character.
+      const lw = s.endLabel.length * 6.8;
+      const anchor = x + 6 + lw > g.m.left + g.pw ? 'end' : 'start';
+      const lx = anchor === 'end' ? x - 6 - lw : x + 6;
+      labelBoxes.push([lx, g.y(v) - 19, lx + lw, g.y(v) - 4]);
       lineG.append(S('text', { x: anchor === 'end' ? x - 6 : x + 6, y: g.y(v) - 8, 'text-anchor': anchor, class: 'viz-end-label', text: s.endLabel }));
     }
   }
@@ -582,17 +641,59 @@ export function lines({ width, height = 300, from, to, yMax = 100, yTicks = [0, 
   for (const mk of marks) {
     if (!Number.isFinite(mk.t) || !Number.isFinite(mk.v)) continue;
     const x = g.x(Math.max(from, Math.min(to, mk.t)));
-    markG.append(S('circle', { cx: x, cy: g.y(mk.v), r: mk.big ? 4 : 3.5, class: `viz-dot c-${mk.cls}` }));
+    const y = g.y(mk.v);
+    markG.append(S('circle', { cx: x, cy: y, r: mk.big ? 4 : 3.5, class: `viz-dot c-${mk.cls}` }));
+    labelBoxes.push([x - 5, y - 5, x + 5, y + 5]);
     if (mk.label) {
-      const anchor = x > g.m.left + g.pw - 140 ? 'end' : 'start';
-      markG.append(S('text', { x: anchor === 'end' ? x - 8 : x + 8, y: g.y(mk.v) - 8, 'text-anchor': anchor, class: 'viz-end-label', text: mk.label }));
+      // The label sits after its dot, or before it when it would run past the plot; above it, or
+      // under it when a segment in mk.avoid ([[t, v], [t, v]], or a list of them) would run through
+      // it there, or the now line's label would meet it: 11 px mono, about 6.8 px a character.
+      const lw = mk.label.length * 6.8;
+      const anchor = x + 8 + lw > g.m.left + g.pw ? 'end' : 'start';
+      const xa = anchor === 'end' ? x - 8 - lw : x + 8;
+      const above = [xa, y - 21, xa + lw, y - 3];
+      const segs = !Array.isArray(mk.avoid) ? [] : Array.isArray(mk.avoid[0]?.[0]) ? mk.avoid : [mk.avoid];
+      const crosses = segs.some((seg) => Array.isArray(seg) && seg.length === 2 && hitSeg([px(seg[0]), px(seg[1])], above));
+      const below = mk.below || crosses || (nowBox !== null && hitBox(above, nowBox));
+      labelBoxes.push(below ? [xa, y + 6, xa + lw, y + 21] : [xa, y - 19, xa + lw, y - 4]);
+      markG.append(S('text', { x: anchor === 'end' ? x - 8 : x + 8, y: below ? y + 18 : y - 8, 'text-anchor': anchor, class: 'viz-end-label', text: mk.label }));
     }
+  }
+  const refG = S('g', {});
+  for (const r of refs) {
+    const ry = g.y(r.y);
+    refG.append(S('line', { x1: g.m.left, x2: g.m.left + g.pw, y1: ry, y2: ry, class: 'viz-ref' }));
+    if (!r.label) continue;
+    // A reference's label at the plot's right end, or its left with at: 'start' (where a rising line
+    // is still low), above its line. Where something is in the way it tries, in turn, just past
+    // the now line and its label, just before them and the other end, then the same under the line,
+    // and takes the place with the least in the way: another label or a dot (the worst), the now
+    // line, then a line crossing it. 10 px mono, ~6.2 px a character.
+    const lw = r.label.length * 6.2;
+    const startX = g.m.left + 4;
+    const endX = g.m.left + g.pw - 4 - lw;
+    const xs = [r.at === 'start' ? startX : endX];
+    if (nowBox) xs.push(Math.max(nowX + 4, nowBox[2]) + 2, Math.min(nowX - 4, nowBox[0]) - 2 - lw);
+    xs.push(r.at === 'start' ? endX : startX);
+    const nowStrip = nowX === null ? null : [nowX - 2, g.m.top, nowX + 2, g.m.top + g.ph];
+    let best = null;
+    [ry - 4, ry + 12].forEach((base, bi) => xs.forEach((lx, i) => {
+      if (lx < g.m.left + 2 || lx + lw > g.m.left + g.pw + 1) return;
+      const box = [lx, base - 9, lx + lw, base + 2];
+      const cost = labelBoxes.filter((b) => hitBox(box, b)).length * 100 + (nowStrip && hitBox(box, nowStrip) ? 50 : 0)
+        + segments.filter((sg) => hitSeg(sg, box)).length * 10 + bi + i * 0.1;
+      if (!best || cost < best.cost) best = { cost, lx, base, box };
+    }));
+    if (!best) best = { lx: xs[0], base: ry - 4, box: [xs[0], ry - 13, xs[0] + lw, ry - 2] };
+    labelBoxes.push(best.box);
+    refG.append(S('text', { x: best.lx, y: best.base, 'text-anchor': 'start', class: 'viz-ref-label', text: r.label }));
   }
   const nowG = S('g', {});
   if (now !== null && now > from && now < to) {
     const x = g.x(now);
     nowG.append(S('line', { x1: x, x2: x, y1: g.m.top, y2: g.m.top + g.ph, class: 'viz-now' }),
-      S('text', { x: x + 4, y: g.m.top + 9, class: 'viz-now-label', text: 'now' }));
+      // The now label after its line, or before it with nowSide: 'before' (where a line rises from now).
+      S('text', { x: nowSide === 'before' ? x - 4 : x + 4, y: g.m.top + 9, 'text-anchor': nowSide === 'before' ? 'end' : 'start', class: 'viz-now-label', text: 'now' }));
   }
   const cross = S('line', { class: 'viz-cross', y1: g.m.top, y2: g.m.top + g.ph, x1: 0, x2: 0, visibility: 'hidden' });
   let at = null;
@@ -638,8 +739,9 @@ export function heatLayout({ width, rows, cols = 24, turned = false }) {
   if (!turned) {
     const labelW = 70;
     const top = 18;
-    const px = Math.max(8, Math.min(40, Math.floor((width - labelW) / cols)));
-    const py = 24;
+    // The cells grow with the card to 60 px, rows a little taller past 40 px, so a wide card is filled.
+    const px = Math.max(8, Math.min(60, Math.floor((width - labelW) / cols)));
+    const py = px > 40 ? Math.round(24 + (px - 40) / 2) : 24;
     return { turned, labelW, top, px, py, cw: px - 2, ch: py - 2, width: labelW + px * cols, height: top + py * rows };
   }
   const labelW = 40;
@@ -650,6 +752,15 @@ export function heatLayout({ width, rows, cols = 24, turned = false }) {
 }
 
 const HOUR_LABEL = (h) => (h === 0 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM`);
+// Where cells are narrow: 12a, 3a, ... 9p, still the page's 12-hour clock.
+const HOUR_SHORT = (h) => (h === 0 ? '12a' : h === 12 ? '12p' : h < 12 ? `${h}a` : `${h - 12}p`);
+/** The hour axis across: every hour from 48 px cells, every second from 30, else every third; 12a form under 18 px. Pure. */
+export function heatHourTicks(px, cols = 24) {
+  const step = px >= 48 ? 1 : px >= 30 ? 2 : 3;
+  const out = [];
+  for (let c = 0; c < cols; c += step) out.push({ col: c, label: px >= 18 ? HOUR_LABEL(c % 24) : HOUR_SHORT(c % 24) });
+  return out;
+}
 
 /**
  * Hours by day: a row per day (or, turned, a column per day), a cell per hour in five bins of one
@@ -662,7 +773,7 @@ export function heatmap({ width, rows, cols = 24, bins, binOf, turned = false, n
   const pos = (ri, ci) => (turned ? [L.labelW + ri * L.px, L.top + ci * L.py] : [L.labelW + ci * L.px, L.top + ri * L.py]);
   const axis = S('g', { class: 'viz-xaxis' });
   if (!turned) {
-    for (let c = 0; c < cols; c += L.px >= 26 ? 2 : 3) axis.append(S('text', { x: L.labelW + c * L.px + L.cw / 2, y: 12, 'text-anchor': 'middle', class: 'viz-tick', text: L.px >= 30 ? HOUR_LABEL(c) : String(c) }));
+    for (const tk of heatHourTicks(L.px, cols)) axis.append(S('text', { x: L.labelW + tk.col * L.px + L.cw / 2, y: 12, 'text-anchor': 'middle', class: 'viz-tick', text: tk.label }));
     rows.forEach((r, ri) => axis.append(S('text', { x: L.labelW - 8, y: L.top + ri * L.py + L.ch / 2 + 4, 'text-anchor': 'end', class: 'viz-label', text: r.label })));
   } else {
     rows.forEach((r, ri) => axis.append(S('text', { x: L.labelW + ri * L.px + L.cw / 2, y: 13, 'text-anchor': 'middle', class: 'viz-tick', text: r.short || r.label })));

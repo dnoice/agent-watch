@@ -6,7 +6,7 @@
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.18.0
+ *     - Version: 1.18.1
  *     - Date: 12/09/2026
  *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.1, the Usage tab's review fixes (stale readings after a reset,
+ *       a spent week, IDE sessions, worktrees, the layout); no new command.
  *     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.18.0, the Usage tab: the weekly allotment watched from the status
  *       line's readings (pace, projection, the five-hour window, notices at
@@ -244,7 +247,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.18.0';
+export const VERSION = '1.18.1';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

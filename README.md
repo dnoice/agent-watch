@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.0
+    - Version: 1.18.1
     - Date: 12/09/2026
     - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,11 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Usage
+      section after the review fixes: the breakdowns' place, a spent week's
+      tiles, the five-hour card's cause, worktrees and IDE sessions, one
+      tokens per 1 %, stale readings, and the kinds in Where numbers come
+      from.
     - 1.18.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Usage
       tab: a section of its own after Reviews, the tab and the Week meter in
       The page, where its figures come from, the usage notices, the token
@@ -476,7 +481,8 @@ page's poll.
 | The weekly and five-hour percentages | `~/.claude/state/usage/rate-limits.jsonl`, one line per change written by the status line from what Claude Code hands it (`rate_limits.seven_day` and `five_hour`); a window's figure is the highest reading in it, since usage only grows within a window and a lower one is a stale payload |
 | The week's end | `~/.claude/statusline-week-reset` while it lies ahead (set by hand), else the newest reading's reset, else a known reset rolled forward by whole weeks (estimated), else Monday 12:00 AM (assumed); it starts at the previous reset a reading carried |
 | Usage tokens by hour | Every transcript under `~/.claude/projects` (sessions, subagents, workflow agents; never a journal), each reply once by its message id (or request id) across every file, the oldest file first, so a copy in a resumed or forked session counts to the original |
-| Project names in Usage | The folder its sessions ran in (the first `cwd` in a transcript's first 64 KB); in the clients lane, a segment named `_clients` or `clients`, only the next segment, its code |
+| Project names in Usage | The folder its sessions ran in (the first `cwd` in a transcript's first 64 KB); a worktree's sessions (a folder ending `--claude-worktrees-<name>`) under the project they belong to; in the clients lane, a segment named `_clients` or `clients`, only the next segment, its code |
+| Usage kinds | Where a transcript lies (a session's `subagents`, or its `subagents/workflows`) and, for a session, the `entrypoint` on its replies: `claude-desktop` is the desktop app, `claude-vscode` (or another editor's extension) an IDE session, anything else a terminal session |
 | Tokens per 1 % | The tokens between the week's start (or its first reading) and its newest reading, over the points the percentage moved; shown once it moved 2 points |
 
 Transcripts are read incrementally: each poll reads only the bytes written since the last one,
@@ -642,23 +648,36 @@ Claude Code transcript, each reply counted once.
   transcripts have been read. **Back to this week** returns from an earlier one.
 - **This week's allotment**: a gauge of the week's highest reading, its level in words beside the
   colour (within the allotment, high from 75 %, critical from 90 %, spent at 100 %), the even-pace
-  mark and the projection, the countdown to the reset and the time each threshold was crossed.
+  mark and the projection (dashed, with its key under the dial), the countdown to the reset and
+  the time each threshold was crossed.
 - **Pace and projection**: pace against an even week (within 2 points is on pace), where the
-  last 24 hours' rate lands at the reset (the week's average when the readings are younger) and
-  when it would run out, the allowance a day to land on 100 %, today's share since midnight,
-  and tokens per 1 % once the percentage has moved 2 points.
+  last 24 hours' rate lands at the reset (the week's average when the readings are younger; at
+  most 100 %) and when it would run out, the allowance a day to land on 100 %, today's share
+  since midnight, and tokens per 1 % once the readings have seen the percentage move 2 points.
+  Once the week is spent, the tiles say when it ran out (observed), when it comes back, with
+  the countdown, and that none is left.
 - **The five-hour window**: the short limit's reading, its countdown and where its rate lands,
-  and each window of the week by its highest reading.
-- **How the week is going**: the weekly percentage against an even week, the projection dashed,
-  the 90 % line, and under it the tokens per hour on the same time axis.
+  and each window of the week by its highest reading. With no figure, it says why: no history
+  yet, or readings that carried none.
+- **By project, by model, by kind, by token type**: the week's tokens split each way, straight
+  under the cards above. A model keeps its colour week to week; a project's worktrees count to
+  the project; a project in the clients lane shows as `client <code>` and nothing more of its
+  path; projects in `private.json` fold into one row, `Private projects (n)`. The kinds are
+  terminal sessions, IDE sessions (the VS Code extension), the desktop app's Code sessions,
+  subagents and workflow agents.
+- **How the week is going**: the weekly percentage against an even week, the projection dashed
+  (none once the week is spent, when a mark shows where it ran out), the 90 % line, and under it
+  the tokens per hour on the same time axis.
 - **Tokens per day, by model**, and **hour by day**: a heatmap of the week, or of the last four
   whole weeks as an average week, in five steps of one blue set at the quantiles of the hours
-  with tokens. Below 560 px of card it turns to a column per day.
-- **By project, by model, by kind, by token type**: the week's tokens split each way. A model
-  keeps its colour week to week; a project in the clients lane shows as `client <code>` and
-  nothing more of its path; projects in `private.json` fold into one row, `Private projects (n)`.
+  with tokens, its cells growing with a wide card. Below 560 px of card it turns to a column per
+  day.
 - **Earlier weeks**: the highest reading and the tokens of each week the index holds, up to
-  twelve; a column or a row opens that week.
+  twelve, and tokens per 1 % worked out as in the pace card; a column or a row opens that week.
+
+A reading Claude Code sent after the reset it carries, such as an idle session's status line
+drawn just after the week turned, belongs to the week that reset: it never counts in the new
+week or raises its notices.
 
 Each figure carries its basis on a chip: **observed** (read from a reading or a transcript),
 **estimated** (worked out from them, written with ≈) or **assumed** (no reading says, such as
@@ -830,9 +849,10 @@ workflow detail (model names, Context as Claude Code counts it, Used with each r
 failed agents, phase counts, the agent, script and picture routes with their refusals, and the
 Agents card drawn in a small DOM), the Usage view (from an invented `~/.claude` of its own: the
 reading line, the week's end and start in each basis, pace, rate and projection, the token
-index with its copies, kinds, sums, resume and rebuild, client codes and private projects,
-tokens per 1 %, earlier weeks, the five-hour window, the notices, `/api/usage`, the page's
-model, the charts' geometry and the grid), the server's guards and the command line. It prints
+index with its copies, kinds, sums, resume and rebuild, client codes, worktrees and private
+projects, tokens per 1 %, earlier weeks, stale readings after a reset, a spent week, the
+five-hour window, the notices, `/api/usage`, the page's model, the charts' geometry and the
+grid), the server's guards and the command line. It prints
 one line per check and ends with `<n> passed, <m> failed`.
 
 ## License
