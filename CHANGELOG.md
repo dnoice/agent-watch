@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.1
+    - Version: 1.18.2
     - Date: 12/09/2026
     - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.2, the
+      projection's rate.
     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.1, the Usage
       tab's review fixes; 1.18.0's count of new checks corrected from 66 to 70; app.css's
       1.16.0 and 1.15.0 header entries rolled into the closing section.
@@ -97,6 +99,17 @@
 -->
 
 # agent-watch changelog
+
+## 1.18.2 (12/09/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The projection's rate, found by the environment session
+when it checked the Usage tab after the workflow. The burn rate took any span of an hour or
+more as the recent rate, so with readings from only 7:24 AM the tab stretched 90 minutes of
+work across five days and showed the week running out on Monday at about 12:18 AM. The README
+says the week's average stands in while the readings are younger than 24 hours; now it does,
+which put this week at about 82 % at the reset. `rateOf` needs readings that reach back over
+its span, or to the week's start when the week is younger; its check is rewritten and one is
+added.
 
 ## 1.18.1 (12/09/2026)
 

@@ -6,7 +6,7 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.1
+ *     - Version: 1.18.2
  *     - Date: 12/09/2026
  *     - Update: Wednesday, December 9, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -14,6 +14,9 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The burn rate needs
+ *       readings that reach back over its span: a younger history gives none, so the
+ *       projection falls back to the week's average.
  *     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the Usage tab's review fixes: a reading drawn after its own reset
  *       kept out of the new week and its notices and the boundary kept
@@ -2340,7 +2343,9 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     const r1 = U.rateOf([[NOW - 24 * H, 20], [NOW - 12 * H, 26], [NOW, 32]], { now: NOW });
     check('usage: the rate over the last 24 h of readings', r1 && Math.abs(r1.pctPerHour - 0.5) < 1e-9 && r1.from === NOW - 24 * H, JSON.stringify(r1));
     const r2 = U.rateOf([[NOW - 3 * H, 10], [NOW, 13]], { now: NOW });
-    check('usage: a younger history gives its own span\'s rate when it is an hour or more; one reading, or less than an hour, gives none', r2 && Math.abs(r2.pctPerHour - 1) < 1e-9 && U.rateOf([[NOW - 3 * H, 10]], { now: NOW }) === null && U.rateOf([[NOW - 30 * 60000, 10], [NOW, 11]], { now: NOW }) === null);
+    const r3 = U.rateOf([[NOW - 6 * H, 0], [NOW - 2 * H, 4], [NOW, 8]], { now: NOW, start: NOW - 6 * H });
+    check('usage: readings younger than the span give no rate, so the week\'s average stands in; one reading, or less than an hour, gives none', r2 === null && U.rateOf([[NOW - 3 * H, 10]], { now: NOW }) === null && U.rateOf([[NOW - 30 * 60000, 10], [NOW, 11]], { now: NOW }) === null);
+    check('usage: in a week younger than the span, a reading at its start gives the rate since then', r3 !== null && r3.from === NOW - 6 * H && Math.abs(r3.pctPerHour - 8 / 6) < 1e-9);
     const pa = U.projectionOf({ pct: 32, rate: r1, end: NOW + 100 * H, now: NOW });
     const pb = U.projectionOf({ pct: 32, rate: r1, end: NOW + 200 * H, now: NOW });
     check('usage: the projection at the reset, and when it would run out only when it reaches 100', Math.abs(pa.atReset - 82) < 1e-9 && pa.runsOutAt === null && Math.abs(pb.atReset - 132) < 1e-9 && pb.runsOutAt === NOW + 136 * H, JSON.stringify([pa, pb]));

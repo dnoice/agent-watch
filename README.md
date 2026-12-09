@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.1
+    - Version: 1.18.2
     - Date: 12/09/2026
     - Update: Wednesday, December 9, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The projection's
+      fallback says when it applies: until the readings cover 24 hours.
     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Usage
       section after the review fixes: the breakdowns' place, a spent week's
       tiles, the five-hour card's cause, worktrees and IDE sessions, one
@@ -651,7 +653,7 @@ Claude Code transcript, each reply counted once.
   mark and the projection (dashed, with its key under the dial), the countdown to the reset and
   the time each threshold was crossed.
 - **Pace and projection**: pace against an even week (within 2 points is on pace), where the
-  last 24 hours' rate lands at the reset (the week's average when the readings are younger; at
+  last 24 hours' rate lands at the reset (the week's average until the readings cover 24 hours; at
   most 100 %) and when it would run out, the allowance a day to land on 100 %, today's share
   since midnight, and tokens per 1 % once the readings have seen the percentage move 2 points.
   Once the week is spent, the tiles say when it ran out (observed), when it comes back, with
