@@ -4,14 +4,17 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.2
-    - Date: 12/09/2026
-    - Update: Wednesday, December 9, 2026
+    - Version: 1.18.3
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.3, outlines
+      instead of tints, text inside its boxes and the README's screenshots; app.css's 1.16.1
+      and timeline.js's 1.0.0 header entries rolled into the closing section.
     - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.2, the
       projection's rate.
     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.1, the Usage
@@ -99,6 +102,64 @@
 -->
 
 # agent-watch changelog
+
+## 1.18.3 (12/10/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Outlines instead of tints, text kept inside its boxes,
+and screenshots in the README, all at Dennis's request; on the way, the suite runs to its end on
+Linux.
+
+- **Tinted fills.** Dennis reported that the partial-read note under a session (`.why.is-warn`)
+  read as a muddy orange wash on Sentinel's navy, and asked for every colour used the same way to
+  go. Every state colour laid down as a translucent fill is gone: the `--ok-muted`,
+  `--bad-muted`, `--warn-muted`, `--info-muted` and `--brand-muted` tokens are removed from both
+  themes, and Sentinel's hover is a neutral lift instead of a gold one. In their place is the rule
+  the board already kept for its chips: a state colour outlines a pill or badge, rules the left
+  edge of a note or a current row, or colours an icon or its words, and what is chosen or current
+  is raised on the theme's own surface (`--bg-alt`, `--bg-tag`) with a gold rule or ring. That
+  covers the callouts and the partial-read note; badges and the status pills (running,
+  completed, killed, failed, unfinished, waiting); results, test tallies and ports; the session
+  states; the current incident, event, prompt and unread notice rows; the chosen agent tab, chips
+  and segmented buttons; a table's current row; the Usage banner, meters and gauge track; the
+  Timeline's bars, life bands, brush and zoomed window; the phase bands in Insights' charts; and
+  the flash when a token count grows. In reviews.css: the review pills (open, handed off), a
+  session card's review mark, the chosen option card, an approval's or check's chosen choice, and
+  the hand-off confirmation.
+- **Text past its box.** A detector run over every view from 390 to 2560 px wide, on a demo
+  machine and on a copy with every name at its longest, found four places. A session card's
+  state word (`waiting for you`) was pushed up to 71 px past its card by a long project name,
+  because the project would not shrink (`flex: 0 0 auto`). Elsewhere's list ran 111 px past its
+  card at 390 px, a flex item held at its widest line. Compare's table ran 9 px past its card at
+  390 px, its row headers kept on one line. The Timeline's last axis tick was cut by 15 px at
+  390 px, centred on its time at the track's end. Now the project and the session's name give way
+  before the state word, the list may shrink, the row headers wrap, and a tick within half a
+  label of either end is set against that end. The same sweep afterwards, at 390, 1280, 1440,
+  1920 and 2560 px on the long-name copy, finds nothing past its box. The only hits are the
+  bell's count badge, which sits on the bell's corner by design, and the labels kept for screen
+  readers.
+- **Screenshots.** The README opens with the Now view and shows eight more views in a gallery at
+  the head of The page: Sessions, Usage, a review, the notices panel, Timeline, Insights, Tests
+  and Handoff. Each is framed in its theme's palette and type, with the view's name, a line on
+  what it shows, and a window with the page's address. They show an invented machine, so no real
+  name, project, prompt or path is in them. `docs/screenshots/demo-world.mjs` builds it: six
+  projects, a running workflow with four agents, nine earlier runs, three open sessions held by
+  placeholder processes, a desktop Code session, two reviews, notices, criteria and five weeks
+  of usage. It refuses a folder it did not make. `docs/screenshots/capture.mjs` serves it, shoots
+  each view in a headless Chromium, frames it, and stops and deletes what it started. Playwright
+  is needed for that and nothing else; agent-watch still has no dependencies.
+- **The README** also gains a paragraph on how the page uses colour, the screenshot tooling and
+  `catalog.toml` (tracked, but missing from the table) in Files, and the new checks in Testing.
+- **The suite on Linux.** Off Windows it had stopped at the `--project` check. A fixture's
+  session folder is a Windows path, and a project's name came from `path.basename`, which splits
+  on `/` alone there. `folderName()` in collect.mjs now splits on either separator. Two Files
+  checks failed there as well. A commit's file kept its case while the drive-letter path it was
+  matched to had lost its own, so files.mjs folds both. The history check still expected the
+  result from before drive-letter paths were folded on every platform. Three checks are added:
+  no state colour laid down as a tinted fill or translucent background in either stylesheet, a
+  session card's project and name giving way before its state word, and Elsewhere's list able to
+  shrink. 578 passed, 0 failed, on Linux.
+- agent-watch.mjs's header, which had stayed at 1.18.1 through 1.18.2, reads 1.18.3 with the
+  rest.
 
 ## 1.18.2 (12/09/2026)
 
@@ -1245,6 +1306,8 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Agents card's note on Context and Used, under its head.
 - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Agents card's place in the Live grid and its rows, an opened row's
   prompt and result, and an image opened in a feed row; new rules only,
@@ -1407,3 +1470,10 @@ the two before it. The entries that rolled out of them are kept here as they wer
   javascript, the medium's canonical name.
 - 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
   version, for the Sessions view.
+
+### web/timeline.js
+
+- 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version, for the audit's timeline stage (R04): every agent of a run
+  in its own lane on one time axis, the phases over them, and a
+  playhead that steps or plays through what was recorded.

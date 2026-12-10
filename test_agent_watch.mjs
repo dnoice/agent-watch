@@ -6,14 +6,20 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.2
- *     - Date: 12/09/2026
- *     - Update: Wednesday, December 9, 2026
+ *     - Version: 1.18.3
+ *     - Date: 12/10/2026
+ *     - Update: Thursday, December 10, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       that no state colour is laid down as a tinted fill or translucent
+ *       background, that a session card's project and name give way before
+ *       its state word, and that Elsewhere's list can shrink; the history
+ *       check expects drive-letter paths folded on every platform, so the
+ *       suite runs to its end on Linux.
  *     - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The burn rate needs
  *       readings that reach back over its span: a younger history gives none, so the
  *       projection falls back to the week's average.
@@ -728,7 +734,7 @@ const IB = bundleFrom([
   check('a commit on the branch is matched to the file it changed by the end of its path', shared.commits[0]?.hash === 'c0ffee1' && laterF.commits.length === 0);
   check('collisions come first, and the note says what cannot be seen', fm.files[0].collision && /shell command/.test(fm.note));
   const hs = history(CB, 'C:\\w\\src\\Shared.js');
-  check('a file\'s history lists every event that named it, in time order', hs.map((e) => e.agent).join() === (process.platform === 'win32' ? 'p,q,p' : 'p,p') && hs[0].kind === 'edit');
+  check('a file\'s history lists every event that named it, in time order', hs.map((e) => e.agent).join() === 'p,q,p' && hs[0].kind === 'edit');
 }
 
 /* ---------- profile and handoff (R09, R10) ---------- */
@@ -1064,6 +1070,14 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('every element the scripts look up by id is in the page', missing.length === 0, missing.join(', '));
   const css = fs.readFileSync(path.join(HERE, 'web', 'app.css'), 'utf8');
   check('a hidden view stays hidden though its layout sets display', /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/.test(css));
+  // A state colour marks a line, ring, rule, glyph or word, never a wash: a translucent tint of it
+  // over the dark theme's navy reads as mud, and over either theme falls short of 4.5:1.
+  const sheets = ['app.css', 'reviews.css'].map((f) => [f, fs.readFileSync(path.join(HERE, 'web', f), 'utf8')]);
+  const washes = sheets.flatMap(([f, src]) => src.split('\n').map((l, i) => [f, i + 1, l]).filter(([, , l]) => !l.trim().startsWith('/*') && (/--(ok|bad|warn|info|brand)-muted\b/.test(l) || /\bbackground(-color)?\s*:[^;]*(rgba?\(|hsla?\(|color-mix\()/.test(l))));
+  check('no state colour is laid down as a tinted fill: no wash tokens, no translucent background', washes.length === 0, washes.map(([f, n]) => `${f}:${n}`).join(' '));
+  const ruleOf = (sel) => (new RegExp(`(^|\\n)\\s*${sel.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`).exec(css) || [])[2] || '';
+  check('a session card\'s project and name give way before its state word does', /min-width: 0/.test(ruleOf('.sess-project')) && /flex: 0 1 auto/.test(ruleOf('.sess-project')) && /min-width: 0/.test(ruleOf('.sess-name')) && /flex: none/.test(ruleOf('.sess-state')) && /white-space: nowrap/.test(ruleOf('.sess-state')));
+  check('Elsewhere\'s list may shrink below its widest line when it sits beside its heading', /\.else-list \{ flex: 1 1 320px; min-width: 0;/.test(css));
   const appSrc = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
   const loose = fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith('.js') && x !== 'core.js').flatMap((f) => (fs.readFileSync(path.join(HERE, 'web', f), 'utf8').match(/replaceChildren\((?!\)|\.\.\.|el\(|icon\()[^\n]{0,40}/g) || []).map((m) => `${f}: ${m}`));
   check('no element is filled with what may be null (it would print "null"); fill() leaves it out', loose.length === 0 && !!appSrc, loose.join(' | '));

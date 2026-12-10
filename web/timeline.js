@@ -5,14 +5,17 @@
  *     - File Name: timeline.js
  *     - Relative Path: web/timeline.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.2.1
+ *     - Date: 12/10/2026
+ *     - Update: Thursday, December 10, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+ *       time tick near either end of the axis is set against that end
+ *       instead of centred, so on a narrow screen its label is not cut.
  *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A time
  *       axis with gridlines, agents' life bands, calls as bars as long as
  *       they took, kind colours shared with Insights, zoom by drag, phase or
@@ -20,10 +23,7 @@
  *       every mark.
  *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       range dates its end when the run crossed midnight.
- *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, for the audit's timeline stage (R04): every agent of a run
- *       in its own lane on one time axis, the phases over them, and a
- *       playhead that steps or plays through what was recorded.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     The Timeline view: a run read across its agents. Each agent is a lane,
@@ -209,8 +209,12 @@ export function createTimelineView(ctx) {
     const trackW = Math.max(200, box.clientWidth - 168);
     const ticks = end > start ? timeTicks(start, end, Math.max(2, Math.floor(trackW / 120))) : [];
 
+    // A tick is centred on its time, so one near either end would run half its width past the
+    // track and be cut; within about half a label (24 px) of an end it is set against that end.
+    const edge = (24 / trackW) * 100;
+    const tickAt = (at) => `tl-tick${at < edge ? ' is-start' : at > 100 - edge ? ' is-end' : ''}`;
     const axisTrack = el('div', { class: 'tl-track tl-axis-track', title: 'Drag across the axis to zoom to that stretch; click to move the playhead there' },
-      ...ticks.map((tk) => el('span', { class: 'tl-tick', left: `${pos(tk.t)}%`, text: tk.label })));
+      ...ticks.map((tk) => el('span', { class: tickAt(pos(tk.t)), left: `${pos(tk.t)}%`, text: tk.label })));
     brush(axisTrack);
     const axis = el('div', { class: 'tl-row tl-axis' }, el('span', { class: 'tl-label', text: view ? 'Zoomed' : 'Time' }), axisTrack);
 

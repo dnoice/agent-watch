@@ -4,14 +4,19 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.2
-    - Date: 12/09/2026
-    - Update: Wednesday, December 9, 2026
+    - Version: 1.18.3
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Screenshots, at
+      Dennis's request: the Now view under the introduction and eight more views in a gallery at
+      the head of The page, each framed in its theme and made from an invented machine, so no
+      real name, project or path is in them; how they are made again; how the page uses colour;
+      docs/screenshots and catalog.toml in the files table; the style checks in Testing.
     - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The projection's
       fallback says when it applies: until the readings cover 24 hours.
     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Usage
@@ -107,9 +112,11 @@
     session on the machine, the desktop app's Code sessions and chats, what
     each is doing, and each workflow
     run's phases, agents, tool calls, the branch's commits, test logs and the
-    machine's load, in a local page in the Fire Watch design.
+    machine's load, with the weekly usage allotment beside them, in a local
+    page in the Fire Watch design.
 
 ✒ Key Features:
+    - Screenshots of nine views in both themes, from an invented machine
     - What it needs, getting it, and starting, stopping and checking it
     - Running it where Claude Code runs: a container, WSL or a cloud
       environment
@@ -118,6 +125,8 @@
       the run's script, and pictures opened inline
     - Reviews: a session's questions for you, answered on the page and read
       back by the session
+    - Usage: the weekly allotment, its pace and projection, and the tokens
+      behind it
     - Where every figure comes from, and what is read incrementally
     - The security model and the limits
     - The license
@@ -149,6 +158,10 @@ machine, by day, hour, project, model and kind.
 
 It reads what Claude Code already writes to disk and changes none of it. What it writes stays in
 its own state folder, and it listens on 127.0.0.1 only.
+
+<p align="center">
+  <a href="docs/screenshots/now.png"><img src="docs/screenshots/now.png" width="100%" alt="The Now view in the Sentinel theme: the orbital project's board with a workflow run and a background command live, two phases up next and five things finished today; other projects at work on the Elsewhere rail; and the running run, Offline sync for the mobile client, with its figures and its four phases."></a>
+</p>
 
 ## What it needs
 
@@ -236,6 +249,40 @@ Start agent-watch with `--allow-host <name>`, or set `AGENT_WATCH_HOSTS`, to ans
 well. It still listens on 127.0.0.1 only.
 
 ## The page
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/sessions.png"><img src="docs/screenshots/sessions.png" width="100%" alt="The Sessions view: four session cards (three working, one waiting on a review), the working session followed with its now line and figures, its activity feed, its subagent and its background commands."></a><br><b>Sessions</b>: every Claude on the machine, the one at work followed turn by turn.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/usage.png"><img src="docs/screenshots/usage.png" width="100%" alt="The Usage view: the week at 58 % against an even 53 %, the five-hour window, pace and projection tiles, and the tokens by project and by model."></a><br><b>Usage</b>: the weekly allotment, its pace, and where it lands at the reset.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/review.png"><img src="docs/screenshots/review.png" width="100%" alt="A review in the Parchment theme: v2 rollout decisions, one question answered and one waiting on its default, with the dock's progress line, Accept remaining defaults and Hand off."></a><br><b>Reviews</b>: decisions a session asked for, answered when you are back.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/notices.png"><img src="docs/screenshots/notices.png" width="100%" alt="The notices panel open over the Now view: a failing test, a tool error, runs that finished or were killed, and the week passing 50 %, with the kinds to raise."></a><br><b>Notices</b>: what changed while you looked away, and where it was read.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/timeline.png"><img src="docs/screenshots/timeline.png" width="100%" alt="The Timeline view: four agents' lanes on one time axis under the activity row and the Design and Build phases, the playhead on the first event and every agent's events around it."></a><br><b>Timeline</b>: every agent on one time axis, with a playhead to step through it.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/insights.png"><img src="docs/screenshots/insights.png" width="100%" alt="The Insights view: the run's figures, its events per minute by kind under the phases, agents at work over time and tool calls by agent and outcome."></a><br><b>Insights</b>: one run read as charts, each with a table of the same numbers.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/tests.png"><img src="docs/screenshots/tests.png" width="100%" alt="The Tests view in the Parchment theme: eleven named cases with their result now, flaky, new or stable against seven earlier runs, a ring per run and where each result was read."></a><br><b>Tests</b>: each case against the workflow's earlier runs.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/handoff.png"><img src="docs/screenshots/handoff.png" width="100%" alt="The Handoff view in the Parchment theme: six completion criteria, each satisfied, unsatisfied or not observed with its evidence, and the report in Markdown."></a><br><b>Handoff</b>: the run against what done means, as a report to hand on.</td>
+  </tr>
+</table>
+
+The screenshots are of an invented machine: every project, prompt, commit, review and path in
+them was made up by `docs/screenshots/demo-world.mjs`, so none of them is anyone's real work.
+`node docs/screenshots/capture.mjs` makes them again after the page changes. It builds that
+machine in a new folder, serves the page from it, shoots each view in a headless Chromium and
+frames it in the view's theme, then stops what it started and deletes the folder. It needs
+Playwright with its Chromium, which agent-watch itself does not use; `--phosphor <dir>` serves
+the icon font from a local copy where its CDN cannot be reached.
+
+Colour in both themes is kept to lines, rings, rules, icons and words: a state (live, failed,
+waiting) outlines its pill, rules the edge of its card or colours its text, and is never laid
+down as a translucent fill, which reads as mud over Sentinel's navy and falls short of the
+contrast text needs on either theme. What is selected or current is raised on the theme's own
+surface with a gold rule or ring. Text that does not fit is cut with an ellipsis inside its box:
+on a session card the project and the session's name give way before the state word does.
 
 - **The header**, in the same column as the cards below it, so its edges line up with theirs:
   Dennis's logo, with a gold wave running out along its paths for as long as the page is in
@@ -829,6 +876,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
+| `docs/screenshots/` | The README's screenshots (`now.png`, `sessions.png`, `usage.png`, `review.png`, `notices.png`, `timeline.png`, `insights.png`, `tests.png`, `handoff.png`); `demo-world.mjs`, which builds the invented machine they show; and `capture.mjs`, which serves it, shoots each view and frames it |
+| `catalog.toml` | The catalog manifest: what agent-watch is, how it is classified and who owns it; its version is read from `package.json` |
 | `package.json`, `package.metadata.md` | The manifest (no dependencies) and its header |
 | `CHANGELOG.md` | What changed, release by release |
 | `.gitignore`, `.gitattributes` | What git never takes (transcripts, secrets, state) and LF line endings |
@@ -854,8 +903,10 @@ reading line, the week's end and start in each basis, pace, rate and projection,
 index with its copies, kinds, sums, resume and rebuild, client codes, worktrees and private
 projects, tokens per 1 %, earlier weeks, stale readings after a reset, a spent week, the
 five-hour window, the notices, `/api/usage`, the page's model, the charts' geometry and the
-grid), the server's guards and the command line. It prints
-one line per check and ends with `<n> passed, <m> failed`.
+grid), the stylesheets (no state colour laid down as a tinted fill, and a session card's
+project and name giving way before its state word), the server's guards and the command line.
+Its fixtures' Windows paths read the same on any platform, so the suite also runs to the end
+off Windows. It prints one line per check and ends with `<n> passed, <m> failed`.
 
 ## License
 

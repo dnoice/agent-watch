@@ -4,14 +4,17 @@
     - File Name: reviews.css
     - Relative Path: web/reviews.css
     - Artifact Type: stylesheet
-    - Version: 1.0.0
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.0.1
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.0.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — A chosen
+      option, choice or status pill is outlined in its colour on the theme's
+      surface instead of tinted with it, as app.css now does everywhere.
     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
       version: the Reviews view, the masthead's pill, the tab's count and a
       session card's mark.
@@ -61,14 +64,14 @@
 /* A session card whose session asked for decisions. */
 .sess-review {
   display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 1px 8px; border-radius: var(--r-full);
-  background: var(--brand-muted); color: var(--brand); font: 600 0.625rem/1.7 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+  background: transparent; box-shadow: inset 0 0 0 1px currentColor; color: var(--brand); font: 600 0.625rem/1.7 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
 }
 .sess-review i { font-size: 13px; }
 
 /* ---------- shared ---------- */
 
-.status-pill.is-open { background: var(--brand-muted); color: var(--brand); border-color: transparent; }
-.status-pill.is-handed-off { background: var(--ok-muted); color: var(--ok); border-color: transparent; }
+.status-pill.is-open { background: transparent; color: var(--brand); border-color: currentColor; }
+.status-pill.is-handed-off { background: transparent; color: var(--ok); border-color: currentColor; }
 .rv-bar { display: block; height: 4px; border-radius: var(--r-full); background: var(--bg-tag); overflow: hidden; }
 .rv-bar > span { display: block; height: 100%; width: 0; background: var(--brand); transition: width 0.4s var(--ease); }
 .rv-page .link-btn.plain { padding: 2px 6px; font: 500 0.75rem var(--font-body); }
@@ -153,7 +156,7 @@
 }
 .rv-opt:hover { border-color: var(--brand); }
 .rv-opt.is-other { border-style: dashed; }
-.rv-opt:has(input:checked) { border-style: solid; border-color: var(--brand); background: var(--brand-muted); box-shadow: 0 0 0 1px var(--brand); }
+.rv-opt:has(input:checked) { border-style: solid; border-color: var(--brand); background: var(--bg-alt); box-shadow: 0 0 0 1px var(--brand); }
 .rv-opt:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .rv-opt input { flex: none; margin: 3px 0 0; accent-color: var(--brand); cursor: inherit; }
 .rv-opt-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -173,10 +176,11 @@
   font: 500 0.8125rem var(--font-body); color: var(--fg-muted); pointer-events: none;
 }
 .rv-seg-opt:hover span { color: var(--fg); }
-.rv-seg-opt input:checked + span { font-weight: 600; background: var(--brand-muted); color: var(--brand); }
-.rv-seg-opt.is-approve input:checked + span, .rv-seg-opt.is-yes input:checked + span { background: var(--ok-muted); color: var(--ok); }
-.rv-seg-opt.is-flag input:checked + span, .rv-seg-opt.is-no input:checked + span { background: var(--warn-muted); color: var(--warn); }
-.rv-seg-opt.is-defer input:checked + span { background: var(--info-muted); color: var(--info); }
+/* The chosen segment is ringed in its meaning's colour on a raised neutral tile. */
+.rv-seg-opt input:checked + span { font-weight: 600; background: var(--bg-tag); color: var(--brand); box-shadow: inset 0 0 0 1px currentColor; }
+.rv-seg-opt.is-approve input:checked + span, .rv-seg-opt.is-yes input:checked + span { color: var(--ok); }
+.rv-seg-opt.is-flag input:checked + span, .rv-seg-opt.is-no input:checked + span { color: var(--warn); }
+.rv-seg-opt.is-defer input:checked + span { color: var(--info); }
 .rv-seg-opt input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
 .rv-item[disabled] .rv-seg-opt input { cursor: default; }
 .rv-item[disabled] .rv-seg-opt:hover span { color: var(--fg-muted); }
@@ -201,7 +205,7 @@
 .rv-dock > .rv-bar { height: 6px; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rv-actions .btn { padding: 7px 14px; font-size: 0.8125rem; }
-.rv-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--brand); background: var(--brand-muted); }
+.rv-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--brand); background: var(--bg-alt); }
 .rv-confirm p { margin: 0; }
 .rv-confirm-head { font-weight: 600; color: var(--fg); }
 .rv-confirm-line { font-size: 0.75rem; color: var(--fg-body); overflow-wrap: anywhere; }
