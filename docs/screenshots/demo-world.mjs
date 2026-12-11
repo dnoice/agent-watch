@@ -6,12 +6,23 @@
  *     - File Name: demo-world.mjs
  *     - Relative Path: docs/screenshots/demo-world.mjs
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
- *     - Date: 12/10/2026
- *     - Update: Thursday, December 10, 2026
+ *     - Version: 1.0.1
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.1 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
+ *       the PR review of 1.18.3: pids.json is written as each placeholder
+ *       starts, and a build that stops part way (an error or a signal)
+ *       stops the placeholders it started; the run's port range is in the
+ *       printed summary, for capture.mjs to check; a comment that named a
+ *       keepAlive this script never had now says how the desktop log stays
+ *       current.
+ *     - 1.0.0 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       invented home folder the README's screenshots are taken from.
  *
  * ✒ Description:
  *     Builds an invented home folder (a ~/.claude, the desktop app's files
@@ -27,7 +38,8 @@
  *       and nine earlier runs; a project in a client folder; one in
  *       private.json; one at work in the desktop app
  *     - Three open terminal sessions held by placeholder processes, so the
- *       session registry reads them as live; their pids in pids.json
+ *       session registry reads them as live; their pids in pids.json,
+ *       written as each starts; a build that fails stops them
  *     - A main session with turns, a background command, a subagent and a
  *       cost record; another session waiting on a review
  *     - An open review with two of four questions answered, and one
@@ -42,13 +54,18 @@
  *
  * ✒ Usage Instructions:
  *     node docs/screenshots/demo-world.mjs <home>
- *     Then serve it: HOME=<home> node agent-watch.mjs serve. Stop the
- *     placeholder processes after: kill $(node -p "require('<home>/pids.json').join(' ')")
+ *     To look around it by hand, let capture.mjs serve it: --keep leaves
+ *     the server up, in the environment it builds (isolatedEnv), which
+ *     moves the desktop app's folders, the temp folder and git's config
+ *     into <home> too. A server started with only HOME=<home> still reads
+ *     XDG_CONFIG_HOME, TMPDIR and AGENT_WATCH_STATE from the shell, and
+ *     with them this machine's own files. Stop the placeholder processes
+ *     after: kill $(node -p "require('<home>/pids.json').join(' ')")
  *
  * ✒ Examples:
  *     TZ=America/Chicago node docs/screenshots/demo-world.mjs /tmp/demo
  *     STRESS=1 node docs/screenshots/demo-world.mjs /tmp/demo-long
- *     HOME=/tmp/demo node agent-watch.mjs serve --port 4391
+ *     node docs/screenshots/capture.mjs --home /tmp/demo --only now --keep
  *
  * ✒ Other Important Information:
  *     - Dependencies: Node 20 or newer, git; lib/reviews.mjs from this
@@ -534,7 +551,8 @@ const PIX = uuid();
     const p = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   };
-  // The app writes a line every minute while it runs; the capture keeps it fresh (see keepAlive).
+  // The app writes a line every minute while it runs, and the page counts it running while the
+  // newest is under three minutes old; capture.mjs shoots within that of the build.
   write(path.join(conf, 'logs', 'main.log'), [NOW - 2 * MIN, NOW - MIN, NOW].map((t) => `${stamp(t)} [info] app heartbeat`).join('\n') + '\n');
 }
 
@@ -677,17 +695,28 @@ for (const g of groups.values()) {
 /* ---------- the registry and its processes ---------- */
 
 const pids = [];
+let built = false;
+// Should the build stop after a placeholder has started, stop the placeholders too: they are
+// detached, so nothing else would. A finished build leaves them for the server to read as open.
+process.on('exit', () => {
+  if (built) return;
+  for (const pid of pids) {
+    try { process.kill(pid); } catch { /* already gone */ }
+  }
+});
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit(130));
 function live(sessionId, cwd, status, name, startedAt) {
   // A placeholder process for the session: the registry's pid must be alive to read as open.
   const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 2 * 3600 * 1000)'], { detached: true, stdio: 'ignore' });
   child.unref();
   pids.push(child.pid);
+  // Written as each starts, so whoever runs this can stop them even if the build fails later.
+  write(path.join(OUT, 'pids.json'), JSON.stringify(pids));
   write(path.join(CLAUDE, 'sessions', `${child.pid}.json`), JSON.stringify({ pid: child.pid, sessionId, cwd, startedAt, kind: 'interactive', name, status, statusUpdatedAt: status === 'busy' ? NOW - 5000 : NOW - 12 * MIN, version: '2.3.4', entrypoint: 'cli' }));
 }
 live(ORB_MAIN, ORB, 'busy', L(null, 'offline-sync-build-and-end-to-end-baseline'), NOW - 3 * HOUR - 21 * MIN);
 live(LUM, P.lumen.cwd, 'busy', L(null, 'getting-started-rewrite-pass'), NOW - 53 * MIN);
 live(ATL, P.atlas.cwd, 'idle', L(null, 'v2-rollout-planning-session'), NOW - 65 * MIN);
-write(path.join(OUT, 'pids.json'), JSON.stringify(pids));
 
 /* ---------- agent-watch's state: notices, criteria, a review, private.json ---------- */
 
@@ -733,4 +762,5 @@ const rv2 = reviewsLib.create(RDIR, { title: 'Release 4.2 sign-off', summary: 'T
 reviewsLib.answer(RDIR, rv2.id, 'notes', { pick: 'approve', note: '' }, { now: at(11, 50) });
 reviewsLib.handOff(RDIR, rv2.id, { now: at(11, 51) });
 
-console.log(JSON.stringify({ out: OUT, home: HOME, state: STATE, root: ROOT, orbital: P.orbital.slug, liveRun: LIVE_RUN, review: rv.id, orbMain: ORB_MAIN, lumen: LUM, atlas: ATL, pixel: PIX, pids, replies: kept.length, readings: readings.length }, null, 2));
+built = true;
+console.log(JSON.stringify({ out: OUT, home: HOME, state: STATE, root: ROOT, orbital: P.orbital.slug, liveRun: LIVE_RUN, ports: runArgs.ports, review: rv.id, orbMain: ORB_MAIN, lumen: LUM, atlas: ATL, pixel: PIX, pids, replies: kept.length, readings: readings.length }, null, 2));

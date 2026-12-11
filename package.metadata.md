@@ -4,14 +4,16 @@
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.18.3
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.18.4
+    - Date: 12/11/2026
+    - Update: Friday, December 11, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+      1.18.4, the PR review's fixes to 1.18.3.
     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.18.3, outlines for tints, text in its cards, and README screenshots.
     - 1.18.2 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version

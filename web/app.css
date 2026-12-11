@@ -4,14 +4,19 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.17.2
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.17.3
+    - Date: 12/11/2026
+    - Update: Friday, December 11, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.3 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
+      the PR review of 1.18.3: a pressed segment and a chosen menu option
+      keep their words in the text colour, the gold on the ring, icon or
+      check mark (gold on the raised tile read 4.16:1 in Parchment); the
+      Timeline's ticks are placed in px by timeline.js, not centred.
     - 1.17.2 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — On
       Dennis's request, a state colour outlines, rules or colours text and
       is never a tinted fill (the *-muted tokens are gone); a session card's
@@ -22,13 +27,6 @@
       one row from 1800 px; the banner as running text; the shown week
       marked by the house row bar; the weeks table's scroll shadows; the
       gauge's dashed key; a halo behind the reference and now labels.
-    - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      Usage tab: its grid of named areas at four widths (and a 3200 px
-      column from 3000 px for this view only), the gauge, pace tiles,
-      five-hour meter, banners and basis chips; the heatmap's ramp
-      (--heat-1 to --heat-5, validated in both themes), the model slots
-      .c-s1 to .c-s4, dashed and reference lines; the masthead's Week
-      meter with its critical step.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -348,7 +346,9 @@ button { font: inherit; }
     color: var(--fg-body); font: 500 0.8125rem var(--font-body); cursor: pointer; white-space: nowrap;
   }
   select option:hover, select option:focus-visible { background: var(--bg-hover); color: var(--fg); outline: none; }
-  select option:checked { background: var(--bg-tag); color: var(--brand); font-weight: 600; }
+  /* The chosen option's words in the text colour (a state colour on the tile is under 4.5:1 in
+     Parchment); its check mark carries the gold. */
+  select option:checked { background: var(--bg-tag); color: var(--fg); font-weight: 600; }
   select option::checkmark { color: var(--brand); }
   /* The project's name in the masthead keeps its own gold caret. */
   .context-value select::picker-icon { display: none; }
@@ -455,9 +455,8 @@ span.tl-label { cursor: default; color: var(--fg-subtle); }
 .tl-bar { position: absolute; bottom: 0; z-index: 2; background: var(--border); border-top: 2px solid var(--brand); min-height: 0; pointer-events: none; }
 /* The time axis: tick labels, a crosshair cursor, and the brush a drag draws. */
 .tl-axis .tl-track { height: 20px; background: none; border: 0; cursor: crosshair; touch-action: none; }
-.tl-tick { position: absolute; top: 3px; transform: translateX(-50%); font: 500 10px var(--font-mono); color: var(--fg-subtle); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
-.tl-tick.is-start { transform: none; }
-.tl-tick.is-end { transform: translateX(-100%); }
+/* Placed by its left edge in px, from the drawn widths of the track and the label (timeline.js fitAxis). */
+.tl-tick { position: absolute; top: 3px; font: 500 10px var(--font-mono); color: var(--fg-subtle); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 /* The brush and the zoomed window are frames, so what they cover shows through untinted. */
 .tl-brush { position: absolute; top: 0; bottom: 0; z-index: 3; border: 1px dashed var(--brand); border-radius: 2px; background: none; pointer-events: none; }
 .tl-window { position: absolute; top: 0; bottom: 0; z-index: 3; border: 1px solid var(--brand); border-radius: 2px; background: none; box-shadow: inset 0 0 0 1px var(--brand); pointer-events: none; }
@@ -823,7 +822,10 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
   background: none; color: var(--fg-muted); font: 500 0.75rem var(--font-body); cursor: pointer;
 }
 .seg button:hover { color: var(--fg); }
-.seg button[aria-pressed="true"] { background: var(--bg-tag); color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+/* Pressed: ringed in gold on a raised tile, its icon gold; its words in the text colour, as gold
+   on the tile is under 4.5:1 in Parchment. */
+.seg button[aria-pressed="true"] { background: var(--bg-tag); color: var(--fg); box-shadow: inset 0 0 0 1px var(--brand); }
+.seg button[aria-pressed="true"] i { color: var(--brand); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .kpi {
   display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: var(--r-md);

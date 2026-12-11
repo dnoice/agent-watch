@@ -6,14 +6,26 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.3
- *     - Date: 12/10/2026
- *     - Update: Thursday, December 10, 2026
+ *     - Version: 1.18.4
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       for the PR review's fixes to 1.18.3: folderName on drive-letter,
+ *       UNC and POSIX paths, and --project finding a POSIX folder whose name
+ *       holds a backslash; the Timeline's axis labels within the track at 70
+ *       to 1190 px, zoomed to seconds and across midnight, a date label
+ *       shortened and kept; no chosen or pressed item on a raised tile with
+ *       its words in a state colour; the screenshot script's environment
+ *       (nothing of the shell's but PATH and the locale, every outside
+ *       folder in the demo home), a real server in it reading no desktop
+ *       config of the shell's, an occupied port refused with nothing made,
+ *       and a browser that will not start leaving no process or folder
+ *       (skipped where Playwright is not installed). 596 checks.
  *     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       that no state colour is laid down as a tinted fill or translucent
  *       background, that a session card's project and name give way before
@@ -206,7 +218,8 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { metaOf, toolSummary, readNew, listProjects, createCollector, facts, listeningPorts, procListening } from './lib/collect.mjs';
+import { createRequire } from 'node:module';
+import { metaOf, toolSummary, readNew, listProjects, listAllProjects, createCollector, facts, listeningPorts, procListening, folderName } from './lib/collect.mjs';
 import { readNewAsync, createHealth, readJson } from './lib/read.mjs';
 import { freshAgent, ingestAgentLine, agentStats, argsOf, kindOf } from './lib/claude.mjs';
 import { parseTestOutput, verdict, classify } from './lib/tests.mjs';
@@ -1032,6 +1045,24 @@ try {
 }
 check('a project that matches nothing is an error, not a guess', threw);
 check('a project can be given by its folder\'s name too', resolveProject(ROOT, 'my-project') === SLUG);
+
+{
+  // A project's name (1.18.4): a path in Windows form is split as Windows splits it, on any machine;
+  // any other path as this machine splits it, so on Linux a folder named release\candidate keeps it.
+  const posix = process.platform !== 'win32';
+  check('folderName: drive-letter and UNC paths name their last folder on any machine',
+    folderName('C:\\fixture\\work\\live-app') === 'live-app' && folderName('C:/fixture/work/live-app/') === 'live-app' && folderName('\\\\server\\share\\proj') === 'proj' && folderName('D:\\a b\\c.d\\') === 'c.d' && folderName('C:\\') === 'C:\\');
+  check('folderName: a POSIX folder whose name holds a backslash keeps it, as path.basename does here',
+    folderName('/home/dev/release\\candidate') === (posix ? 'release\\candidate' : 'candidate') && folderName('//home/dev/release\\candidate') === (posix ? 'release\\candidate' : 'candidate') && folderName('/home/dev/app/') === 'app' && folderName('/') === '/',
+    folderName('/home/dev/release\\candidate'));
+  const BR = path.join(TMP, 'backslash-projects');
+  const BCWD = '/home/dev/release\\candidate';
+  const BSLUG = BCWD.replace(/[^A-Za-z0-9]/g, '-');
+  write(path.join(BR, BSLUG, 'sess-b.jsonl'), line({ type: 'user', cwd: BCWD, sessionId: 'sess-b', timestamp: iso(now), message: { role: 'user', content: 'hello' } }));
+  const named = listAllProjects(BR).find((p) => p.slug === BSLUG);
+  check('a project in a POSIX folder whose name holds a backslash is listed, and found by --project, under that name',
+    named?.name === (posix ? 'release\\candidate' : 'candidate') && resolveProject(BR, named?.name || '?') === BSLUG && resolveProject(BR, BCWD) === BSLUG, JSON.stringify(named));
+}
 {
   const ix = cli('index', '--root', ROOT, '--project', 'my-project');
   check('index builds the archive and says where it is kept', ix.status === 0 && /3 runs indexed/.test(ix.stdout) && ix.stdout.includes(path.join(TMP, 'state', 'archive')), ix.stdout + ix.stderr);
@@ -1078,6 +1109,11 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const ruleOf = (sel) => (new RegExp(`(^|\\n)\\s*${sel.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`).exec(css) || [])[2] || '';
   check('a session card\'s project and name give way before its state word does', /min-width: 0/.test(ruleOf('.sess-project')) && /flex: 0 1 auto/.test(ruleOf('.sess-project')) && /min-width: 0/.test(ruleOf('.sess-name')) && /flex: none/.test(ruleOf('.sess-state')) && /white-space: nowrap/.test(ruleOf('.sess-state')));
   check('Elsewhere\'s list may shrink below its widest line when it sits beside its heading', /\.else-list \{ flex: 1 1 320px; min-width: 0;/.test(css));
+  // A chosen or pressed item raised on a neutral tile keeps its words in a text colour: on --bg-tag
+  // and --bg-alt the state colours read 4.10 to 4.27:1 in Parchment, under the 4.5:1 small text needs.
+  const chosen = sheets.flatMap(([f, src]) => [...src.matchAll(/([^{}]*(?::checked|\[aria-pressed="true"\]|\[aria-current="true"\]|\.is-current|\.is-now)[^{}]*)\{([^}]*)\}/g)]
+    .filter((m) => /background:\s*var\(--bg-(tag|alt)\)/.test(m[2]) && /(^|;)\s*color:\s*var\(--(ok|bad|warn|info|brand)\)/.test(m[2])).map((m) => `${f}: ${m[1].trim()}`));
+  check('a chosen or pressed item on a raised tile has its words in a text colour, its state colour on the ring or icon', chosen.length === 0, chosen.join(' | '));
   const appSrc = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
   const loose = fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith('.js') && x !== 'core.js').flatMap((f) => (fs.readFileSync(path.join(HERE, 'web', f), 'utf8').match(/replaceChildren\((?!\)|\.\.\.|el\(|icon\()[^\n]{0,40}/g) || []).map((m) => `${f}: ${m}`));
   check('no element is filled with what may be null (it would print "null"); fill() leaves it out', loose.length === 0 && !!appSrc, loose.join(' | '));
@@ -2708,6 +2744,115 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     }
     const t21 = CH.heatHourTicks(21);
     check('chart: the heatmap\'s hours on the 12-hour clock at every width', t21.length === 8 && t21[0].label === '12 AM' && t21[4].label === '12 PM' && t21[7].label === '9 PM' && CH.heatHourTicks(12)[1].label === '3a' && CH.heatHourTicks(60).length === 24 && CH.heatHourTicks(32)[1].label === '2 AM', JSON.stringify(t21));
+  }
+}
+
+/* ---------- the PR review of 1.18.3 (1.18.4) ---------- */
+
+{
+  // The Timeline's axis labels, placed by the widths drawn: within the track at a phone's 70 px,
+  // apart, across midnight and zoomed in to seconds.
+  const TL = await import('./web/timeline.js');
+  const CH = await import('./web/chart.js');
+  const mono = (text) => text.length * 6.02; // the axis's 10 px JetBrains Mono, as Chromium draws it
+  const lay = (from, to, width) => TL.axisLabels(CH.timeTicks(from, to, Math.max(2, Math.floor(width / 96))), { width, at: (t) => ((t - from) / (to - from)) * width, measure: mono });
+  const within = (labels, width) => labels.length > 0 && labels.every((l, i) => l.left >= 0 && l.left + l.width <= width + 1e-9 && (!i || labels[i - 1].left + labels[i - 1].width < l.left));
+  const late = new Date(2026, 11, 10, 23, 10).getTime();
+  const spans = [['the whole run, across midnight', late, late + 2.5 * 3600000], ['zoomed to 11 minutes', late + 40 * 60000, late + 51 * 60000], ['zoomed to 44 s', late + 3600000, late + 3600000 + 44000], ['zoomed to 3 s, between two 10 s marks', late + 3600000 + 3000, late + 3600000 + 6000]];
+  const bad = [];
+  for (const width of [70, 110, 140, 518, 1190]) for (const [what, a, b] of spans) if (!within(lay(a, b, width), width)) bad.push(`${what} at ${width} px: ${JSON.stringify(lay(a, b, width))}`);
+  check('timeline: the axis labels stay within the track and apart at 70, 110, 140, 518 and 1190 px, whole, zoomed and across midnight', !bad.length, bad.join('; '));
+  const narrow = lay(late, late + 2.5 * 3600000, 70);
+  const wide = lay(late, late + 2.5 * 3600000, 110);
+  check('timeline: where the day changes the label keeps its date, shortened to the date alone where the whole label is wider than the track',
+    narrow.length === 1 && narrow[0].label === '12/11' && wide.some((l) => l.label === '12/11 12:00 AM'), JSON.stringify({ narrow, wide }));
+  const end = TL.axisLabels([{ t: 0, label: '7:10 PM' }, { t: 100, label: '7:20 PM' }], { width: 140, at: (t) => (t / 100) * 140, measure: mono });
+  check('timeline: a label at either end of the track is set against that end, not centred past it', end.length === 2 && end[0].left === 0 && Math.abs(end[1].left + end[1].width - 140) < 1e-9, JSON.stringify(end));
+  const mid = new Date(2026, 11, 11, 0, 0).getTime();
+  const crowd = TL.axisLabels([{ t: mid - 600000, label: '11:50 PM' }, { t: mid, label: '12/11 12:00 AM' }, { t: mid + 600000, label: '12:10 AM' }], { width: 300, at: (t) => 130 + ((t - mid) / 600000) * 30, measure: mono });
+  check('timeline: labels that would overlap give way to the one where the day changes', crowd.length === 1 && crowd[0].label === '12/11 12:00 AM', JSON.stringify(crowd));
+  check('timeline: an axis not drawn yet has no labels', TL.axisLabels([{ t: 0, label: '7:10 PM' }], { width: 0, at: () => 0, measure: mono }).length === 0);
+}
+
+{
+  // The screenshot script: its environment, the port it refuses, and what a failed run leaves.
+  const CAP = await import('./docs/screenshots/capture.mjs');
+  const D = await import('./lib/desktop.mjs');
+  const CAPTURE = path.join(HERE, 'docs', 'screenshots', 'capture.mjs');
+  const DEMO = path.join(TMP, 'shots', 'home');
+  const DECOY = path.join(TMP, 'shots', 'decoy-config');
+  write(path.join(DECOY, 'Claude', 'logs', 'main.log'), `${new Date().toISOString().slice(0, 19).replace('T', ' ')} [info] app heartbeat\n`);
+  fs.mkdirSync(DEMO, { recursive: true });
+  const shell = { ...process.env, XDG_CONFIG_HOME: DECOY, TMPDIR: path.join(TMP, 'shots', 'decoy-tmp'), APPDATA: DECOY, LOCALAPPDATA: DECOY, AGENT_WATCH_STATE: path.join(TMP, 'shots', 'decoy-state'), AGENT_WATCH_TOKEN: 'decoy', CLAUDE_CODE_SESSION_ID: 'decoy', CLAUDE_PID: '1', NODE_OPTIONS: '--max-old-space-size=64' };
+  const env = CAP.isolatedEnv(DEMO, { tz: 'UTC', from: shell });
+  const inside = (p) => typeof p === 'string' && (p === DEMO || p.startsWith(DEMO + path.sep));
+  check('capture: the world and its server get no CLAUDE_*, AGENT_WATCH_TOKEN or NODE_OPTIONS from the shell, and keep its PATH',
+    !Object.keys(env).some((k) => /^CLAUDE_/.test(k)) && env.AGENT_WATCH_TOKEN === undefined && env.NODE_OPTIONS === undefined && env.PATH === process.env.PATH, JSON.stringify(Object.keys(env)));
+  check('capture: every folder agent-watch reads outside ~/.claude is moved inside the demo home, and git reads no global config',
+    ['HOME', 'USERPROFILE', 'TMPDIR', 'TMP', 'TEMP', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME', 'APPDATA', 'LOCALAPPDATA', 'AGENT_WATCH_STATE'].every((k) => inside(env[k])) && env.GIT_CONFIG_GLOBAL === os.devNull && env.GIT_CONFIG_NOSYSTEM === '1');
+  check('capture: the desktop app\'s folders in that environment are the demo\'s on every platform, never the shell\'s',
+    D.desktopPaths({ home: DEMO, env: shell, platform: 'linux' }).logFile?.startsWith(DECOY) && ['linux', 'win32', 'darwin'].every((platform) => { const d = D.desktopPaths({ home: DEMO, env, platform }); return d.logFile === null && d.dataDirs.every(inside); }));
+
+  const freePort = () => new Promise((resolve) => { const s = http.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+  const run = (args, extraEnv = {}) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [CAPTURE, ...args], { env: { ...process.env, ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.on('data', (c) => { out += c; });
+    child.stderr.on('data', (c) => { out += c; });
+    child.on('close', (code) => resolve({ code, out }));
+  });
+  const alive = (pid) => {
+    try { process.kill(pid, 0); } catch (err) { return err.code === 'EPERM'; }
+    try { return !/^\d+ \(.*\) Z/s.test(fs.readFileSync(`/proc/${pid}/stat`, 'utf8')); } catch (err) { return err.code !== 'ENOENT' && process.platform !== 'linux'; }
+  };
+
+  // A real server in the isolated environment, the shell's desktop config set: it reads none of it.
+  {
+    const port = await freePort();
+    const srv = spawn(process.execPath, [path.join(HERE, 'agent-watch.mjs'), 'serve', '--port', String(port)], { env, stdio: 'ignore' });
+    let health = null;
+    for (let i = 0; i < 40 && !health && srv.exitCode === null; i++) {
+      health = await CAP.healthAt(port);
+      if (!health) await new Promise((r) => setTimeout(r, 250));
+    }
+    const sessions = health ? await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: '/api/sessions' }, (res) => { let b = ''; res.on('data', (c) => { b += c; }); res.on('end', () => resolve(b)); }).on('error', () => resolve(''))) : '';
+    const gone = new Promise((r) => (srv.exitCode !== null ? r() : srv.once('exit', r)));
+    srv.kill();
+    await gone;
+    check('capture: a server in that environment names its own pid at /api/health, and its Sessions read no desktop app from the shell\'s config',
+      health?.pid === srv.pid && sessions.length > 0 && !sessions.includes(DECOY) && /"readable":false/.test(sessions), `${JSON.stringify(health)} ${sessions.slice(0, 300)}`);
+  }
+
+  // Something already answers on the port: refused before anything is made.
+  {
+    const port = await freePort();
+    const squatter = http.createServer((req, res) => res.end('<h1>not the demo</h1>')).listen(port, '127.0.0.1');
+    await new Promise((r) => squatter.once('listening', r));
+    check('capture: portInUse sees a server on the port, and not once it has gone', await CAP.portInUse(port));
+    const home = path.join(TMP, 'shots', 'occupied');
+    const r = await run(['--home', home, '--port', String(port)]);
+    check('capture: a port that already answers is refused, and nothing is made', r.code === 1 && /already answers on port/.test(r.out) && !fs.existsSync(home), r.out);
+    check('capture: /api/health of something that is not agent-watch reads as no answer', (await CAP.healthAt(port)) === null);
+    await new Promise((r2) => squatter.close(r2));
+    check('capture: a closed port is free', !(await CAP.portInUse(port)));
+  }
+
+  // The browser will not start: the server, the placeholder sessions and the home folder go anyway.
+  {
+    let hasPlaywright = false;
+    for (const from of [path.join(CAPTURE), path.join(process.cwd(), 'noop.js')]) {
+      try { createRequire(from).resolve('playwright'); hasPlaywright = true; break; } catch { /* the next place */ }
+    }
+    if (!hasPlaywright) {
+      console.log('  skip capture: a browser that will not start leaves no process or folder (Playwright is not installed here)');
+    } else {
+      const home = path.join(TMP, 'shots', 'nobrowser');
+      const r = await run(['--home', home, '--port', String(await freePort()), '--only', 'now'], { PLAYWRIGHT_BROWSERS_PATH: path.join(TMP, 'shots', 'no-browsers') });
+      const m = /server pid (\d+); session pids ([\d, ]+)/.exec(r.out);
+      const pids = m ? [Number(m[1]), ...m[2].split(',').map((x) => Number(x.trim()))] : [];
+      check('capture: a browser that will not start fails the run after the server came up, and leaves no server, placeholder session or folder',
+        r.code === 1 && pids.length === 4 && pids.every((pid) => !alive(pid)) && !fs.existsSync(home), r.out);
+    }
   }
 }
 

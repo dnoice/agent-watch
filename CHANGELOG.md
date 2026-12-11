@@ -4,14 +4,17 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.3
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.18.4
+    - Date: 12/11/2026
+    - Update: Friday, December 11, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.4, the review's fixes
+      to 1.18.3; app.css's 1.17.0, timeline.js's 1.1.0 and chart.js's 1.0.0 header entries
+      rolled into the closing section, chart.js's under a heading of its own.
     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.3, outlines
       instead of tints, text inside its boxes and the README's screenshots; app.css's 1.16.1
       and timeline.js's 1.0.0 header entries rolled into the closing section.
@@ -102,6 +105,78 @@
 -->
 
 # agent-watch changelog
+
+## 1.18.4 (12/11/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — The fixes a review of 1.18.3 asked for (pull request
+1, reviewed at b59139b): the screenshot script shoots only its own invented machine and cleans
+up whatever stops it, the Timeline's labels stay on the axis at a phone's width, chosen options
+read at 4.5:1 in Parchment, and a folder named with a backslash keeps its name on Linux.
+
+- **The screenshots could show data from outside the demo.** The review found two ways. With
+  the port already taken, the readiness check took any HTTP 200, so the script shot whatever
+  answered there: a stand-in service on the port was captured and the run exited successfully.
+  And the server inherited the shell's environment, so `XDG_CONFIG_HOME` (`APPDATA` and
+  `LOCALAPPDATA` on Windows) pointed the Sessions view at the machine's own desktop app: in the
+  review's test it listed a desktop chat and its log path from outside the demo home.
+  `capture.mjs` now runs the world and its server in an environment of its own
+  (`isolatedEnv`). From the shell come only `PATH`, the locale and the few variables Windows
+  needs to start a process. `HOME`, the desktop app's folders, the temp folder (where the
+  newest scratchpad is looked for), agent-watch's state folder and the XDG folders are all
+  inside the demo home, and git reads no global or system config. A port that already answers
+  is refused before anything is made. So is a port in the demo run's range, since the page
+  lists what listens there from the whole machine. The server counts as up only when
+  `/api/health` names the pid started here and this version. Each shot waits for text only the
+  demo has to show in its view before its PNG is written. Tried with a decoy desktop config,
+  temp folder, state folder and session id in the shell: no API answer named any of them, and
+  the desktop log read was the demo's.
+- **A browser that would not start left the demo running.** `chromium.launch()` ran before the
+  `try` that cleaned up, so with Chromium missing the run failed and left the home folder and
+  its three placeholder sessions behind. Each thing is now registered for cleanup as it is made,
+  and the cleanup runs on success, on failure and on SIGINT, SIGTERM or SIGHUP. Each step runs
+  whatever the one before it did; a browser that will not close is given 15 s. `demo-world.mjs`
+  writes `pids.json` as each placeholder starts, and a build that stops part way stops the
+  placeholders it started. `--keep` keeps a world only once its server has come up. Tried with
+  the browser missing: the server came up, the launch failed, and no server, placeholder or
+  folder was left.
+- **Timeline labels were still cut on phones.** 1.18.3 set a tick against an end when it was
+  within 24 px of it, reckoned on a track taken to be at least 200 px wide. At 320, 360 and
+  390 px the track is 70, 110 and 140 px, and labels were cut at all three. The labels are now
+  placed from the drawn widths of the track and of each label (`axisLabels` in timeline.js):
+  centred on their time where that fits, set against an end where it does not, and left out
+  where they would overlap one already placed. A tick where the day changes is placed first, and
+  shrinks to its date (`12/11`) where the whole label is wider than the track. They are placed
+  again whenever the lanes change width. Testing it found that zoomed to its five-second minimum
+  the axis could show no time at all, because `timeTicks()` stepped no finer than 10 s; it now
+  steps down to 1, 2 and 5 s. Checked in Chromium on a run that crossed midnight, in both
+  themes, at 320, 360, 390, 768 and 1440 px, unzoomed and zoomed in one, three and six steps:
+  every label within the axis and none overlapping, 40 of 40, and again after a resize.
+- **Chosen review options were under 4.5:1 in Parchment.** On the raised tile (`--bg-tag`) the
+  green, orange, blue and gold words read 4.10 to 4.22:1. An approval's or check's chosen
+  segment now has its words in the text colour (12.51:1 in Parchment, 11.17:1 in Sentinel) and
+  its meaning's colour on the ring and the icon (4.10 to 7.22:1, over the 3:1 they need). A sweep
+  of the rules 1.18.3 raised on a tile found the same in two more places: a pressed segment
+  (Insights' scope, Usage's measure) and a chosen menu option, gold words at 4.16:1. Both now
+  keep their words in the text colour and the gold on the ring, the icon or the check mark.
+  Keyboard focus is as it was: Tab reaches the chosen radio with its 2 px gold ring, and the
+  arrow keys move the choice.
+- **A folder named with a backslash lost its name on Linux and macOS.** 1.18.3's
+  `folderName()` split on either separator everywhere, so `/home/dev/release\candidate` read as
+  `candidate`, and `--project` no longer found it by the name it had before. Now a path in
+  Windows form (a drive letter, or a UNC share as Windows writes it) is split as Windows splits
+  it, and any other path as the machine does. The Sessions view, Usage's breakdowns and the
+  project a review is made for are named the same way; they had used the machine's
+  `path.basename`, which on Linux left a Windows-form path whole.
+- **Checks.** 18 new: `folderName()` on drive-letter, UNC and POSIX paths, and `--project`
+  finding a POSIX folder whose name holds a backslash; the Timeline's axis labels within the
+  track at 70 to 1190 px, whole, zoomed to seconds and across midnight, a date label shortened
+  and kept, and labels that would overlap giving way to it; no chosen or pressed item on a
+  raised tile with its words in a state colour; and the screenshot script: its environment, a
+  real server in it reading no desktop config of the shell's, an occupied port refused with
+  nothing made, and a browser that will not start leaving no process or folder behind (skipped
+  where Playwright is not installed). 596 passed, 0 failed, on Linux with Node 22.
+- The README's screenshots are retaken: the review's chosen segments in the text colour, the
+  Timeline's axis placed the new way, and each frame reading 1.18.4.
 
 ## 1.18.3 (12/10/2026)
 
@@ -1306,6 +1381,13 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Usage tab: its grid of named areas at four widths (and a 3200 px
+  column from 3000 px for this view only), the gauge, pace tiles,
+  five-hour meter, banners and basis chips; the heatmap's ramp
+  (--heat-1 to --heat-5, validated in both themes), the model slots
+  .c-s1 to .c-s4, dashed and reference lines; the masthead's Week
+  meter with its critical step.
 - 1.16.1 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Agents card's note on Context and Used, under its head.
 - 1.16.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -1473,7 +1555,15 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/timeline.js
 
+- 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  range dates its end when the run crossed midnight.
 - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
   version, for the audit's timeline stage (R04): every agent of a run
   in its own lane on one time axis, the phases over them, and a
   playhead that steps or plays through what was recorded.
+
+### web/chart.js
+
+- 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version, for the Insights view and the Timeline's axis: SVG charts
+  with no library, drawn to the house chart rules.

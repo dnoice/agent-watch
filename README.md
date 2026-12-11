@@ -4,14 +4,18 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.3
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.18.4
+    - Date: 12/11/2026
+    - Update: Friday, December 11, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From the review of 1.18.3: how the
+      screenshot script keeps to its invented machine (its own environment, a free port, its own
+      server, each view checked) and cleans up whatever stops it; Testing names the axis, the
+      chosen tiles, folder names and the screenshot script among its checks.
     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Screenshots, at
       Dennis's request: the Now view under the introduction and eight more views in a gallery at
       the head of The page, each framed in its theme and made from an invented machine, so no
@@ -273,9 +277,14 @@ The screenshots are of an invented machine: every project, prompt, commit, revie
 them was made up by `docs/screenshots/demo-world.mjs`, so none of them is anyone's real work.
 `node docs/screenshots/capture.mjs` makes them again after the page changes. It builds that
 machine in a new folder, serves the page from it, shoots each view in a headless Chromium and
-frames it in the view's theme, then stops what it started and deletes the folder. It needs
-Playwright with its Chromium, which agent-watch itself does not use; `--phosphor <dir>` serves
-the icon font from a local copy where its CDN cannot be reached.
+frames it in the view's theme, then stops what it started and deletes the folder, whether the
+shots finish, fail or are interrupted. It keeps to that machine: the server runs with nothing
+from your shell but `PATH` and the locale, with the desktop app's folders, the temp folder,
+agent-watch's state and git's config all inside the new folder; it refuses a port that already
+answers, shoots only the server whose pid `/api/health` names, and writes a view's picture only
+once the view shows the invented machine. It needs Playwright 1.51 or newer with its Chromium,
+which agent-watch itself does not use; `--phosphor <dir>` serves the icon font from a local copy
+where its CDN cannot be reached.
 
 Colour in both themes is kept to lines, rings, rules, icons and words: a state (live, failed,
 waiting) outlines its pill, rules the edge of its card or colours its text, and is never laid
@@ -903,10 +912,14 @@ reading line, the week's end and start in each basis, pace, rate and projection,
 index with its copies, kinds, sums, resume and rebuild, client codes, worktrees and private
 projects, tokens per 1 %, earlier weeks, stale readings after a reset, a spent week, the
 five-hour window, the notices, `/api/usage`, the page's model, the charts' geometry and the
-grid), the stylesheets (no state colour laid down as a tinted fill, and a session card's
-project and name giving way before its state word), the server's guards and the command line.
-Its fixtures' Windows paths read the same on any platform, so the suite also runs to the end
-off Windows. It prints one line per check and ends with `<n> passed, <m> failed`.
+grid), the stylesheets (no state colour laid down as a tinted fill, no chosen or pressed item
+with its words in a state colour on a raised tile, and a session card's project and name giving
+way before its state word), the Timeline's axis labels (within the track from a phone's width
+up, zoomed to seconds and across midnight), project names from drive-letter, UNC and POSIX
+paths, the screenshot script (its environment, an occupied port, a browser that will not start;
+that last one skipped where Playwright is not installed), the server's guards and the command
+line. Its fixtures' Windows paths read the same on any platform, so the suite also runs to the
+end off Windows. It prints one line per check and ends with `<n> passed, <m> failed`.
 
 ## License
 
