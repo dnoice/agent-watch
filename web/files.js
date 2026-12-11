@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Files View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Files View (digiSpace Edition - v1.1)
  *     - File Name: files.js
  *     - Relative Path: web/files.js
  *     - Artifact Type: javascript

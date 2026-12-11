@@ -1,18 +1,21 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Handoff View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Handoff View (digiSpace Edition - v1.1)
  *     - File Name: handoff.js
  *     - Relative Path: web/handoff.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.1.1
+ *     - Date: 12/10/2026
+ *     - Update: Thursday, December 10, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+ *       criteria command it shows is node agent-watch.mjs criteria, which works
+ *       in any clone.
  *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Evidence
  *       as a summary over a list of three, the rest behind N more; the
  *       criterion in bold.
@@ -59,7 +62,7 @@ export function createHandoffView(ctx) {
       ? el('p', { class: 'hint' }, 'Criteria from ', el('code', { text: c.path }), '. Edit that file to change what a finished run of this workflow must show.')
       : el('div', { class: `callout ${c.source === 'invalid' ? 'is-bad' : 'is-warn'}` },
         el('span', {}, c.source === 'invalid' ? `The criteria file could not be read (${c.error}), so the starter set is shown instead.` : 'No criteria are written for this workflow yet, so this is the starter set, shown and not adopted. ',
-          'To write it out for editing: ', el('code', { text: `digi agent-watch criteria${d.run.name ? ` --workflow ${d.run.name}` : ''}` }), c.path ? ` (it goes to ${c.path})` : ''));
+          'To write it out for editing: ', el('code', { text: `node agent-watch.mjs criteria${d.run.name ? ` --workflow ${d.run.name}` : ''}` }), c.path ? ` (it goes to ${c.path})` : ''));
     const rows = d.results.map((r) => {
       const [label, cls] = STATE[r.state] || [r.state, ''];
       return el('tr', { class: 'is-plain' }, el('td', { class: 'ho-criterion', text: r.label }), el('td', {}, el('span', { class: `badge ${cls}`, text: label })), evidenceCell(r.evidence));

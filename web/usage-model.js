@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Usage Model (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Usage Model (digiSpace Edition - v1.0)
  *     - File Name: usage-model.js
  *     - Relative Path: web/usage-model.js
  *     - Artifact Type: javascript

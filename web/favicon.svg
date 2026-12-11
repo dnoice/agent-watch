@@ -1,24 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <!--
 ✒ Metadata
-    - Title: Agent Watch Favicon (dd1 Tools Edition - v1.1)
+    - Title: Agent Watch Favicon (digiSpace Edition - v1.1)
     - File Name: favicon.svg
     - Relative Path: web/favicon.svg
     - Artifact Type: icon
-    - Version: 1.1.0
-    - Date: 11/15/2026
-    - Update: Sunday, November 15, 2026
+    - Version: 1.1.1
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.1.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The first
+      version's entry names Fire Watch gold, not a retired dashboard's.
     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The tab
       shows the agent from Dennis's logo, the figure alone in the header's
       colours on its navy tile, in place of the binoculars, so the tab and
       the page's mark agree. Made from assets/agent-watch-logo.svg.
     - 1.0.0 (11/14/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
-      version: binoculars in the cockpit's gold on its navy.
+      version: binoculars in Fire Watch gold on its navy.
 
 ✒ Description:
     The page's tab icon: the Agent Watch agent, its suit in the header's

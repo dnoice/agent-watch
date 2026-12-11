@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Agents Card (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Agents Card (digiSpace Edition - v1.1)
  *     - File Name: workflow.js
  *     - Relative Path: web/workflow.js
  *     - Artifact Type: javascript

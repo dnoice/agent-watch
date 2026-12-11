@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (dd1 Tools Edition - v1.18)
+    - Title: Agent Watch Changelog (digiSpace Edition - v1.18)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.4
-    - Date: 12/11/2026
-    - Update: Friday, December 11, 2026
+    - Version: 1.18.5
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.5. The entries below
+      name the owner as the owner, and no machine, folder, project or launcher of one machine.
     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.4, the review's fixes
       to 1.18.3; app.css's 1.17.0, timeline.js's 1.1.0 and chart.js's 1.0.0 header entries
       rolled into the closing section, chart.js's under a heading of its own.
@@ -106,6 +108,28 @@
 
 # agent-watch changelog
 
+## 1.18.5 (12/10/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — Nothing of one machine in a public repository: the
+README, the code's examples, the suite and the page no longer name the owner's machine, folders,
+projects, tool collection or launcher, and the owner's name stays in the file headers.
+
+- **The Handoff view's command.** It told you to run `digi agent-watch criteria`, a launcher only
+  one machine has; it now shows `node agent-watch.mjs criteria`, which works in any clone.
+- **The standby sentence.** With no `usage.json`, the Usage view at 100 % now reads "Claude Code
+  pauses until the reset."; the old default named one person's standby assistant. `standby` in
+  `usage.json` still sets it.
+- **Examples and fixtures.** The paths, workflow, project and machine names in the comments, the
+  README and the suite are invented ones (`D:\code\_clients\ACM\site`, `harbor`, `Shop`,
+  `win32:desk`); each check tests what it did.
+- **Text.** The README, the review skill and the entry point drop the tool collection's launcher;
+  comments drop a sync client's name, a retired dashboard and a rule id; this changelog's entries
+  name the owner as the owner; every file's title reads digiSpace Edition.
+- **`catalog.toml` leaves the repository.** It is one machine's catalog manifest, so it stays
+  beside that checkout, kept out by the checkout's own `.git/info/exclude`, and leaves the
+  README's files table.
+- Suite: 596 checks, all passing.
+
 ## 1.18.4 (12/11/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — The fixes a review of 1.18.3 asked for (pull request
@@ -181,10 +205,10 @@ read at 4.5:1 in Parchment, and a folder named with a backslash keeps its name o
 ## 1.18.3 (12/10/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — Outlines instead of tints, text kept inside its boxes,
-and screenshots in the README, all at Dennis's request; on the way, the suite runs to its end on
+and screenshots in the README, all on request; on the way, the suite runs to its end on
 Linux.
 
-- **Tinted fills.** Dennis reported that the partial-read note under a session (`.why.is-warn`)
+- **Tinted fills.** The owner reported that the partial-read note under a session (`.why.is-warn`)
   read as a muddy orange wash on Sentinel's navy, and asked for every colour used the same way to
   go. Every state colour laid down as a translucent fill is gone: the `--ok-muted`,
   `--bad-muted`, `--warn-muted`, `--info-muted` and `--brand-muted` tokens are removed from both
@@ -296,7 +320,7 @@ week on pace, critical and spent.
 
 ## 1.18.0 (12/09/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The Usage tab, from Dennis's request of 12/09/2026
+[dendogg + Anthropic - Claude Opus 5.5] — The Usage tab, from a request of 12/09/2026
 for "a new tab area with an intuitive and comprehensive weekly token/usage allotment watch
 system with a strong visual layer". When the weekly allotment is spent, another assistant
 stands in until the reset, so the week's figure, its pace and when it would run out are what
@@ -350,7 +374,7 @@ the tab leads with.
 
 ## 1.17.2 (11/19/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — Token totals, from Dennis's note that the Agents
+[dendogg + Anthropic - Claude Opus 5.5] — Token totals, from a note that the Agents
 card's tokens show how full each agent's memory was at its last step, not how many it used in
 all, and that both should show. This lands after 1.17.1 (the favicon sizes, on
 `feat/favicon-sizes`), in that order.
@@ -388,8 +412,8 @@ all, and that both should show. This lands after 1.17.1 (the favicon sizes, on
 
 ## 1.17.1 (11/19/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The tab icon by size, from Dennis's request to set up
-the size-tuned favicon he drew. `web/favicon-sizes.svg` holds the agent on its navy tile three
+[dendogg + Anthropic - Claude Opus 5.5] — The tab icon by size, from a request to set up
+the hand-drawn, size-tuned favicon. `web/favicon-sizes.svg` holds the agent on its navy tile three
 times, each drawing made for a range of sizes, and the page now links an icon for each size made
 from the drawing for it, instead of one SVG shrunk to every size.
 
@@ -444,9 +468,9 @@ The exports, binary and so without a header of their own:
 
 ## 1.17.0 (11/19/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — Workflow detail, from Dennis's request to have what
+[dendogg + Anthropic - Claude Opus 5.5] — Workflow detail, from a request to have what
 Claude Code's own `/workflows` view shows (each agent's model and tokens, and in its expanded view
-the prompts that orchestrate the run), and pictures opened inline, from his request that a
+the prompts that orchestrate the run), and pictures opened inline, from a request that a
 screenshot an agent took open in its row rather than in a new window.
 
 AGT-2, the engine and API build on `unify/AGT-2`, also calls itself 1.17.0 on its branch; it
@@ -465,7 +489,7 @@ becomes 1.18.0 when it rebases onto this.
   usage on its newest reply (output tokens are not in it). Checked two ways. Against the twelve
   agents of a saved run record, whose `workflowProgress` keeps Claude Code's count per agent,
   every one is within 3 to 24 tokens (0.04 % at most), Claude Code's always the higher. Against
-  the ten agents of a running run in Dennis's screenshot of `/workflows`, eight read the same to
+  the ten agents of a running run in a screenshot of `/workflows`, eight read the same to
   the 0.1 K it shows and two read 0.1 K lower, the same few tokens. The record's `totalTokens` is
   the same count summed over the agents, so the README's "input, output and cache" for it is
   corrected. A reply Claude Code writes itself (an API error, model `<synthetic>`) carries no
@@ -513,8 +537,8 @@ becomes 1.18.0 when it rebases onto this.
 
 ## 1.16.2 (11/19/2026)
 
-Reverts 1.16.1 (clarity) on Dennis's word that it restyled too much; he will make targeted style
-changes himself. Every file 1.16.1 touched is back to its 1.16.0 content: the Sentinel and
+Reverts 1.16.1 (clarity) on the owner's word that it restyled too much; targeted style changes
+will be made by hand. Every file 1.16.1 touched is back to its 1.16.0 content: the Sentinel and
 Parchment colour tokens, the bold status labels, the gold selection rings and the tinted washes
 return, and a workflow saved as killed reads killed again, with no "continued as" link. The 1.16.1
 entry below stays as the record of what was tried. The shipped files' headers again carry the
@@ -698,9 +722,9 @@ Now every Claude at work counts.
 
 ## 1.14.0 (11/19/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The focus board, from Dennis's review of the page on
-his wide monitor: it was hard to tell what was live, what was done and what came next, the
-project chosen did not hold the page, and three runs of `dd1-wave-2` could not be told apart.
+[dendogg + Anthropic - Claude Opus 5.5] — The focus board, from the owner's review of the page on
+a wide monitor: it was hard to tell what was live, what was done and what came next, the
+project chosen did not hold the page, and three runs of one workflow could not be told apart.
 The Live view now opens on the project chosen and what is happening in it; the rest of the
 machine is secondary, on a rail, until something there starts.
 
@@ -800,12 +824,11 @@ running there, and this release removes what stood in the way of that copy's pag
 ## 1.12.1 (11/16/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — agent-watch becomes its own repository, public at
-github.com/dnoice/agent-watch under the Apache License 2.0, at Dennis's ask. Its history through
-1.12.0 stays in the dd1 tools collection, where it was built; this repository starts here.
+github.com/dnoice/agent-watch under the Apache License 2.0, at the owner's ask. Its history through
+1.12.0 stays in the tools collection where it was built; this repository starts here.
 
 - **For anyone who clones it:** the README says what it needs (Node.js 20, Claude Code on the
-  same machine) and how to get it, and runs every command through `node agent-watch.mjs`, with
-  `digi` named as the collection's launcher. The state folder is given for every platform, and
+  same machine) and how to get it, and runs every command through `node agent-watch.mjs`. The state folder is given for every platform, and
   the criteria, notices and archive are placed in it rather than at a Windows path.
 - **The repository's own files:** `.gitignore` keeps out Claude Code transcripts, secrets and
   machine-local settings, agent-watch's state should `AGENT_WATCH_STATE` point into the
@@ -814,19 +837,19 @@ github.com/dnoice/agent-watch under the Apache License 2.0, at Dennis's ask. Its
   License 2.0, and `package.json` names it with the repository, home page and issues.
 - **Headers:** every Relative Path counts from this repository's root, as in every repository
   inside the collection, so `agent-watch/lib/sessions.mjs` reads `lib/sessions.mjs`. The entry
-  point's examples name a generic project instead of a folder on Dennis's machine.
+  point's examples name a generic project instead of a folder on the owner's machine.
 - Suite: 273 checks, all passing.
 
 ## 1.12.0 (11/16/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The Sessions view, at Dennis's ask: agent-watch now
-follows everything Claude Code is doing on the machine while he works in the terminal, not only
-workflow runs. It had also refused `--project` for a project with no run yet (K9 that morning).
+[dendogg + Anthropic - Claude Opus 5.5] — The Sessions view, at the owner's ask: agent-watch now
+follows everything Claude Code is doing on the machine in the terminal, not only workflow
+runs. It had also refused `--project` for a project with no run yet (a new one, that morning).
 
 - **Open sessions** come from Claude Code's own registry, `~/.claude/sessions/<pid>.json`, each
   checked against the process list so a reused pid does not count, with the busy or idle status
   Claude Code writes for itself. Closed sessions are the transcripts written in the last day,
-  dated by the newest time inside them, since OneDrive touches file times.
+  dated by the newest time inside them, since a sync client can touch file times.
 - **A session read in full**: prompts and slash commands, replies, tool calls judged by the agent
   rules, finished turns with their durations and tool counts (a task notification that starts a
   turn names it), messages sent mid-turn, the title, the permission mode and the cost record,
@@ -851,7 +874,7 @@ workflow runs. It had also refused `--project` for a project with no run yet (K9
 
 ## 1.11.4 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The stylesheet's cascade, checked at Dennis's ask after
+[dendogg + Anthropic - Claude Opus 5.5] — The stylesheet's cascade, checked at the owner's ask after
 DevTools showed many rules struck out. The order of stylesheets was already right (fonts, the
 icon sets, then `app.css` last). A scan in the browser took every rule and property on every
 view, at 1600 and 1000 px and in both themes, and found which declaration wins on each element;
@@ -870,7 +893,7 @@ The rest were tidied:
 
 ## 1.11.3 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — Dennis's idea: the gaps in the line under the name
+[dendogg + Anthropic - Claude Opus 5.5] — The owner's idea: the gaps in the line under the name
 carry the logo's flowchart arrowheads, CLAUDE ▸ CODE ▸ WORKFLOWS, so the spacing reads as
 intended. The line is set to the name's measured width and its words and arrows spread evenly
 across it (each word's trailing tracking taken back, so every arrow sits centred); the gaps and
@@ -879,7 +902,7 @@ the line fits at its natural size and the name and line stand as tall as the log
 
 ## 1.11.2 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The masthead, at Dennis's ask. Live stood beside the
+[dendogg + Anthropic - Claude Opus 5.5] — The masthead, at the owner's ask. Live stood beside the
 name and ran past the line under it, which read awkwardly.
 
 - **Live moves to the right**, first in the group with the CPU and memory meters, in their
@@ -894,14 +917,14 @@ name and ran past the line under it, which read awkwardly.
 
 [dendogg + Anthropic - Claude Opus 5.5] — The Tests history's tile for this run was ringed in
 gold whatever its result, so a pass wore green inside gold, a pairing that read poorly on the
-dark theme and blurred a success. At Dennis's ask the ring now takes the result's own colour:
+dark theme and blurred a success. At the owner's ask the ring now takes the result's own colour:
 green round a pass, red round a failure, the gap between tile and ring kept.
 
 ## 1.11.0 (11/15/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — A new Insights tab, a reworked Timeline, dropdowns
 that open as part of the page, the Tests history redone, and structure where text was dense:
-each from Dennis's ask, built to the dataviz method (form first, colour last and validated).
+each from the owner's ask, built to the dataviz method (form first, colour last and validated).
 
 - **Insights.** Charts in two scopes. This run: six headline figures; what it did over time,
   stacked by kind with its phases in a strip above and errors as red dots; agents at work over
@@ -944,7 +967,7 @@ each from Dennis's ask, built to the dataviz method (form first, colour last and
 ## 1.10.0 (11/15/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — The other eight views, element by element, after the
-Live view: the same pass Dennis asked for, checked against the terrane project's runs.
+Live view: the same pass the owner asked for, checked against a real project's runs.
 
 - **Every view but Live sat in two-thirds of the page.** The one-column rule came before the
   Live grid in the stylesheet and lost to it, so Investigate, Timeline, Tests, Files, Profile,
@@ -955,7 +978,7 @@ Live view: the same pass Dennis asked for, checked against the terrane project's
   Profile's six figures sat three across. Both are fixed; what the scan found besides was
   intended, a modifier after its base.
 - **A resumed run kept its start.** Claude Code saves a resumed run again with the resume as
-  its start and totals for the resumed part only, so a seven-hour terrane run read as fourteen
+  its start and totals for the resumed part only, so a seven-hour run read as fourteen
   minutes and 92 tool calls. A run starts when its first agent did, the Started cell names the
   resume, and the status sentence says the run was resumed. With the transcripts read, its
   totals are summed from them; without them, the record's figures are marked partial. The
@@ -977,7 +1000,7 @@ Live view: the same pass Dennis asked for, checked against the terrane project's
 ## 1.9.0 (11/15/2026)
 
 [dendogg + Anthropic - Claude Opus 5.5] — The Live view, card by card, after the header: the
-same element-by-element pass Dennis asked for, checked against the terrane project's runs.
+same element-by-element pass the owner asked for, checked against a real project's runs.
 
 - **The run's figures** sat in a wrapping row whose second line did not line up with the first.
   They are a panel of aligned cells now; a figure too long for one cell (the branch with its
@@ -1007,9 +1030,9 @@ same element-by-element pass Dennis asked for, checked against the terrane proje
 
 ## 1.8.0 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The header, reworked from Dennis's review of it: in
-Inkscape he marked five areas on a screenshot of the running page and wrote what each needed.
-Each change below answers one of his notes.
+[dendogg + Anthropic - Claude Opus 5.5] — The header, reworked from the owner's review of it: in
+Inkscape the owner marked five areas on a screenshot of the running page and wrote what each needed.
+Each change below answers one of those notes.
 
 - **One column.** The header's contents and the view tabs sat at the window's edges while the
   cards sat in a centred column, so on a wide screen the brand, the tabs, the run's title and
@@ -1033,8 +1056,8 @@ Each change below answers one of his notes.
 
 ## 1.7.0 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — Dennis's logo, drawn by him in Inkscape, takes the
-header's place of the binoculars icon. The drawing is his; the recolouring, the page copy, the
+[dendogg + Anthropic - Claude Opus 5.5] — The owner's logo, drawn by hand in Inkscape, takes the
+header's place of the binoculars icon. The drawing is the owner's; the recolouring, the page copy, the
 favicon and the motion are this release's.
 
 - **The master, recoloured.** `web/assets/agent-watch-logo.svg` keeps every shape as drawn and
@@ -1239,7 +1262,7 @@ evidence search (R03).
   (the views and Live), `archive.js`.
 - **The command line.** `index` builds or brings the archive up to date, `runs` lists it
   (`--status`, `--lines`), and `search <words>` searches it. `--project` also takes a project's
-  folder name, such as `terrane`.
+  folder name, such as `harbor`.
 - **The server.** `/api/archive` and `/api/search`; `/api/state` carries the archive's status.
   The page's files are listed once at start from `web/`, so a new module needs no hand-made
   entry; a URL is still only looked up in that list. A `run` that is not of the `wf_` form is
@@ -1257,7 +1280,7 @@ suite has 114 checks, all passing.
 
 ## 1.1.0 (11/15/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — Stage A of the audit and roadmap Dennis brought
+[dendogg + Anthropic - Claude Opus 5.5] — Stage A of the audit and roadmap the owner brought
 (`AGENT_WATCH_AUDIT_AND_DEVELOPMENT_ROADMAP.md`): evidence that says where it came from (R02),
 and the parsing and metric fixes the audit found, before anything is built on them.
 
@@ -1299,7 +1322,7 @@ checks, all passing.
 
 ## 1.0.0 (11/14/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The first release, asked for by Dennis as a page that
+[dendogg + Anthropic - Claude Opus 5.5] — The first release, asked for by the owner as a page that
 follows the progress of Claude Code's workflow runs and their agents, and as a proper tool of
 the collection rather than a one-off.
 
@@ -1315,7 +1338,7 @@ the collection rather than a one-off.
 - A server on 127.0.0.1 that checks the Host header, answers GET only besides the stop route,
   serves its files from an allow list, and sends no stack traces.
 - A suite of 46 checks against a fake projects folder.
-- Measured on the terrane project, eleven runs and a 107 MB session transcript: the first state
+- Measured on a real project, eleven runs and a 107 MB session transcript: the first state
   in 0.8 s, then about 50 ms a poll.
 
 ## Earlier header entries of the page's files
@@ -1505,12 +1528,12 @@ the two before it. The entries that rolled out of them are kept here as they wer
   agent tabs move out of the card's head onto their own row; the head gets
   the agent count.
 - 1.8.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The header
-  from Dennis's review: header and view tabs in one sticky masthead, their
+  from the owner's review: header and view tabs in one sticky masthead, their
   contents in the cards' column; Live beside the name with the time of the
   last answer; the project as a masthead control; CPU and memory label
   over value.
 - 1.7.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The header
-  shows Dennis's logo, inlined from assets/agent-watch-logo.svg between
+  shows the owner's logo, inlined from assets/agent-watch-logo.svg between
   two markers so the stylesheet can colour and move its parts, in place of
   the binoculars icon.
 - 1.6.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Profile

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Focus Board (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Focus Board (digiSpace Edition - v1.1)
  *     - File Name: board.js
  *     - Relative Path: web/board.js
  *     - Artifact Type: javascript

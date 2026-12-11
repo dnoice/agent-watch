@@ -2,7 +2,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Logo Sync (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Logo Sync (digiSpace Edition - v1.0)
  *     - File Name: logo-sync.mjs
  *     - Relative Path: logo-sync.mjs
  *     - Artifact Type: script

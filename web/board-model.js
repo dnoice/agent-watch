@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Board Model (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Board Model (digiSpace Edition - v1.1)
  *     - File Name: board-model.js
  *     - Relative Path: web/board-model.js
  *     - Artifact Type: javascript

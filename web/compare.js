@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Compare View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Compare View (digiSpace Edition - v1.0)
  *     - File Name: compare.js
  *     - Relative Path: web/compare.js
  *     - Artifact Type: javascript

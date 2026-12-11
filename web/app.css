@@ -1,17 +1,20 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (dd1 Tools Edition - v1.17)
+    - Title: Agent Watch Styles (digiSpace Edition - v1.17)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.17.3
-    - Date: 12/11/2026
-    - Update: Friday, December 11, 2026
+    - Version: 1.17.4
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.4 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      description and the logo's comment name the design tokens and the master,
+      not a retired dashboard or a person.
     - 1.17.3 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
       the PR review of 1.18.3: a pressed segment and a chosen menu option
       keep their words in the text colour, the gold on the ring, icon or
@@ -30,7 +33,7 @@
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
-    The page's look, in the Fire Watch tokens the digi cockpit uses: the
+    The page's look, in the Fire Watch design tokens: the
     Parchment (light) and Sentinel (dark) themes, Crimson Pro for headings,
     Inter for reading and JetBrains Mono for figures and paths.
 
@@ -156,7 +159,7 @@ button { font: inherit; }
 /* In em, like the gaps, so a line made smaller to fit shrinks as one. */
 .brand-arrow { flex: none; width: 0.5em; height: 0.7em; fill: var(--head-gold); }
 
-/* The logo is Dennis's figure, inlined from assets/agent-watch-logo.svg so the page can colour
+/* The logo is the master figure, inlined from assets/agent-watch-logo.svg so the page can colour
    and move its parts. The paths rest in the header's light slate and the arrowheads in its
    parchment; a gold wave runs outward from the figure band by band (aw-f0 nearest, aw-f9 the
    far arrows) for as long as the page is in view, and the eyes blink now and then. The global

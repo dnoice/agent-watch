@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Timeline View (dd1 Tools Edition - v1.2)
+ *     - Title: Agent Watch Timeline View (digiSpace Edition - v1.2)
  *     - File Name: timeline.js
  *     - Relative Path: web/timeline.js
  *     - Artifact Type: javascript

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Investigate View (dd1 Tools Edition - v1.3)
+ *     - Title: Agent Watch Investigate View (digiSpace Edition - v1.3)
  *     - File Name: investigate.js
  *     - Relative Path: web/investigate.js
  *     - Artifact Type: javascript

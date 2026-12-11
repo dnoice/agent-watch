@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Inline Images (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Inline Images (digiSpace Edition - v1.0)
  *     - File Name: shots.js
  *     - Relative Path: web/shots.js
  *     - Artifact Type: javascript

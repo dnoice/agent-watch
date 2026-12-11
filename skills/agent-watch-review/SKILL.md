@@ -5,18 +5,20 @@ description: Ask the person for several decisions, approvals or confirmations at
 
 <!--
 ✒ Metadata
-    - Title: Agent Watch Review Skill (dd1 Tools Edition - v1.0)
+    - Title: Agent Watch Review Skill (digiSpace Edition - v1.0)
     - File Name: SKILL.md
     - Relative Path: skills/agent-watch-review/SKILL.md
     - Artifact Type: docs
-    - Version: 1.0.0
-    - Date: 11/19/2026
-    - Update: Thursday, November 19, 2026
+    - Version: 1.0.1
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.0.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The command table drops the tool
+      collection's launcher.
     - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
       version, with agent-watch 1.16.0's review command.
 
@@ -61,7 +63,6 @@ Run agent-watch's `review` command from any folder:
 ```text
 agent-watch review <command>                  when agent-watch is on the PATH
 node <checkout>/agent-watch.mjs review ...    from a clone of the repository
-digi agent-watch review ...                   in the dd1 tools collection
 ```
 
 `agent-watch --version` (or `node <checkout>/agent-watch.mjs --version`) says whether it is

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Sessions View (dd1 Tools Edition - v1.4)
+ *     - Title: Agent Watch Sessions View (digiSpace Edition - v1.4)
  *     - File Name: sessions.js
  *     - Relative Path: web/sessions.js
  *     - Artifact Type: javascript

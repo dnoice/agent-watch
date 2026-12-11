@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Package Manifest (dd1 Tools Edition - v1.18)
+    - Title: Agent Watch Package Manifest (digiSpace Edition - v1.18)
     - File Name: package.json
     - Relative Path: package.json
     - Artifact Type: config
-    - Version: 1.18.4
-    - Date: 12/11/2026
-    - Update: Friday, December 11, 2026
+    - Version: 1.18.5
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version 1.18.5; the description
+      drops the synced tree and the registry.
     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
       1.18.4, the PR review's fixes to 1.18.3.
     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
@@ -88,10 +90,10 @@
 
 ✒ Key Features:
     - No dependencies: Node's own modules only, so nothing is installed and
-      nothing churns in the synced tree
+      nothing churns in the tree
     - "type": "module", for the ES modules the tool is written in
     - bin: agent-watch, pointing at agent-watch.mjs
-    - Scripts: start, stop and test, the same as the registry's commands
+    - Scripts: start, stop and test, the same as the tool's own commands
     - License Apache-2.0, with the repository, home page and issues on
       GitHub; "private" keeps it off the npm registry
 

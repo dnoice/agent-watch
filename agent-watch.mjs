@@ -2,18 +2,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (dd1 Tools Edition - v1.18)
+ *     - Title: Agent Watch (digiSpace Edition - v1.18)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.18.4
- *     - Date: 12/11/2026
- *     - Update: Friday, December 11, 2026
+ *     - Version: 1.18.5
+ *     - Date: 12/10/2026
+ *     - Update: Thursday, December 10, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.5: the usage lines drop the tool collection's launcher.
  *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.18.4, the PR review's fixes to 1.18.3; no new command. The project
  *       a review is made for is named by folderName, as the project list
@@ -160,8 +162,7 @@
  *     node agent-watch.mjs start            then open http://127.0.0.1:4300/
  *     node agent-watch.mjs status
  *     node agent-watch.mjs stop
- *     npm start, npm stop and npm test run the same from this folder;
- *     in the dd1 tools collection, digi agent-watch start, and so on.
+ *     npm start, npm stop and npm test run the same from this folder.
  *
  * ✒ Examples:
  *     node agent-watch.mjs serve --port 4310

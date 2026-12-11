@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Usage View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Usage View (digiSpace Edition - v1.1)
  *     - File Name: usage.js
  *     - Relative Path: web/usage.js
  *     - Artifact Type: javascript

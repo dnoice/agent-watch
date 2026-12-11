@@ -1,20 +1,22 @@
 # =====================================================================
 # ✒ Metadata
-#     - Title: Agent Watch Ignore Rules (dd1 Tools Edition - v1.1)
+#     - Title: Agent Watch Ignore Rules (digiSpace Edition - v1.1)
 #     - File Name: .gitignore
 #     - Relative Path: .gitignore
 #     - Artifact Type: config
-#     - Version: 1.1.0
-#     - Date: 12/08/2026
-#     - Update: Tuesday, December 8, 2026
+#     - Version: 1.1.1
+#     - Date: 12/10/2026
+#     - Update: Thursday, December 10, 2026
 #     - Author: Dennis 'dendogg' Smaltz
 #     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
 #     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 #
 # ✒ Changelog:
+#     - 1.1.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The 1.1.0
+#       entry names no machine tool or rule id.
 #     - 1.1.0 (12/08/2026) [dendogg + Anthropic - Claude Opus 5.5] — An Inkscape crash
-#       save keeps being ignored once svg-it's recover gives it its short name,
-#       *.recovered-*.svg (EA-140 c).
+#       save keeps being ignored once a recovery tool gives it its short name,
+#       *.recovered-*.svg.
 #     - 1.0.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — First version.
 #
 # ✒ Description:

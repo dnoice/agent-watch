@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Tests View (dd1 Tools Edition - v1.2)
+ *     - Title: Agent Watch Tests View (digiSpace Edition - v1.2)
  *     - File Name: tests.js
  *     - Relative Path: web/tests.js
  *     - Artifact Type: javascript

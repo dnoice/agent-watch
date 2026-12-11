@@ -1,17 +1,21 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (dd1 Tools Edition - v1.18)
+    - Title: Agent Watch Readme (digiSpace Edition - v1.18)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.4
-    - Date: 12/11/2026
-    - Update: Friday, December 11, 2026
+    - Version: 1.18.5
+    - Date: 12/10/2026
+    - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — No name of one machine in a
+      public repository: the npm line drops the tool collection's launcher, the standby default and
+      the usage.json example are neutral ones, the header's logo is no longer credited by name, and
+      catalog.toml leaves the files table as it leaves the repository.
     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From the review of 1.18.3: how the
       screenshot script keeps to its invented machine (its own environment, a free port, its own
       server, each view checked) and cleans up whatever stops it; Testing names the axis, the
@@ -67,7 +71,7 @@
       rule in Security, and the test ports from ss on Linux.
     - 1.12.1 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — Written
       for anyone who clones it: what it needs, getting it, the commands
-      through node (digi is the collection's launcher), the state folder on
+      through node, the state folder on
       every platform, the license and the repository's own files.
     - 1.12.0 (11/16/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       Sessions view and the sessions command: every Claude Code session on
@@ -204,8 +208,7 @@ node agent-watch.mjs review ...   ask the person at the page for decisions; see 
 node agent-watch.mjs test         the suite
 ```
 
-`npm start`, `npm stop` and `npm test` run the same from this folder. In the dd1 tools
-collection, where it began, `digi agent-watch <command>` runs them.
+`npm start`, `npm stop` and `npm test` run the same from this folder.
 
 | Option | What it does |
 | ------ | ------------ |
@@ -294,7 +297,7 @@ surface with a gold rule or ring. Text that does not fit is cut with an ellipsis
 on a session card the project and the session's name give way before the state word does.
 
 - **The header**, in the same column as the cards below it, so its edges line up with theirs:
-  Dennis's logo, with a gold wave running out along its paths for as long as the page is in
+  The logo, with a gold wave running out along its paths for as long as the page is in
   view and its eyes blinking now and then (still, when the system asks for reduced motion);
   the name over its line, Claude Code ▸ workflows with the logo's arrowheads between the words,
   fitted to the name's width; the project, chosen from the masthead; then, on the right, the
@@ -591,7 +594,7 @@ What a finished run of a workflow must show is written down in a file per workfl
 starter set there to edit:
 
 ```json
-{ "version": 1, "workflow": "terrane-piece", "criteria": [
+{ "version": 1, "workflow": "harbor-piece", "criteria": [
   { "id": "phases", "type": "phases-done", "label": "Every declared phase finished" },
   { "id": "tests", "type": "tests-pass", "label": "Tests ran, and no case is failing at the end" },
   { "id": "failures", "type": "no-unresolved-failures", "label": "Every failure was followed by a recovery" },
@@ -812,12 +815,12 @@ the project menu, and chosen there they show as any other. It is read again when
 ```
 
 `usage.json` in the same folder, also read and never written, is optional. `standby` is the
-sentence the Usage view shows at 100 % (without it, "Gemini stands in until the reset."), and
+sentence the Usage view shows at 100 % (without it, "Claude Code pauses until the reset."), and
 `clientRoots`, when given, names the folders whose next segment is a client's code, in place of
 the `_clients` and `clients` rule:
 
 ```json
-{ "standby": "Gemini stands in until the reset.", "clientRoots": ["C:/dev/_clients"] }
+{ "standby": "A second plan covers until the reset.", "clientRoots": ["D:/work/clients"] }
 ```
 
 `AGENT_WATCH_STATE` moves the folder. `AGENT_WATCH_INDEX_PAUSE` (milliseconds between runs, 60
@@ -886,7 +889,6 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |
 | `docs/screenshots/` | The README's screenshots (`now.png`, `sessions.png`, `usage.png`, `review.png`, `notices.png`, `timeline.png`, `insights.png`, `tests.png`, `handoff.png`); `demo-world.mjs`, which builds the invented machine they show; and `capture.mjs`, which serves it, shoots each view and frames it |
-| `catalog.toml` | The catalog manifest: what agent-watch is, how it is classified and who owns it; its version is read from `package.json` |
 | `package.json`, `package.metadata.md` | The manifest (no dependencies) and its header |
 | `CHANGELOG.md` | What changed, release by release |
 | `.gitignore`, `.gitattributes` | What git never takes (transcripts, secrets, state) and LF line endings |

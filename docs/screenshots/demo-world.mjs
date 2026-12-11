@@ -2,7 +2,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Demo World (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Demo World (digiSpace Edition - v1.0)
  *     - File Name: demo-world.mjs
  *     - Relative Path: docs/screenshots/demo-world.mjs
  *     - Artifact Type: javascript

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (dd1 Tools Edition - v1.17)
+ *     - Title: Agent Watch Page Script (digiSpace Edition - v1.17)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Workflow Model (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Workflow Model (digiSpace Edition - v1.1)
  *     - File Name: workflow-model.js
  *     - Relative Path: web/workflow-model.js
  *     - Artifact Type: javascript

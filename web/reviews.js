@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Reviews View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Reviews View (digiSpace Edition - v1.0)
  *     - File Name: reviews.js
  *     - Relative Path: web/reviews.js
  *     - Artifact Type: javascript

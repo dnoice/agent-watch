@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Profile View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Profile View (digiSpace Edition - v1.1)
  *     - File Name: profile.js
  *     - Relative Path: web/profile.js
  *     - Artifact Type: javascript

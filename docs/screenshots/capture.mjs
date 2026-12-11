@@ -2,7 +2,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Screenshot Capture (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Screenshot Capture (digiSpace Edition - v1.0)
  *     - File Name: capture.mjs
  *     - Relative Path: docs/screenshots/capture.mjs
  *     - Artifact Type: javascript

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Archive View (dd1 Tools Edition - v1.1)
+ *     - Title: Agent Watch Archive View (digiSpace Edition - v1.1)
  *     - File Name: archive.js
  *     - Relative Path: web/archive.js
  *     - Artifact Type: javascript

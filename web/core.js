@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Helpers (dd1 Tools Edition - v1.5)
+ *     - Title: Agent Watch Page Helpers (digiSpace Edition - v1.5)
  *     - File Name: core.js
  *     - Relative Path: web/core.js
  *     - Artifact Type: javascript

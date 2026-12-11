@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Notices (dd1 Tools Edition - v1.2)
+ *     - Title: Agent Watch Notices (digiSpace Edition - v1.2)
  *     - File Name: notices.js
  *     - Relative Path: web/notices.js
  *     - Artifact Type: javascript

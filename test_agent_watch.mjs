@@ -2,18 +2,22 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (dd1 Tools Edition - v1.18)
+ *     - Title: Agent Watch Test Suite (digiSpace Edition - v1.18)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.4
- *     - Date: 12/11/2026
- *     - Update: Friday, December 11, 2026
+ *     - Version: 1.18.5
+ *     - Date: 12/10/2026
+ *     - Update: Thursday, December 10, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Fixtures
+ *       and examples take invented machine, path, workflow and project names,
+ *       and the usage.json standby an invented plan; each check tests what it
+ *       did.
  *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
  *       for the PR review's fixes to 1.18.3: folderName on drive-letter,
  *       UNC and POSIX paths, and --project finding a POSIX folder whose name
@@ -202,7 +206,7 @@
  *       their guard, and the page's view in a small DOM of the suite's own
  *
  * ✒ Usage Instructions:
- *     node test_agent_watch.mjs        (or: digi agent-watch test)
+ *     node test_agent_watch.mjs        (or: npm test)
  *
  * ✒ Other Important Information:
  *     - Dependencies: Node.js 20+
@@ -1117,7 +1121,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const appSrc = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
   const loose = fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith('.js') && x !== 'core.js').flatMap((f) => (fs.readFileSync(path.join(HERE, 'web', f), 'utf8').match(/replaceChildren\((?!\)|\.\.\.|el\(|icon\()[^\n]{0,40}/g) || []).map((m) => `${f}: ${m}`));
   check('no element is filled with what may be null (it would print "null"); fill() leaves it out', loose.length === 0 && !!appSrc, loose.join(' | '));
-  // The logo: the page inlines Dennis's master so it can colour and move the parts. The inline
+  // The logo: the page inlines the master so it can colour and move the parts. The inline
   // copy is made from the master, never edited by hand, so the two must carry the same shapes.
   const pathsOf = (src) => [...src.matchAll(/<path\b[^>]*>/g)].map((m) => ({ cls: (/\sclass="([^"]+)"/.exec(m[0]) || [])[1] || '', d: (/\sd="([^"]+)"/.exec(m[0]) || [])[1] || '' }));
   const master = pathsOf(fs.readFileSync(path.join(HERE, 'web', 'assets', 'agent-watch-logo.svg'), 'utf8'));
@@ -1199,7 +1203,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   write(path.join(SREG, 'notes.txt'), 'not a registry entry');
   const tasklist = async (cmd) => (cmd === 'tasklist' ? '"System","4","Services","0","1 K"\r\n"claude.exe","4242","Console","1","500 K"\r\n"notepad.exe","777","Console","1","9 K"\r\n' : '');
 
-  check('a working directory becomes the folder name Claude Code gives it', slugFor('C:\\work\\K9') === 'C--work-K9' && slugFor('/home/me/my.app') === '-home-me-my-app');
+  check('a working directory becomes the folder name Claude Code gives it', slugFor('C:\\work\\Shop') === 'C--work-Shop' && slugFor('/home/me/my.app') === '-home-me-my-app');
   const reg = readRegistry(SREG);
   check('the registry is read one entry per process, skipping what is not one', reg.length === 2 && reg.find((r) => r.pid === 4242)?.status === 'busy' && reg.find((r) => r.pid === 4242)?.name === 'live-1');
   const alive = await alivePids([4242, 777, 5], { platform: 'win32', execFn: tasklist });
@@ -1307,9 +1311,9 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     M.identityLine(['build:P2b', 'review:P2b', 'review:P2b #2'], 'wf_1384104d-e84') === 'build:P2b · review:P2b');
   check('a long identity is cut to what fits, the rest as +N',
     M.identityLine(['build:P4a', 'build:P5', 'review:P4a', 'review:P5'], 'wf_x') === 'build:P4a · build:P5 · review:P4a +1'
-    && M.identityLine(['map:dd1-core-and-everything-else', 'map:designs-and-the-rest-of-it', 'map:dev'], 'wf_x') === 'map:dd1-core-and-everything-else +2');
+    && M.identityLine(['map:core-and-everything-else', 'map:designs-and-the-rest-of-it', 'map:dev'], 'wf_x') === 'map:core-and-everything-else +2');
   check('a run with no agents is known by its short id', M.identityLine([], 'wf_1384104d-e84') === '1384104d-e84' && M.identityLine(null, 'wf_abcd') === 'abcd');
-  check('the picker reads name, runs and a live marker, and nothing about notices', M.pickerLabel({ name: 'Desktop', runs: 9 }, true) === 'Desktop · 9 runs · ● live' && M.pickerLabel({ name: 'K9', runs: 1 }, false) === 'K9 · 1 run');
+  check('the picker reads name, runs and a live marker, and nothing about notices', M.pickerLabel({ name: 'Desktop', runs: 9 }, true) === 'Desktop · 9 runs · ● live' && M.pickerLabel({ name: 'Shop', runs: 1 }, false) === 'Shop · 1 run');
   const T = new Date(2026, 10, 19, 1, 48).getTime();
   const NOON = new Date(2026, 10, 19, 15, 0).getTime();
   check('Done reaches back to midnight, or twelve hours when that is longer, and says which',
@@ -1422,7 +1426,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const tasks = async (cmd) => (cmd === 'tasklist' ? ['5001', '5002', '5003'].map((p) => `"claude.exe","${p}","Console","1","9 K"`).join('\r\n') : '');
 
   check('a Workflow call reads as its workflow, not its arguments as JSON',
-    toolSummary({ scriptPath: SCRIPT9, args: { a: 1 } }) === 'board-script' && toolSummary({ script: "export const meta = { name: 'dd1-wave-1' }\nphase('x')" }) === 'dd1-wave-1');
+    toolSummary({ scriptPath: SCRIPT9, args: { a: 1 } }) === 'board-script' && toolSummary({ script: "export const meta = { name: 'harbor-wave-1' }\nphase('x')" }) === 'harbor-wave-1');
   const bc = createCollector({ root: BR });
   const bst = await bc.state(A);
   const live9 = bst.runs.find((r) => r.id === 'wf_board-001');
@@ -1564,7 +1568,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('where the app keeps its log and data: none found in an empty home', D.desktopPaths({ home: DT, env: {}, platform: 'win32' }).logFile === null && D.desktopPaths({ home: DT, env: { LOCALAPPDATA: path.join(DT, 'none') }, platform: 'linux' }).dataDirs.length === 0);
 
   // The registry: an entry from another machine is never matched against a pid here.
-  const own = S.ownEntries([{ pid: 1, domain: 'win32:digi' }, { pid: 2, domain: 'win32:dd1-aura' }, { pid: 3, domain: null }], 'win32:DIGI');
+  const own = S.ownEntries([{ pid: 1, domain: 'win32:desk' }, { pid: 2, domain: 'win32:desk-old' }, { pid: 3, domain: null }], 'win32:DESK');
   check('registry entries from another install are skipped, entries naming no machine are kept', own.map((r) => r.pid).join() === '1,3');
 
   // The desktop's Code tab writes no turn_duration: a turn ends at the model's last word or an interrupt.
@@ -2408,7 +2412,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const HIST = path.join(CL, 'state', 'usage', 'rate-limits.jsonl');
   const USTATE = path.join(UX, 'state');
   const cwdA = path.join(UX, 'work', 'alpha');
-  const cwdC = 'C:\\dev\\_clients\\ACM\\site';
+  const cwdC = 'D:\\code\\_clients\\ACM\\site';
   const tline = (o) => `${JSON.stringify({ type: 'assistant', timestamp: new Date(o.t).toISOString(), cwd: o.cwd, sessionId: 's', ...(o.entry ? { entrypoint: o.entry } : {}), ...(o.req ? { requestId: o.req } : {}), message: { ...(o.id ? { id: o.id } : {}), model: o.model || 'claude-opus-5-5', role: 'assistant', content: [{ type: 'text', text: 'hello' }], ...(o.u ? { usage: { input_tokens: o.u[0], cache_creation_input_tokens: o.u[1], cache_read_input_tokens: o.u[2], output_tokens: o.u[3] } } : {}) } })}\n`;
   const uline = (t, cwd) => `${JSON.stringify({ type: 'user', timestamp: new Date(t).toISOString(), cwd, message: { role: 'user', content: 'A prompt that is long enough to fill the first sixty-four bytes of the file.' } })}\n`;
   const T0 = NOW - 6 * H;
@@ -2434,7 +2438,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   // Readings: the week from 2 % to 41.2 %, crossing 50 later; a reading from the week before.
   write(HIST, [reading(S - 2 * H, 88, { weekReset: sec(S) }), reading(S + H, 2), reading(U.localDayStart(NOW) - 2 * H, 30), reading(NOW - H, 41.2)].join('\n') + '\n');
   write(path.join(CL, 'statusline-week-reset'), `${new Date(W - 21 * D).toISOString()}\n`);
-  write(path.join(USTATE, 'usage.json'), JSON.stringify({ standby: 'Gemini covers until the reset.' }));
+  write(path.join(USTATE, 'usage.json'), JSON.stringify({ standby: 'A second plan covers until the reset.' }));
   let hiddenSlugs = [];
   const mk = (opts = {}) => U.createUsage({ root: PR, stateDir: USTATE, scanDelayMs: 60000, pauseMs: 0, now: () => NOW, hidden: () => hiddenSlugs, ...opts });
   const sumOf = (s) => s[0] + s[1] + s[2] + s[3];
@@ -2460,8 +2464,8 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('usage tokens: hourly buckets on the hour, local days from midnight', v1.tokens.hourly.every(([t]) => t % H === 0) && v1.tokens.daily.every((d) => new Date(d.t).getHours() === 0) && v1.tokens.daily.length >= 7 && v1.tokens.daily.length <= 9, v1.tokens.daily.length);
 
   // T12: names
-  check('usage names: the clients lane by its code, from _clients or clients, and nothing more of the path', U.clientCodeOf('C:\\dev\\_clients') === null && U.clientCodeOf('C:\\dev\\_clients\\ACM') === 'ACM' &&U.clientCodeOf('C:\\dev\\_clients\\ACM\\site') === 'ACM' && U.clientCodeOf('C:\\Users\\x\\OneDrive\\digiSpace\\clients\\ACM\\job') === 'ACM' && U.clientCodeOf('C:\\dev\\projects\\alpha') === null && proj['client ACM'] && !Object.keys(proj).some((n) => /site|_clients/.test(n)), Object.keys(proj).join(', '));
-  check('usage names: clientRoots replaces the segment rule', U.clientCodeOf('D:\\work\\acme\\x', ['D:/work']) === 'acme' && U.clientCodeOf('C:\\dev\\_clients\\ACM\\site', ['D:/work']) === null);
+  check('usage names: the clients lane by its code, from _clients or clients, and nothing more of the path', U.clientCodeOf('D:\\code\\_clients') === null && U.clientCodeOf('D:\\code\\_clients\\ACM') === 'ACM' &&U.clientCodeOf('C:\\dev\\_clients\\ACM\\site') === 'ACM' && U.clientCodeOf('E:\\share\\clients\\ACM\\job') === 'ACM' && U.clientCodeOf('C:\\dev\\projects\\alpha') === null && proj['client ACM'] && !Object.keys(proj).some((n) => /site|_clients/.test(n)), Object.keys(proj).join(', '));
+  check('usage names: clientRoots replaces the segment rule', U.clientCodeOf('D:\\work\\acme\\x', ['D:/work']) === 'acme' && U.clientCodeOf('D:\\code\\_clients\\ACM\\site', ['D:/work']) === null);
   hiddenSlugs = ['C--work-beta'];
   const vPriv = u1.view();
   check('usage names: a private project folds into "Private projects (1)", its tokens still counted', vPriv.tokens.byProject.some((p) => p.name === 'Private projects (1)' && JSON.stringify(p.split) === '[4,50,600,10]') && !vPriv.tokens.byProject.some((p) => p.name === 'beta') && sumOf(vPriv.tokens.total) === tot);
@@ -2560,7 +2564,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     fs.appendFileSync(hn, `${reading(NOW - 2 * H, 100, { five: 100, fiveReset: sec(NOW + H) })}\n`);
     const spent = nu.pending().map((n) => w.offer(n)).filter(Boolean);
     const all100 = spent.find((n) => n.key === `usage|week|${W}|100`);
-    check('usage notices: 100 % says who stands in, from usage.json, and the five-hour limit has its own', all100 && /^Weekly allotment spent: Gemini covers until the reset on /.test(all100.text) && spent.some((n) => n.key === `usage|five|${NOW + H}|100` && /five-hour limit is reached/.test(n.text)) && spent.some((n) => n.key === `usage|week|${W}|90`), spent.map((n) => n.text).join(' | '));
+    check('usage notices: 100 % says who stands in, from usage.json, and the five-hour limit has its own', all100 && /^Weekly allotment spent: A second plan covers until the reset on /.test(all100.text) && spent.some((n) => n.key === `usage|five|${NOW + H}|100` && /five-hour limit is reached/.test(n.text)) && spent.some((n) => n.key === `usage|week|${W}|90`), spent.map((n) => n.text).join(' | '));
     w.flush();
     // Learned keys are not kept (the service learns again on its first look after a start); raised ones are.
     const w2 = createWatch({ collector: null, file: nf });
@@ -2664,7 +2668,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     const hp = path.join(UX, 'spent.jsonl');
     write(hp, `${reading(S + H, 2)}\n${reading(NOW - 5 * H, 60)}\n${reading(NOW - 3 * H, 100)}\n`);
     const sp = U.createUsage({ root: null, historyFile: hp, overrideFile: null, now: () => NOW }).view();
-    check('usage spent: no projection, the time it ran out (observed) and who stands in', sp.week.pct === 100 && sp.week.level === 'spent' && sp.week.projection === null && sp.week.spentAt === NOW - 3 * H && /Gemini/.test(sp.week.standby), JSON.stringify({ p: sp.week.projection, at: sp.week.spentAt }));
+    check('usage spent: no projection, the time it ran out (observed) and who stands in', sp.week.pct === 100 && sp.week.level === 'spent' && sp.week.projection === null && sp.week.spentAt === NOW - 3 * H && [U.STANDBY, 'A second plan covers until the reset.'].includes(sp.week.standby), JSON.stringify({ p: sp.week.projection, at: sp.week.spentAt }));
     check('usage five-hour: with no figure, how many readings there were, since when, and that none carried one', sp.five.pct === null && sp.five.none && sp.five.none.readings === 3 && sp.five.none.withFive === 0 && sp.five.none.since === S + H, JSON.stringify(sp.five.none));
   }
 

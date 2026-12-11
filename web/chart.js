@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Charts (dd1 Tools Edition - v1.2)
+ *     - Title: Agent Watch Charts (digiSpace Edition - v1.2)
  *     - File Name: chart.js
  *     - Relative Path: web/chart.js
  *     - Artifact Type: javascript

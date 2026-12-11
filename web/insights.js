@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Insights View (dd1 Tools Edition - v1.0)
+ *     - Title: Agent Watch Insights View (digiSpace Edition - v1.0)
  *     - File Name: insights.js
  *     - Relative Path: web/insights.js
  *     - Artifact Type: script
