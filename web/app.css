@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.17.4
+    - Version: 1.17.5
     - Date: 12/10/2026
     - Update: Thursday, December 10, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,11 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.17.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — One hue to
+      a card: a card or row whose edge wears a state colour is ringed or
+      barred in that colour (--tone) when chosen, gold only where the edge
+      is grey, and a hover lifts its frame in grey; a chosen file or run
+      row keeps its own bar instead of gold covering it.
     - 1.17.4 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       description and the logo's comment name the design tokens and the master,
       not a retired dashboard or a person.
@@ -20,16 +25,6 @@
       keep their words in the text colour, the gold on the ring, icon or
       check mark (gold on the raised tile read 4.16:1 in Parchment); the
       Timeline's ticks are placed in px by timeline.js, not centred.
-    - 1.17.2 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — On
-      Dennis's request, a state colour outlines, rules or colours text and
-      is never a tinted fill (the *-muted tokens are gone); a session card's
-      project and name give way before its state word; Elsewhere's list and
-      Compare's row headers stay in their cards; end ticks sit inside the axis.
-    - 1.17.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
-      Usage grid puts the breakdowns ahead of the charts, four across in
-      one row from 1800 px; the banner as running text; the shown week
-      marked by the house row bar; the weeks table's scroll shadows; the
-      gauge's dashed key; a halo behind the reference and now labels.
     Earlier entries: see CHANGELOG.md
 
 ✒ Description:
@@ -41,7 +36,8 @@
     - Both themes' colours as tokens; no hex value outside the two blocks
     - A state's colour on lines, rings, rules, glyphs and words, never a
       tinted fill; what is chosen or current raised on the theme's surface
-      with a gold rule or ring
+      with a gold rule or ring, or, on a card or row whose edge has a
+      state colour, a ring or bar in that colour (one hue to a card)
     - Live: the focus board across the top, then the run, Activity beside
       the side cards and the runs table; one column under 1100 px; from
       1800 px a main column up to 2400 px wide with Elsewhere and the side
@@ -70,7 +66,10 @@
   --fg: #2C2418; --fg-body: #3D3D3D; --fg-muted: #6B5D4F; --fg-subtle: #9C8E7C;
   /* A state colour marks lines, rules, rings, glyphs and words, never a fill: a wash of it over
      the card read as mud in Sentinel and fell short of 4.5:1 in both themes. Fills are the
-     neutral surfaces above (--bg-alt raises a note or a chosen row, --bg-tag a tile). */
+     neutral surfaces above (--bg-alt raises a note or a chosen row, --bg-tag a tile).
+     One hue to a card: a card or row whose left edge wears a state colour sets it as --tone, and
+     its chosen ring or bar is drawn in --tone, never in a second hue; gold where the edge is grey.
+     A hover lifts such a frame in --fg-subtle. A gold ring beside a green edge read as a clash. */
   --ok: #3D7A45;
   --bad: #8B2D2D;
   --warn: #B85000;
@@ -363,7 +362,7 @@ button { font: inherit; }
 .hits li { overflow-wrap: anywhere; }
 .hits b { color: var(--brand); font-weight: 600; }
 tbody tr.is-gone td { opacity: 0.6; }
-tbody tr.is-older { box-shadow: inset 3px 0 0 var(--info); }
+tbody tr.is-older { --tone: var(--info); box-shadow: inset 3px 0 0 var(--tone); }
 .is-building { color: var(--brand); }
 
 /* ---------- investigate ---------- */
@@ -591,8 +590,8 @@ td.evidence .ev-sum { color: var(--fg); font-weight: 500; }
 .hsep { display: inline-grid; place-items: center; color: var(--fg-subtle); font-size: 11px; }
 .history-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 10px; font-size: 0.6875rem; color: var(--fg-muted); }
 .history-legend > span:not(.filter-label) { display: inline-flex; align-items: center; gap: 6px; }
-tbody tr.is-collision { box-shadow: inset 3px 0 0 var(--warn); }
-tbody tr.c-overlapping { box-shadow: inset 3px 0 0 var(--bad); }
+tbody tr.is-collision { --tone: var(--warn); box-shadow: inset 3px 0 0 var(--tone); }
+tbody tr.c-overlapping { --tone: var(--bad); }
 .path { overflow-wrap: anywhere; font-size: 0.6875rem; }
 .cmp-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .cmp-pick .select-field { flex: 1; min-width: 240px; }
@@ -900,11 +899,13 @@ th { text-align: left; font: 600 0.625rem var(--font-mono); letter-spacing: 0.1e
 td { padding: 8px 10px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 td.num { font-family: var(--font-mono); text-align: right; }
 th.num { text-align: right; }
-tbody tr { cursor: pointer; }
+tbody tr { --tone: var(--brand); cursor: pointer; }
 tbody tr:hover { background: var(--bg-hover); }
-/* The chosen row: raised, with the house row bar down its first cell. */
+/* The chosen row: raised, with the house row bar down its first cell: gold, or the row's own
+   colour where its edge has one (an older run, a file two sessions touched), which gold would
+   cover. */
 tbody tr[aria-current="true"] { background: var(--bg-alt); }
-tbody tr[aria-current="true"] > :first-child { box-shadow: inset 3px 0 0 var(--brand); }
+tbody tr[aria-current="true"] > :first-child { box-shadow: inset 3px 0 0 var(--tone); }
 td .run-title { font: 600 0.95rem var(--font-heading); color: var(--fg); }
 td .run-id { display: block; font: 500 0.625rem var(--font-mono); color: var(--fg-subtle); }
 /* A run's identity: its agents' labels, so runs of one workflow are told apart at a glance. */
@@ -941,12 +942,15 @@ td .run-ident { display: block; font: 500 0.6875rem/1.4 var(--font-mono); color:
   padding: 10px 12px 10px 15px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-surface);
   color: var(--fg-body); text-align: left; cursor: pointer; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-/* The left edge says the state before any word is read: green working, gold waiting, grey closed. */
+/* The left edge says the state before any word is read: green working, gold waiting, grey closed.
+   One hue to a card (see "One hue to a card" above the base rules): the ring round the chosen
+   card is its edge's colour, gold where the edge is grey, and a hover lifts the frame in grey. */
+.sess-card { --tone: var(--brand); }
+.sess-card.is-working { --tone: var(--ok); }
 .sess-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--border); }
-.sess-card.is-working::before { background: var(--ok); }
-.sess-card.is-waiting::before { background: var(--brand); }
-.sess-card:hover { border-color: var(--brand); }
-.sess-card[aria-pressed="true"] { border-color: var(--brand); background: var(--bg-card); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
+.sess-card:is(.is-working, .is-waiting)::before { background: var(--tone); }
+.sess-card:hover { border-color: var(--fg-subtle); }
+.sess-card[aria-pressed="true"] { border-color: var(--tone); background: var(--bg-card); box-shadow: 0 0 0 1px var(--tone), var(--shadow); }
 .sess-card.is-closed { opacity: 0.8; }
 .sess-card-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
 /* The top row never pushes its state word out of the card: the state and the mark keep their
@@ -1086,10 +1090,11 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
   padding: 11px 13px 10px 16px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-card);
   color: var(--fg-body); text-align: left; cursor: pointer; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-.lcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--ok); }
-.lcard.is-quiet::before { background: var(--warn); }
-.lcard:hover { border-color: var(--brand); }
-.lcard.is-current { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
+.lcard { --tone: var(--ok); }
+.lcard.is-quiet { --tone: var(--warn); }
+.lcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tone); }
+.lcard:hover { border-color: var(--fg-subtle); }
+.lcard.is-current { border-color: var(--tone); box-shadow: 0 0 0 1px var(--tone), var(--shadow); }
 .lc-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lc-dot { flex: none; width: 9px; height: 9px; border-radius: var(--r-full); background: var(--live); animation: sess-ring 1.8s ease-out infinite; }
 .lcard.is-quiet .lc-dot { background: var(--fg-subtle); animation: none; }
@@ -1135,10 +1140,11 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
   padding: 8px 10px 8px 13px; border-radius: var(--r-md); border: 1px solid var(--border-muted); background: var(--bg-card);
   color: var(--fg-body); text-align: left; cursor: pointer;
 }
-.dcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--info); }
-.dcard.is-bad { border-color: var(--bad); }
-.dcard.is-bad::before { background: var(--bad); }
-.dcard:hover { border-color: var(--brand); }
+.dcard { --tone: var(--info); }
+.dcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tone); }
+.dcard:hover { border-color: var(--fg-subtle); box-shadow: var(--shadow); }
+/* Red edge, red frame; after the hover rule, so the pointer adds only the shadow. */
+.dcard.is-bad { --tone: var(--bad); border-color: var(--bad); }
 .dc-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .dc-top .status-pill { padding: 1px 7px; font-size: 0.625rem; }
 .dc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.9375rem/1.2 var(--font-heading); color: var(--fg); }
