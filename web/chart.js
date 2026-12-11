@@ -5,14 +5,17 @@
  *     - File Name: chart.js
  *     - Relative Path: web/chart.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.0
- *     - Date: 12/09/2026
- *     - Update: Wednesday, December 9, 2026
+ *     - Version: 1.2.1
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.1 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] —
+ *       timeTicks() steps down to 1, 2 and 5 s, so the Timeline zoomed to
+ *       its five seconds has a time on its axis.
  *     - 1.2.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       gauge takes side room for its even-pace label (gaugePad); heatmap
  *       cells grow to 60 px with the 12-hour clock on its axis
@@ -29,9 +32,7 @@
  *       day heatmap (turned to a column per day on a narrow card, arrow keys
  *       between cells) and a table of meters; their geometry (arcPath,
  *       gaugeGeometry, burnGeometry, dayTicks, heatLayout) pure and tested.
- *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, for the Insights view and the Timeline's axis: SVG charts
- *       with no library, drawn to the house chart rules.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     The page's charts, drawn as SVG from plain series: stacked or single
@@ -125,7 +126,9 @@ const md = (t) => {
   return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`;
 };
 
-const TIME_STEPS = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400].map((s) => s * 1000);
+// Down to a second: the Timeline zooms to five seconds, and a window that short holds no tick
+// ten seconds apart.
+const TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400].map((s) => s * 1000);
 /** Ticks on whole seconds, minutes or hours; a tick where the day changes carries the date. */
 export function timeTicks(from, to, max = 6) {
   const span = Math.max(1, to - from);

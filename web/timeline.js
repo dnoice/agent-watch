@@ -5,25 +5,29 @@
  *     - File Name: timeline.js
  *     - Relative Path: web/timeline.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.2.2
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.2 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
+ *       the PR review of 1.18.3: the axis's labels are placed by the drawn
+ *       widths of the track and each label (axisLabels), never past the
+ *       track at a phone's 70 px, zoomed or across midnight; a date label
+ *       shrinks to the date, and labels that would overlap give way to it;
+ *       they are placed again when the lanes change width.
+ *     - 1.2.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+ *       time tick near either end of the axis is set against that end
+ *       instead of centred, so on a narrow screen its label is not cut.
  *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — A time
  *       axis with gridlines, agents' life bands, calls as bars as long as
  *       they took, kind colours shared with Insights, zoom by drag, phase or
  *       buttons with the window shown on the whole run, and a tooltip on
  *       every mark.
- *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
- *       range dates its end when the run crossed midnight.
- *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, for the audit's timeline stage (R04): every agent of a run
- *       in its own lane on one time axis, the phases over them, and a
- *       playhead that steps or plays through what was recorded.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     The Timeline view: a run read across its agents. Each agent is a lane,
@@ -42,6 +46,8 @@
  *       order is not known
  *     - The playhead's event is kept in the address, and a failure opens in
  *       Investigate
+ *     - The time axis's labels kept within the track at any width and zoom,
+ *       placed from their drawn widths (axisLabels, exported and tested)
  *
  * ✒ Other Important Information:
  *     - Dependencies: core.js; the server's /api/timeline
@@ -49,12 +55,43 @@
  * ----------------------------------------------------------------------------
  */
 
-import { $, el, fill, icon, when, clock, span, num, api } from './core.js';
+import { $, el, fill, icon, when, clock, span, num, api, pad } from './core.js';
 import { timeTicks, tooltip } from './chart.js';
 
 const KINDS = ['say', 'tool', 'read', 'edit', 'test', 'commit', 'error'];
 const KIND_ICON = { say: 'chat-teardrop-text', tool: 'terminal-window', read: 'magnifying-glass', edit: 'pencil-simple-line', test: 'flask', commit: 'git-commit', error: 'warning-octagon' };
 const SPEEDS = { 1: 700, 2: 350, 5: 140 };
+
+/**
+ * Where the time axis's labels go, from the axis's drawn width and each label's own: centred on
+ * its time where that fits, set against an end where centring would run past it, and left out
+ * where it would overlap a label already placed. A tick where the day changes is placed first, so
+ * its date is the last to go, and shrinks to the date alone where its whole label is wider than
+ * the axis. ticks: timeTicks' [{ t, label }]; at(t): the time's place in px from the axis's start;
+ * measure(text): a label's drawn width in px. Gives [{ t, label, left, width }] in time order.
+ */
+export function axisLabels(ticks, { width, at, measure, gap = 8 }) {
+  if (!(width > 0)) return [];
+  const dateOf = (t) => {
+    const d = new Date(t);
+    return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+  };
+  const items = ticks.map((tk, i) => ({ i, tk, x: at(tk.t), day: tk.label.startsWith(`${dateOf(tk.t)} `) ? dateOf(tk.t) : null }));
+  const placed = [];
+  for (const it of [...items.filter((x) => x.day), ...items.filter((x) => !x.day)]) {
+    let label = it.tk.label;
+    let w = measure(label);
+    if (w > width && it.day) {
+      label = it.day;
+      w = measure(label);
+    }
+    if (w > width) continue;
+    const left = Math.min(Math.max(0, it.x - w / 2), width - w);
+    if (placed.some((p) => left < p.left + p.width + gap && p.left < left + w + gap)) continue;
+    placed.push({ i: it.i, t: it.tk.t, label, left, width: w });
+  }
+  return placed.sort((a, b) => a.i - b.i).map(({ i, ...p }) => p);
+}
 
 export function createTimelineView(ctx) {
   let data = null;
@@ -80,6 +117,8 @@ export function createTimelineView(ctx) {
     const { start, end } = data.range;
     return end > start ? ((t - start) / (end - start)) * 100 : 0;
   };
+  // A time's place across the lanes, past the label column: for gridlines and the playhead.
+  const at = (t) => `calc(var(--tl-label) + (100% - var(--tl-label)) * ${pos(t) / 100})`;
   const failing = (e) => e.kind === 'error' || e.status === 'error' || e.outcome === 'failed';
   const laneLabel = (id) => data.lanes.find((l) => l.id === id)?.label || id;
 
@@ -206,11 +245,9 @@ export function createTimelineView(ctx) {
       view = { start: a, end: a + w };
     }
     const { start, end } = win();
-    const trackW = Math.max(200, box.clientWidth - 168);
-    const ticks = end > start ? timeTicks(start, end, Math.max(2, Math.floor(trackW / 120))) : [];
 
-    const axisTrack = el('div', { class: 'tl-track tl-axis-track', title: 'Drag across the axis to zoom to that stretch; click to move the playhead there' },
-      ...ticks.map((tk) => el('span', { class: 'tl-tick', left: `${pos(tk.t)}%`, text: tk.label })));
+    // The axis's labels and the gridlines are set once the track is drawn and its width known (fitAxis).
+    const axisTrack = el('div', { class: 'tl-track tl-axis-track', title: 'Drag across the axis to zoom to that stretch; click to move the playhead there' });
     brush(axisTrack);
     const axis = el('div', { class: 'tl-row tl-axis' }, el('span', { class: 'tl-label', text: view ? 'Zoomed' : 'Time' }), axisTrack);
 
@@ -272,11 +309,43 @@ export function createTimelineView(ctx) {
           el('b', { text: l.label }), el('span', { text: `${l.phase || ''}${l.count ? ` · ${num(l.count)}` : ''}` })),
         el('div', { class: 'tl-track' }, life, ...marks));
     });
-    const at = (t) => `calc(var(--tl-label) + (100% - var(--tl-label)) * ${pos(t) / 100})`;
-    const grid = el('div', { class: 'tl-grid', 'aria-hidden': 'true' }, ...ticks.map((tk) => el('span', { class: 'tl-gridline', left: at(tk.t) })));
+    const grid = el('div', { class: 'tl-grid', 'aria-hidden': 'true' });
     const head = cur && cur.t >= start && cur.t <= end ? el('div', { class: 'tl-head', left: at(cur.t), title: clock(cur.t) }) : null;
     fill(box, grid, axis, overview, phases, ...lanes, head, tip.node);
+    fitAxis();
   }
+
+  /**
+   * Labels the time axis by the widths drawn, so no label runs past the track at any screen
+   * width or zoom (axisLabels), and lines the lanes at the labels kept. Called after each drawing
+   * and whenever the lanes change width; a track not on screen, or fitted at this width, is left.
+   */
+  function fitAxis() {
+    const box = $('tl-lanes');
+    const track = box.querySelector('.tl-axis-track');
+    const grid = box.querySelector('.tl-grid');
+    const width = track ? track.clientWidth : 0;
+    if (!data || !grid || !width || Number(track.dataset.fit) === width) return;
+    track.dataset.fit = String(width);
+    const { start, end } = win();
+    const ticks = end > start ? timeTicks(start, end, Math.max(2, Math.floor(width / 96))) : [];
+    for (const n of track.querySelectorAll('.tl-tick')) n.remove();
+    const probe = el('span', { class: 'tl-tick', 'aria-hidden': 'true' });
+    probe.style.visibility = 'hidden';
+    track.append(probe);
+    const labels = axisLabels(ticks, {
+      width,
+      at: (t) => (pos(t) / 100) * width,
+      measure: (text) => {
+        probe.textContent = text;
+        return probe.getBoundingClientRect().width;
+      },
+    });
+    probe.remove();
+    track.append(...labels.map((l) => el('span', { class: 'tl-tick', left: `${l.left}px`, text: l.label })));
+    fill(grid, ...labels.map((l) => el('span', { class: 'tl-gridline', left: at(l.t) })));
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitAxis()).observe($('tl-lanes'));
 
   function drawDetail() {
     const list = shown();

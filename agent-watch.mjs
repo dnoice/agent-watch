@@ -6,14 +6,22 @@
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.18.1
- *     - Date: 12/09/2026
- *     - Update: Wednesday, December 9, 2026
+ *     - Version: 1.18.4
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.4, the PR review's fixes to 1.18.3; no new command. The project
+ *       a review is made for is named by folderName, as the project list
+ *       names it.
+ *     - 1.18.3 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.3: state colours as outlines and rules instead of tinted fills,
+ *       text kept inside its cards, and screenshots in the README; no new
+ *       command. This header had stayed at 1.18.1 through 1.18.2's bump.
  *     - 1.18.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.18.1, the Usage tab's review fixes (stale readings after a reset,
  *       a spent week, IDE sessions, worktrees, the layout); no new command.
@@ -236,7 +244,7 @@ import crypto from 'node:crypto';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './lib/server.mjs';
-import { listProjects, listAllProjects, createCollector } from './lib/collect.mjs';
+import { listProjects, listAllProjects, createCollector, folderName } from './lib/collect.mjs';
 import { createSessions, slugFor, readRegistry, SESSION_ID } from './lib/sessions.mjs';
 import { create as createReview, read as readReview, list as listReviews, close as closeReview, waitFor, showText, showJson, validId, LIMITS as REVIEW_LIMITS, when as reviewWhen } from './lib/reviews.mjs';
 import { createDesktop, desktopPaths } from './lib/desktop.mjs';
@@ -247,7 +255,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.18.2';
+export const VERSION = '1.18.4';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'
@@ -762,7 +770,7 @@ function askerOf(opts, input) {
       project = fs.readdirSync(opts.root).find((d) => fs.existsSync(path.join(opts.root, d, `${session}.jsonl`))) || null;
     } catch { /* no projects folder */ }
   }
-  return { session, project: project || slugFor(cwd), projectName: path.basename(cwd) || null };
+  return { session, project: project || slugFor(cwd), projectName: folderName(cwd) };
 }
 
 /** The page's address for a review: the running service's port, else the one given. */
