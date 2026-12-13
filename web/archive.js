@@ -1,18 +1,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Archive View (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Archive View (digiSpace Edition - v1.2)
  *     - File Name: archive.js
  *     - Relative Path: web/archive.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — The Status column says beside each run's status
+ *       whether its work was checked, from its last test run.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Each
  *       row carries the run's identity line, its agents' labels in order,
  *       so runs of one workflow are told apart.
@@ -44,7 +46,7 @@
  */
 
 import { $, el, icon, when, span, num, tokens, api } from './core.js';
-import { identityLine } from './board-model.js';
+import { identityLine, checkedOf } from './board-model.js';
 
 const PAGE = 25;
 
@@ -73,7 +75,8 @@ export function createArchiveView(ctx) {
     el('td', {}, el('span', { class: 'run-title', text: e.title }), el('span', { class: 'run-ident', text: identityLine(e.labels, e.id), title: 'The run\'s agents, in the order they started' }), el('span', { class: 'run-id', text: `${e.id}${e.branch ? `  ·  ${e.branch}` : ''}` }),
       e.hits?.length ? el('ul', { class: 'hits' }, ...e.hits.map((h) => el('li', {}, el('b', { text: h.field }), ' ', h.text))) : null),
     el('td', { class: 'mono', text: e.name || '-' }),
-    el('td', {}, el('span', { class: `status-pill is-${e.status}`, text: e.available === false ? `${e.status}, gone` : e.status })),
+    el('td', {}, el('span', { class: 'hero-state' }, el('span', { class: `status-pill is-${e.status}`, text: e.available === false ? `${e.status}, gone` : e.status }),
+      ...[checkedOf(e.outcomes)].filter(Boolean).map((c) => el('span', { class: `badge ${c.cls}`.trim(), text: c.text, title: c.tip })))),
     el('td', { class: 'mono', text: when(e.started) }),
     el('td', { class: 'num', text: took }),
     el('td', { class: 'num', text: String(e.agents) }),

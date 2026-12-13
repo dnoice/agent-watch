@@ -1,18 +1,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Focus Board (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Focus Board (digiSpace Edition - v1.2)
  *     - File Name: board.js
  *     - Relative Path: web/board.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — Agents with nothing written for over an hour
+ *       leave the Live lane and its count for one line that links to Sessions.
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — Session
  *       cards, the desktop's icon for the app's sessions and a ticking last
  *       change for a chat; the rail names a working session's action, and the
@@ -141,6 +143,13 @@ export function createBoard(ctx) {
         type: 'button', class: 'link-btn plain', 'data-key': 'fold',
         onclick: () => ctx.go('sessions', { params: { session: b.folded[0].session } }),
       }, icon('terminal'), `${b.folded.length} background ${b.folded.length === 1 ? 'command' : 'commands'} with no word for over 30 min. See them in Sessions`)));
+    }
+    // Agents silent for over an hour have likely stopped: one line, not counted as live.
+    if (b.stalled.length) {
+      items.push(el('li', { class: 'lane-fold' }, el('button', {
+        type: 'button', class: 'link-btn plain', 'data-key': 'stalled',
+        onclick: () => ctx.go('sessions', { params: { session: b.stalled[0].session } }),
+      }, icon('robot'), `${b.stalled.length} ${b.stalled.length === 1 ? 'agent' : 'agents'} with nothing written for over an hour, not counted as live. See them in Sessions`)));
     }
     if (!items.length) {
       const away = elsewhereOf(s, now).filter((e) => e.live > 0).length;

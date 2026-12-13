@@ -1,18 +1,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Investigate View (digiSpace Edition - v1.3)
+ *     - Title: Agent Watch Investigate View (digiSpace Edition - v1.4)
  *     - File Name: investigate.js
  *     - Relative Path: web/investigate.js
  *     - Artifact Type: javascript
- *     - Version: 1.3.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.4.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.4.0 (12/12/2026) — An incident nothing answered is badged "no
+ *       recovery seen", which is what was observed, where it said unresolved.
  *     - 1.3.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The note
  *       as a closed How this was put together list.
  *     - 1.2.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] —
@@ -67,7 +69,7 @@ export function createInvestigateView(ctx) {
   }
 
   function recoveredBadge(r) {
-    if (!r) return el('span', { class: 'badge is-bad', text: 'unresolved', title: 'Nothing later in the run came back ok for it' });
+    if (!r) return el('span', { class: 'badge is-bad', text: 'no recovery seen', title: 'Nothing later in the run came back ok for it' });
     return el('span', { class: `badge ${r.strength === 'direct' ? 'is-ok' : 'is-info'}`, text: r.strength === 'direct' ? 'recovered' : 'later passed', title: r.text });
   }
 
@@ -159,7 +161,7 @@ export function createInvestigateView(ctx) {
     }
     runId = body.run.id;
     list = body.incidents;
-    $('inv-run').textContent = `${body.run.title} · ${body.counts.total} incidents, ${body.counts.unresolved} unresolved`;
+    $('inv-run').textContent = `${body.run.title} · ${body.counts.total} incidents, ${body.counts.unresolved} with no recovery seen`;
     if (!current && list.length) current = list[0].id;
     drawList();
     drawDetail();

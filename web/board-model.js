@@ -1,18 +1,22 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Board Model (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Board Model (digiSpace Edition - v1.2)
  *     - File Name: board-model.js
  *     - Relative Path: web/board-model.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/19/2026
- *     - Update: Thursday, November 19, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — checkedOf(): whether a run's work ended
+ *       checked, from its last test run, apart from whether the run ended.
+ *       An agent with nothing written for over an hour leaves the Live count
+ *       and lane for a line of its own (stalled), in boardOf() and liveIn().
  *     - 1.1.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — A session
  *       at work is a Live card of kind session: its title, action, the turn's
  *       clock and tokens, or a desktop chat's last change. liveIn(), Elsewhere
@@ -62,6 +66,9 @@
 
 /** An agent with nothing written for this long reads as quiet, as the service marks it. */
 export const QUIET_MS = 5 * 60 * 1000;
+/** An agent with nothing written for this long has likely stopped: it leaves the Live count. */
+export const STALE_MS = 60 * 60 * 1000;
+const staleAgent = (it, now) => it.kind === 'agent' && now - (it.last || it.started || now) > STALE_MS;
 /** A background command with no word for this long is folded into one line. */
 export const LONG_MS = 30 * 60 * 1000;
 /** The Elsewhere rail keeps a project whose work ended this recently. */
@@ -70,6 +77,20 @@ export const RECENT_MS = 60 * 60 * 1000;
 const BAD = new Set(['failed', 'killed', 'unfinished', 'stopped', 'error']);
 
 /** A run id without its wf_ prefix: the short form people read. */
+/**
+ * Whether a run's work was checked, kept apart from whether the run ended: its last test run
+ * that said passed or failed decides. Null while the run's outcomes are not read.
+ */
+export function checkedOf(o) {
+  if (!o) return null;
+  const all = `In all, ${o.testsPassed || 0} passed and ${o.testsFailed || 0} failed${o.testsUnknown ? `, ${o.testsUnknown} unread` : ''}.`;
+  if (!o.tests) return { cls: '', text: 'not tested', tip: 'No test command ran in this run, so nothing checked its work.' };
+  const last = o.testsLast?.outcome;
+  if (last === 'passed') return { cls: 'is-ok', text: 'tests passed', tip: `Its last test run passed. ${all}` };
+  if (last === 'failed') return { cls: 'is-bad', text: 'tests failed', tip: `Its last test run failed. ${all}` };
+  return { cls: 'is-warn', text: 'tests unread', tip: `Test commands ran, but none of their output said whether they passed. ${all}` };
+}
+
 export const shortId = (id) => String(id || '').replace(/^wf_/, '');
 
 /**
@@ -204,9 +225,15 @@ export function boardOf(s, now = Date.now()) {
   const since = s?.work?.since ?? doneSince(now);
   const live = [];
   const folded = [];
+  const stalled = [];
   for (const r of runs.filter((x) => x.status === 'running').sort((a, b) => (b.started || 0) - (a.started || 0))) live.push(runCard(r, now));
   const going = items.filter((x) => x.status === 'running').sort((a, b) => (b.started || 0) - (a.started || 0));
   for (const it of going) {
+    // An agent silent for over an hour has likely stopped; it is listed apart and not counted live.
+    if (staleAgent(it, now)) {
+      stalled.push(itemCard(it, now));
+      continue;
+    }
     // A command that has said nothing for half an hour (or never says) is not news: one line for them all.
     const silent = it.kind !== 'agent' && now - (it.last || it.started || now) > LONG_MS;
     if (silent) folded.push(itemCard(it, now));
@@ -234,13 +261,13 @@ export function boardOf(s, now = Date.now()) {
   }
   done.sort((a, b) => b.ended - a.ended);
   const upNext = next.reduce((n, g) => n + g.steps.length + g.waiting.length, 0);
-  return { since, live, folded, next, done, counts: { live: live.length + folded.length, next: upNext, done: done.length } };
+  return { since, live, folded, stalled, next, done, counts: { live: live.length + folded.length, stalled: stalled.length, next: upNext, done: done.length } };
 }
 
 /** How much is live in a project, as far as one state answer can say. */
-export function liveIn(s, slug) {
+export function liveIn(s, slug, now = Date.now()) {
   if (!slug) return 0;
-  if (slug === s?.project?.slug) return (s.runs || []).filter((r) => r.status === 'running').length + (s.work?.items || []).filter((x) => x.status === 'running').length;
+  if (slug === s?.project?.slug) return (s.runs || []).filter((r) => r.status === 'running').length + (s.work?.items || []).filter((x) => x.status === 'running' && !staleAgent(x, now)).length;
   const e = s?.elsewhere?.[slug];
   if (e) return liveOf(e);
   return s?.attention?.[slug]?.running || 0;

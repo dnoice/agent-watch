@@ -1,18 +1,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Usage View (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Usage View (digiSpace Edition - v1.2)
  *     - File Name: usage.js
  *     - Relative Path: web/usage.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 12/09/2026
- *     - Update: Wednesday, December 9, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/11/2026
+ *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/11/2026) — No five-hour card when no reading carried a five-hour figure,
+ *       as on a plan whose status line sends none, or for a past week without one; the
+ *       card returns with the first figure. The week's burn chart keeps its Table choice
+ *       under one key whichever week it shows. Hour by day turns below a 480 px card, not 560,
+ *       so a half-width card keeps the hours across.
  *     - 1.1.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — Review
  *       fixes: a spent week's own tiles (ran out, back, none left) and no
  *       projection on the burn chart; the projection capped at 100 %; the
@@ -380,6 +385,8 @@ export function createUsageView(ctx) {
     const d = data;
     if (!d.current || !d.five) {
       const row = d.weeks.find((x) => x.end === d.week.end);
+      // A past week with no five-hour reading has nothing to show: no card.
+      if (!row || row.fivePeak === null) return null;
       return card('five', 'Five-hour window', 'clock-countdown', null,
         el('p', { class: 'empty', text: row && row.fivePeak !== null ? `The five-hour window belongs to now. That week's highest five-hour reading was ${M.pctText(row.fivePeak)}.` : 'The five-hour window belongs to now; that week has no five-hour reading.' }));
     }
@@ -388,6 +395,9 @@ export function createUsageView(ctx) {
     if (f.pct === null) {
       // One message, naming the cause: no history, or readings that carried no five-hour figure.
       const n = f.none || {};
+      // Readings came, and not one carried a five-hour figure: this plan's status line sends
+      // none, so the card would only ever say so. It comes back with the first figure.
+      if (!d.empty.readings && n.readings && !n.withFive && !n.newestFive && !(f.windows || []).length) return null;
       let text = 'No five-hour reading yet.';
       if (d.empty.readings) text = EMPTY[d.empty.readings];
       else if (n.readings && !n.withFive) text = `The ${num(n.readings)} ${n.readings === 1 ? 'reading' : 'readings'} since ${M.dayText(n.since)} ${M.clockText(n.since)} carried no five-hour figure: Claude Code's status line sent none with ${n.readings === 1 ? 'it' : 'them'}. It shows here when one comes.`;
@@ -455,6 +465,7 @@ export function createUsageView(ctx) {
     else if (w.historySince && w.historySince > w.start) note = `The readings begin at ${M.dateText(w.historySince)} ${M.clockText(w.historySince)}; nothing is drawn before them.`;
     const c = chartCard({
       title: d.current ? 'How the week is going' : 'How that week went',
+      key: 'usage-week-burn',
       sub: `The weekly percentage against an even week; under it, ${mw()} per hour on this machine`,
       legendItems,
       note,
@@ -607,7 +618,8 @@ export function createUsageView(ctx) {
       sub: heat4w ? `An average week of the last ${d.tokens.heat4w.weeks || 4}, ${mw()} by weekday and hour` : `${M.measureOf(measure).label} by local day and hour`,
       empty: all.some((v) => v > 0) ? null : heat4w ? 'No earlier week in the index yet.' : EMPTY.tokens,
       render: (wd, tip) => {
-        const turned = wd < 560;
+        // Hours across while a cell keeps 17 px; turned, days across, only on a phone-width card.
+        const turned = wd < 480;
         return el('div', { class: 'us-heat' }, heatmap({
           width: wd, rows, cols: 24, bins, binOf: M.binOf, turned, now: nowCell, tip, label: `${mw()} by day and hour`,
           cellTip: (ri, ci) => {
@@ -776,7 +788,10 @@ export function createUsageView(ctx) {
     if (!force && key === drawnKey) return;
     drawnKey = key;
     // In reading order: where the week stands, what is eating it, then how it went and the weeks before.
-    fill($('us-grid'), gaugeCard(), paceCard(), fiveCard(), projCard(), modelCard(), kindCard(), typeCard(), burnCard(), dailyCard(), heatCard(), weeksCard());
+    const five = fiveCard();
+    // Without the five-hour card the gauge takes its place, so the grid keeps no hole.
+    $('us-grid').classList.toggle('no-five', !five);
+    fill($('us-grid'), gaugeCard(), paceCard(), five, projCard(), modelCard(), kindCard(), typeCard(), burnCard(), dailyCard(), heatCard(), weeksCard());
     fill($('us-how'), how([
       'The percentages are the status line\'s readings: Claude Code sends them with every status line it draws, and statusline-command.sh keeps one line in ~/.claude/state/usage/rate-limits.jsonl each time a value changes.',
       'They cover every Claude surface on the account: this machine\'s terminals, the desktop app and cloud sessions.',

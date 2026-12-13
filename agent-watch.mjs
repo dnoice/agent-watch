@@ -2,21 +2,25 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (digiSpace Edition - v1.18)
+ *     - Title: Agent Watch (digiSpace Edition - v1.19)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.18.5
- *     - Date: 12/10/2026
- *     - Update: Thursday, December 10, 2026
+ *     - Version: 1.19.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.19.0 (12/12/2026) — Version 1.19.0, the interface audit's first round;
+ *       no new command.
+ *     - 1.18.6 (12/11/2026) — Version 1.18.6: the redrawn logo, with its rim; VERSION
+ *       matches the release again (it read 1.18.4 through 1.18.5).
  *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.18.5: the usage lines drop the tool collection's launcher.
- *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *     - 1.18.4 (12/11/2026) — Version
  *       1.18.4, the PR review's fixes to 1.18.3; no new command. The project
  *       a review is made for is named by folderName, as the project list
  *       names it.
@@ -256,7 +260,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.18.4';
+export const VERSION = '1.19.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

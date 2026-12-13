@@ -2,18 +2,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Logo Sync (digiSpace Edition - v1.0)
+ *     - Title: Agent Watch Logo Sync (digiSpace Edition - v1.2)
  *     - File Name: logo-sync.mjs
  *     - Relative Path: logo-sync.mjs
  *     - Artifact Type: script
- *     - Version: 1.0.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — The favicon shows the head alone, the suit's shape classed aw-head,
+ *       with its rim, visor and eyes; the cuffs take the suit's gold.
+ *     - 1.1.0 (12/11/2026) — The redrawn master of 12/11/2026: a rim part (aw-rim, the
+ *       light ring between the head and the visor), and a figure whose shapes sit in
+ *       different groups, each kept inside its own groups' transforms.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version: remakes the page's logo and the favicon's figure from the
  *       master, and --check says whether they already match it.
@@ -27,7 +32,7 @@
  *
  * ✒ Key Features:
  *     - Reads the parts from the master's own classes (aw-suit, aw-visor,
- *       aw-cuff, aw-eye, aw-flow, aw-arrow, and aw-f0 to aw-f9 on the paths)
+ *       aw-rim, aw-cuff, aw-eye, aw-flow, aw-arrow, and aw-f0 to aw-f9 on the paths)
  *       and keeps its groups, transforms and paint order
  *     - Refuses a master with a shape no class names, rather than guess
  *     - --check changes nothing and exits 1 when either copy is stale
@@ -39,7 +44,7 @@
  * ✒ Other Important Information:
  *     - Dependencies: none (Node's own modules)
  *     - Compatible platforms: any Node 20 or later
- *     - The favicon keeps its tile, header and placement; only the figure's
+ *     - The favicon keeps its header and placement; only the figure's
  *       shapes are remade. A redrawn figure of a new size needs its
  *       placement (the outer translate and scale) set again.
  * ----------------------------------------------------------------------------
@@ -54,8 +59,10 @@ const PAGE = path.join(HERE, 'web', 'index.html');
 const FAVICON = path.join(HERE, 'web', 'favicon.svg');
 const START = '<!-- logo: made from assets/agent-watch-logo.svg by logo-sync.mjs; do not edit by hand -->';
 const END = '<!-- /logo -->';
-const ROLES = ['suit', 'visor', 'cuff', 'eye', 'flow', 'arrow'];
-const FIGURE = { suit: '#C9A84C', visor: '#0B1220', cuff: '#8B6914', eye: '#F5F0E8' };
+const ROLES = ['suit', 'visor', 'rim', 'cuff', 'eye', 'flow', 'arrow'];
+const FIGURE = { suit: '#C9A84C', visor: '#0B1220', rim: '#F5F0E8', cuff: '#C9A84C', eye: '#F5F0E8' };
+/** The favicon shows the head alone: the suit's shape classed aw-head, with the visor, rim and eyes. */
+const inFavicon = (it) => (it.role === 'suit' ? it.cls.split(/\s+/).includes('aw-head') : ['visor', 'rim', 'eye'].includes(it.role));
 
 const attr = (tag, name) => (new RegExp(`\\s${name}="([^"]*)"`).exec(tag) || [])[1];
 
@@ -101,14 +108,19 @@ export function inlineOf({ viewBox, items }) {
   return `<svg class="brand-logo" viewBox="${viewBox}" role="img" aria-labelledby="brand-logo-title"><title id="brand-logo-title">Agent Watch</title>${inner}</svg>`;
 }
 
-/** The favicon's figure group: the suit, visor, cuffs and eyes inside their groups' transforms. */
+/** The favicon's figure: the head, its rim, visor and eyes, in paint order, each inside its
+ *  own groups' transforms; a run of shapes in the same groups shares one set of them. */
 export function figureOf({ items }) {
-  const fig = items.filter((it) => it.type === 'path' && FIGURE[it.role]);
-  if (!fig.length) throw new Error('the master has no figure');
-  const chain = fig[0].chain.join('|');
-  if (fig.some((p) => p.chain.join('|') !== chain)) throw new Error('the figure\'s shapes sit in different groups');
-  const paths = fig.map((p) => `<path${tf(p.transform)} fill="${FIGURE[p.role]}" d="${p.d}"/>`).join('');
-  return fig[0].chain.reduceRight((acc, t) => `<g transform="${t}">${acc}</g>`, paths);
+  const fig = items.filter((it) => it.type === 'path' && inFavicon(it));
+  if (!fig.some((it) => it.role === 'suit')) throw new Error('the master has no head (a shape classed aw-head)');
+  const runs = [];
+  for (const p of fig) {
+    const key = p.chain.join('|');
+    if (runs.length && runs[runs.length - 1].key === key) runs[runs.length - 1].paths.push(p);
+    else runs.push({ key, chain: p.chain, paths: [p] });
+  }
+  return runs.map(({ chain, paths }) => chain.reduceRight((acc, t) => `<g transform="${t}">${acc}</g>`,
+    paths.map((p) => `<path${tf(p.transform)} fill="${FIGURE[p.role]}" d="${p.d}"/>`).join(''))).join('');
 }
 
 function pageWith(html, inline) {

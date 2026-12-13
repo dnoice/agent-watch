@@ -1,18 +1,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (digiSpace Edition - v1.17)
+ *     - Title: Agent Watch Page Script (digiSpace Edition - v1.18)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.17.0
- *     - Date: 12/09/2026
- *     - Update: Wednesday, December 9, 2026
+ *     - Version: 1.18.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.0 (12/12/2026) — Beside the run's status, whether its work was
+ *       checked: its last test run passed, failed, said neither, or none ran.
  *     - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       Usage view joins the views (#view=usage, and #usage as its short
  *       address); the masthead's Week meter follows every state answer and
@@ -68,7 +70,7 @@
 
 import { $, el, fill, icon, when, clock, span, ago, num, gb, tokens, whyText, sourceOf, store, api } from './core.js';
 import { createBoard } from './board.js';
-import { followTarget, pickerLabel, liveIn, identityLine } from './board-model.js';
+import { followTarget, pickerLabel, liveIn, identityLine, checkedOf } from './board-model.js';
 import { createArchiveView } from './archive.js';
 import { createInvestigateView } from './investigate.js';
 import { createTimelineView } from './timeline.js';
@@ -344,6 +346,7 @@ function drawRun(run, s) {
     fill($('run-desc'), 'Runs appear here as soon as a workflow starts in this project. ', el('button', { type: 'button', class: 'link-btn plain', onclick: () => go('sessions') }, icon('terminal-window'), 'See what Claude is doing in Sessions'));
     $('run-status').textContent = '-';
     $('run-status').className = 'status-pill';
+    $('run-checked').hidden = true;
     $('run-facts').replaceChildren();
     $('run-why').textContent = '';
     $('rail').replaceChildren();
@@ -358,6 +361,11 @@ function drawRun(run, s) {
   pillEl.replaceChildren(...[run.status === 'running' ? icon('circle-notch') : null, run.status].filter(Boolean));
   pillEl.title = whyText(run.why);
   if (run.status === 'running') pillEl.firstChild.classList.add('spin');
+  // Ended is not checked: beside the status, what the run's last test run said.
+  const chk = checkedOf(run.outcomes);
+  const chkEl = $('run-checked');
+  chkEl.hidden = !chk;
+  if (chk) Object.assign(chkEl, { className: `badge ${chk.cls}`.trim(), textContent: chk.text, title: chk.tip });
   const t = run.totals || {};
   const o = run.outcomes;
   const facts = [

@@ -1,19 +1,21 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Timeline View (digiSpace Edition - v1.2)
+ *     - Title: Agent Watch Timeline View (digiSpace Edition - v1.3)
  *     - File Name: timeline.js
  *     - Relative Path: web/timeline.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.2
- *     - Date: 12/11/2026
- *     - Update: Friday, December 11, 2026
+ *     - Version: 1.3.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.2.2 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
+ *     - 1.3.0 (12/12/2026) — The play button reads Replay, and says that it
+ *       replays what was recorded and runs nothing again.
+ *     - 1.2.2 (12/11/2026) — From
  *       the PR review of 1.18.3: the axis's labels are placed by the drawn
  *       widths of the track and each label (axisLabels), never past the
  *       track at a phone's 70 px, zoomed or across midnight; a date label
@@ -128,7 +130,7 @@ export function createTimelineView(ctx) {
     slider.max = String(Math.max(0, list.length - 1));
     slider.value = String(Math.min(idx, Math.max(0, list.length - 1)));
     slider.disabled = !list.length;
-    $('tl-play').replaceChildren(icon(playing ? 'pause' : 'play'), playing ? 'Pause' : 'Play');
+    $('tl-play').replaceChildren(icon(playing ? 'pause' : 'play'), playing ? 'Pause' : 'Replay');
     $('tl-pos').textContent = list.length ? `${num(Math.min(idx, list.length - 1) + 1)} of ${num(list.length)}` : '0 of 0';
     $('tl-zoom-fit').disabled = !view;
     $('tl-zoom-out').disabled = !view;

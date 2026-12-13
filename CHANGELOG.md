@@ -1,17 +1,21 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (digiSpace Edition - v1.18)
+    - Title: Agent Watch Changelog (digiSpace Edition - v1.19)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.18.5
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.19.1
+    - Date: 12/12/2026
+    - Update: Saturday, December 12, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.1 (12/12/2026) — 1.19.0 takes the logo's hands and the head-only tab icon.
+    - 1.19.0 (12/12/2026) — Added 1.19.0, the interface audit's first round.
+    - 1.18.6 (12/11/2026) — Added 1.18.6: the redrawn logo, the five-hour card's absence, the
+      kept Table choice and the responsive pass.
     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.5. The entries below
       name no person and no machine, folder, project or launcher of one machine.
     - 1.18.4 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.4, the review's fixes
@@ -107,6 +111,99 @@
 -->
 
 # agent-watch changelog
+
+## 1.19.0 (12/12/2026)
+
+The interface audit's first round: whether a run's work was checked, kept apart from whether it
+ended, and the places where the page said more than it knew.
+
+- **Checked, apart from ended.** Beside a run's status, on its card and in the Archive's Status
+  column, a badge says whether its work was checked: tests passed or tests failed, by its last
+  test run that said either; tests unread; or not tested. A run can complete with its last test
+  run failing, or end passing after many failures, and the totals alone could not say which.
+  Each agent keeps its last test run (`testsLast`), and a run takes the newest of its agents'
+  (`lib/claude.mjs` 1.6.0, `lib/collect.mjs` 1.10.0, `checkedOf` in `web/board-model.js`
+  1.2.0, `web/app.js` 1.18.0, `web/archive.js` 1.2.0). The archive's index goes to version 3,
+  so every entry is rebuilt once to carry it (`lib/archive.mjs` 1.2.0).
+- **Compare reads test cases by kind.** A case only one run had counted as a different result,
+  so two runs with three cases in common and 75 in one only read as 76 changed. Each case both
+  ran is now a regression (passed, then failed or errored), a recovery, another change (passed,
+  then skipped) or unchanged, read from the earlier run to the later whichever is A; a case in
+  one run only is listed apart as not compared, and two runs with none in common say so
+  (`lib/compare.mjs` 1.1.0, `web/compare.js` 1.1.0). In a card under 560 px each case's name
+  takes its own line, with A's and B's results labelled under it (`web/app.css` 1.19.0).
+- **A restart mid-turn.** A session's process killed mid-turn and then continued left the
+  transcript's last turn open, so "Thinking and writing for" counted from before the restart,
+  and a tool call it cut off read as still running. A turn or call from before the running
+  process started is now the last process's: the turn in progress is timed from when the
+  process said busy, or from its start, in the now line, the board and Live
+  (`currentTurnStart` in `lib/sessions.mjs` 1.4.0).
+- **Live counts what is live.** An agent with nothing written for over an hour has likely
+  stopped: it leaves the Live lane and its count for one line that links to Sessions. One quiet
+  for minutes stays, marked quiet as before (`web/board-model.js` 1.2.0, `web/board.js` 1.2.0).
+- **Words.** Handoff's summary calls its count provisional while the criteria are the starter
+  set (`web/handoff.js` 1.2.0). Timeline's button reads Replay, and says nothing is run again
+  (`web/timeline.js` 1.3.0, `web/index.html` 1.19.0). Investigate badges an incident nothing
+  answered "no recovery seen", which is what was observed, where it said unresolved
+  (`web/investigate.js` 1.4.0). Files opens on its first file, a collision when there is one,
+  instead of an empty history (`web/files.js` 1.2.0).
+- **The masthead keeps its right side.** When the masthead wraps, under 1,240 px, the service,
+  CPU, RAM and Week meters, the bell and the theme button now stay on the right, so its content
+  spans the page's width as the cards below do; they had started at the left (`web/app.css`
+  1.19.1).
+- **Tests.** Compare's kinds in either order of A and B, and runs with no case in common; a
+  session restarted mid-turn, checked to fail without the fix; an agent's last test run, and
+  the checked badge's wording; agents quiet for over an hour out of the Live count. 610
+  checks, all passing.
+
+- **The logo's hands and the tab icon.** The masthead logo's hands take the suit's gold
+  (`web/app.css` 1.19.2). The tab icon is the agent's head alone, on watch: the head in gold,
+  its visor and eyes inside the parchment rim, filling the icon with no tile. `logo-sync.mjs`
+  1.2.0 makes it from the master's shape classed `aw-head`, and `favicon.ico` and the PNGs at
+  16, 24, 32, 48, 192 and 256 were rendered again from `web/favicon.svg` 1.3.0.
+
+## 1.18.6 (12/11/2026)
+
+The redrawn logo, no empty five-hour card, charts that stay tables, and a responsive pass.
+The master,
+`web/assets/agent-watch-logo.svg`, was redrawn: the same agent and workflow, refined, with a
+light ring between the head and the visor.
+
+- **The parts.** Each of the redrawn shapes carries its part class again, matched by place to
+  the shape it replaced, so the header's colours and the workflow's pulse carry over; where the
+  redraw merged two dashes, the pair keeps the earlier one's phase. The ring is a part of its
+  own, `aw-rim`, in the header's text colour, and does not blink.
+- **`logo-sync.mjs` 1.1.0.** It knows the rim, and accepts a figure whose shapes sit in
+  different groups, each kept inside its own groups' transforms; a run of shapes in the same
+  groups shares one set of them.
+- **The tab icon.** `web/favicon.svg` 1.2.0 draws the new figure, placed again to fill the
+  same box. The raster icons, `favicon.ico` and the PNGs, come from `web/favicon-sizes.svg` and
+  still show the earlier figure until that drawing is redone.
+- **No five-hour card without a figure.** Some plans' status lines send no five-hour figure;
+  where no reading has carried one, the Usage view leaves the card out instead of saying so,
+  and the allotment's gauge takes its place at one, two and four columns (`web/usage.js`
+  1.2.0, `web/app.css` 1.17.6). A past week with no five-hour reading shows no card either.
+  The card returns with the first figure.
+- **A chart stays a table.** A chart switched to its table went back to the chart whenever its
+  card was built again, as when Hour by day changed from This week to Last 4 weeks. The choice
+  is now kept by the chart's title, or a key of its own, in the browser's storage, so a card
+  opens as it was left, after a reload too, until Chart is clicked (`web/chart.js` 1.3.0).
+- **Every width.** Measured from 360 to 2,560 px across all thirteen views, the view tabs ran
+  past the window below 1,440 px with nothing to show they did, and a phone's page was 70 px
+  too wide. Now the Look closer label goes below 1,280 px, its tabs turn to icons (named in a
+  tooltip, the open one keeping its name) below 1,160 px, and on a phone they take a row of
+  their own. The footer's health note wraps on a phone; a run's phases stack in a narrow card;
+  a card's head wraps its right side under the title. Without the five-hour card the gauge
+  and the pace share a row at two columns, and the pace's six figures go in one row by the
+  card's own width. Bar labels widen their column to 40 % of the chart and are cut to fit
+  beyond that, a path keeping its end (`fitLabel`). Hour by day keeps the hours across down to
+  a 480 px card, and turned it fills the card (`web/app.css` 1.18.0, `web/chart.js` 1.3.0,
+  `web/index.html` 1.18.2).
+- **`VERSION`** in `agent-watch.mjs` matches the release again; it read 1.18.4 through 1.18.5.
+- **Tests.** The rim counts as figure and must be coloured, and a figure split across groups
+  is kept as drawn; a chart's Table choice is kept by its key; `fitLabel` cuts a label as
+  described. The Done lane's boundary is measured from just before the request, where it was
+  measured from the suite's start and failed when the machine was busy. 599 checks, all passing.
 
 ## 1.18.5 (12/10/2026)
 

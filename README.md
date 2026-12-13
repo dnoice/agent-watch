@@ -1,22 +1,25 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (digiSpace Edition - v1.18)
+    - Title: Agent Watch Readme (digiSpace Edition - v1.19)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.18.5
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.19.0
+    - Date: 12/12/2026
+    - Update: Saturday, December 12, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.0 (12/12/2026) — The views as 1.19.0 has them: the checked badge, Compare's kinds of
+      test case, agents quiet for over an hour out of Live, Replay, no recovery seen, a
+      provisional Handoff count and Files opening on its first file.
     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — No name of one machine in a
       public repository: the npm line drops the tool collection's launcher, the standby default and
       the usage.json example are neutral ones, the header's logo is no longer credited by name, and
       catalog.toml leaves the files table as it leaves the repository.
-    - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From the review of 1.18.3: how the
+    - 1.18.4 (12/11/2026) — From the review of 1.18.3: how the
       screenshot script keeps to its invented machine (its own environment, a free port, its own
       server, each view checked) and cleans up whatever stops it; Testing names the axis, the
       chosen tiles, folder names and the screenshot script among its checks.
@@ -167,9 +170,11 @@ machine, by day, hour, project, model and kind.
 It reads what Claude Code already writes to disk and changes none of it. What it writes stays in
 its own state folder, and it listens on 127.0.0.1 only.
 
+<!-- markdownlint-disable MD033 -->
 <p align="center">
   <a href="docs/screenshots/now.png"><img src="docs/screenshots/now.png" width="100%" alt="The Now view in the Sentinel theme: the orbital project's board with a workflow run and a background command live, two phases up next and five things finished today; other projects at work on the Elsewhere rail; and the running run, Offline sync for the mobile client, with its figures and its four phases."></a>
 </p>
+<!-- markdownlint-enable MD033 -->
 
 ## What it needs
 
@@ -257,6 +262,7 @@ well. It still listens on 127.0.0.1 only.
 
 ## The page
 
+<!-- markdownlint-disable MD033 -->
 <table>
   <tr>
     <td width="50%" valign="top"><a href="docs/screenshots/sessions.png"><img src="docs/screenshots/sessions.png" width="100%" alt="The Sessions view: four session cards (three working, one waiting on a review), the working session followed with its now line and figures, its activity feed, its subagent and its background commands."></a><br><b>Sessions</b>: every Claude on the machine, the one at work followed turn by turn.</td>
@@ -275,6 +281,7 @@ well. It still listens on 127.0.0.1 only.
     <td width="50%" valign="top"><a href="docs/screenshots/handoff.png"><img src="docs/screenshots/handoff.png" width="100%" alt="The Handoff view in the Parchment theme: six completion criteria, each satisfied, unsatisfied or not observed with its evidence, and the report in Markdown."></a><br><b>Handoff</b>: the run against what done means, as a report to hand on.</td>
   </tr>
 </table>
+<!-- markdownlint-enable MD033 -->
 
 The screenshots are of an invented machine: every project, prompt, commit, review and path in
 them was made up by `docs/screenshots/demo-world.mjs`, so none of them is anyone's real work.
@@ -325,6 +332,8 @@ on a session card the project and the session's name give way before the state w
   (`Build · 1 of 3`), the agents going, its clock ticking each second, its output tokens (green
   for a moment as they grow), and its latest action with how long ago. A card whose agents have
   written nothing for five minutes turns quiet: its dot stops beating and it says `quiet 6 min`.
+  An agent with nothing written for over an hour has likely stopped: it leaves the lane and its
+  count for one line that links to Sessions.
   A session's card names the session, its title and the action under way, its clock counting
   from the turn's prompt and its output tokens this turn; a desktop chat's says when it last
   changed a file here. A run's card shows that run below and scrolls to it; an agent's, a
@@ -419,7 +428,7 @@ look closer at one run follow in a quieter group:
   (total) and from transcripts (output only) are drawn as two series, never added.
 - **Timeline**: the run in focus read across its agents. Each agent is a lane on one time axis,
   each event a mark at the moment its line was written, the phases as bands above, and an
-  overview of where the run was busy, failures in red. A playhead drags, steps, or plays at 1×,
+  overview of where the run was busy, failures in red. A playhead drags, steps, or replays at 1×,
   2× or 5×, and jumps to the next failure or failing test; under it, the event and every
   agent's events just before and after. Replay steps through the record; nothing is run again.
   Two agents' events in the same millisecond are marked as ties, their order unknown. Choosing a
@@ -431,10 +440,10 @@ look closer at one run follow in a quieter group:
 - **Investigate**: every failure of the run in focus. A tool call that came back as an error, a
   test run whose output reports failures, a commit that did not happen, a failing log in the
   run's scratch folder, a failing test the workflow reported. Retries of the same command fold
-  into one, counted; the unresolved come first. Each is listed and headed by the description
-  the agent gave its command, with the command itself beneath. The one chosen shows the call,
-  what came back, the agent's steps before and after, every other agent's events within two
-  minutes, the files it had just edited, the test runs after it, and any later recovery: the
+  into one, counted; those with no recovery seen come first. Each is listed and headed by the
+  description the agent gave its command, with the command itself beneath. The one chosen shows
+  the call, what came back, the agent's steps before and after, every other agent's events within
+  two minutes, the files it had just edited, the test runs after it, and any later recovery: the
   same command coming back ok, or, said to be only a correlation, a later test run that passed.
   The Live feed's failures each have an Investigate button.
 - **Tests**: the run's named test cases, from its test commands' output, its scratch logs and
@@ -445,8 +454,9 @@ look closer at one run follow in a quieter group:
   case's name. The history is a row of tiles, one per earlier run, oldest first, then this
   run ringed: a tick for passed, a cross for failed, a dash for not in that run, each with its
   run's name on hover, and a legend above the table.
-- **Files**: every file the run's agents read or edited, with the agents, the edits that came
-  back ok or failed, the reads and the commits on the branch that changed it. A file two agents
+- **Files**: every file the run's agents read or edited, opened on the first in the list, with
+  the agents, the edits that came back ok or failed, the reads and the commits on the branch that
+  changed it. A file two agents
   edited is flagged as a possible collision, overlapping when their edits crossed in time: a risk
   signal, not proof that anything was lost. A file changed by a shell command has no edit to read
   and is not here. Choosing a file lists every event that named it.
@@ -458,14 +468,19 @@ look closer at one run follow in a quieter group:
   before a pass.
 - **Handoff**: the run against its workflow's completion criteria, each satisfied, unsatisfied
   or not observed with its evidence, a preview of the handoff report, and buttons to download it
-  as Markdown or JSON. See below for the criteria.
+  as Markdown or JSON. Against the starter criteria, not yet adopted, the count is marked
+  provisional. See below for the criteria.
 - **Compare**: two runs side by side: status, time, agents, phases, tool calls, tokens, outcomes,
-  the test cases whose result differs, the files only one touched and the commits. A figure
+  the test cases, the files only one touched and the commits. A test case both ran is a
+  regression, a recovery, another change or unchanged, read from the earlier run to the later; a
+  case only one ran is listed apart and not compared. A figure
   measured differently in each (total against output tokens) is marked as not comparable. The
   runs related to the first are suggested, each with its reasons: the same workflow, title or
   branch, or most of the same files. A suggestion is an inference, not a claim.
 - **Archive**: every run of the project, not only the twelve newest, 25 to a page and filtered by
-  status. The search finds runs by anything they did: words that must all match, or
+  status. Beside each status, as on the run card, a badge says whether the work was checked:
+  tests passed or failed by the last test run that said either, tests unread, or not tested.
+  The search finds runs by anything they did: words that must all match, or
   `field:value` for `status`, `workflow`, `branch`, `agent`, `file`, `test`, `cmd`, `commit` or
   `error`. Each result shows the lines that matched. Choosing a run opens it in Live, older ones
   included.
@@ -832,7 +847,8 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 - The transcripts, journals and records are Claude Code's own formats and are not documented.
   Anything the service cannot read is skipped, never guessed.
 - A run that stopped without saving a record and has been quiet for 30 minutes reads as
-  unfinished; an agent quiet for five minutes is marked quiet but still counted as running.
+  unfinished; an agent quiet for five minutes is marked quiet but still counted as running, and
+  one quiet for over an hour leaves the Live count.
 - The test ports are listed on Windows and Linux only.
 - Elsewhere counts other projects' workflow runs from the watchpoints, so with `--no-watch` it
   shows their subagents only, and a project's runs reach it within 15 seconds.

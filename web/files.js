@@ -1,18 +1,21 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Files View (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Files View (digiSpace Edition - v1.2)
  *     - File Name: files.js
  *     - Relative Path: web/files.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — The view opens on the first file in its list,
+ *       a collision when there is one, else the most edited, instead of an
+ *       empty history.
  *     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — The note
  *       as a closed How to read the file list.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
@@ -103,6 +106,8 @@ export function createFilesView(ctx) {
     if (body === undefined) return;
     data = body;
     if (!body) $('files-run').textContent = 'No run to show.';
+    // Open on the list's first file: a collision when there is one, else the most edited.
+    if (!chosen && body?.files?.length) chosen = body.files[0].path;
     draw();
     drawHistory();
   }

@@ -1,21 +1,40 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (digiSpace Edition - v1.17)
+    - Title: Agent Watch Styles (digiSpace Edition - v1.19)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.17.4
-    - Date: 12/10/2026
-    - Update: Thursday, December 10, 2026
+    - Version: 1.19.2
+    - Date: 12/12/2026
+    - Update: Saturday, December 12, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.2 (12/12/2026) — The logo's hands (aw-cuff) take the suit's gold.
+    - 1.19.1 (12/12/2026) — When the masthead wraps, the service, CPU, RAM and Week meters,
+      the bell and the theme button stay on the right instead of starting at the left.
+    - 1.19.0 (12/12/2026) — A run's status and whether its work was checked sit together
+      (hero-state), wrapping when narrow. Compare's test cases: a header row names runs A and B, and in a
+      card narrower than 560 px each case's name takes its own line, with A's and B's results
+      and its kind under it.
+    - 1.18.0 (12/11/2026) — Responsive pass: the view tabs fit every width (Look closer's
+      label goes below 1280 px, its tabs turn to icons with the open one named below 1160,
+      and on a phone they take a row of their own); the run's phases stack in a narrow card;
+      the footer's health note wraps on a phone instead of widening the page. Without the
+      five-hour card, the gauge and the pace share a row at two columns rather than the gauge
+      running the full width; the pace's six figures go in one row by the card's own width
+      (1,000 px), not the window's. A card's head wraps its right side under the title when
+      the two do not fit on one line.
+    - 1.17.6 (12/11/2026) — The Usage grid without its five-hour card (no-five): the
+      gauge takes the card's place, at one, two and four columns.
+    - 1.17.5 (12/11/2026) — The logo's rim (aw-rim), the light ring the redrawn master
+      sets between the head and the visor, takes the header's parchment.
     - 1.17.4 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
       description and the logo's comment name the design tokens and the master,
       not a retired dashboard or a person.
-    - 1.17.3 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — From
+    - 1.17.3 (12/11/2026) — From
       the PR review of 1.18.3: a pressed segment and a chosen menu option
       keep their words in the text colour, the gold on the ring, icon or
       check mark (gold on the raised tile read 4.16:1 in Parchment); the
@@ -80,7 +99,7 @@
   --head-gold: #C9A84C; --head-text: #F5F0E8; --head-sub: #A0B0C0;
   --head-field: rgba(245, 240, 232, 0.10); --head-line: rgba(245, 240, 232, 0.18);
   /* The masthead is navy in both themes, so these stay the same in Sentinel. */
-  --head-visor: #0B1220; --head-cuff: #8B6914; --head-high: #FF7A1A;
+  --head-visor: #0B1220; --head-high: #FF7A1A;
   --live: #5FB573; --live-text: #7FD08F;
   --live-ring: rgba(95, 181, 115, 0.55); --live-ring-out: rgba(95, 181, 115, 0);
   --down: #CC6449; --down-text: #E8957C;
@@ -167,7 +186,8 @@ button { font: inherit; }
 .brand-logo { flex: none; width: 70px; height: 48px; overflow: visible; }
 .brand-logo .aw-suit { fill: var(--head-gold); }
 .brand-logo .aw-visor { fill: var(--head-visor); }
-.brand-logo .aw-cuff { fill: var(--head-cuff); }
+.brand-logo .aw-rim { fill: var(--head-text); }
+.brand-logo .aw-cuff { fill: var(--head-gold); }
 .brand-logo .aw-eye {
   fill: var(--head-text); transform-box: fill-box; transform-origin: center;
   animation: aw-blink 7s ease-in-out infinite;
@@ -284,8 +304,10 @@ button { font: inherit; }
 /* The Week meter makes the machine's group a meter longer: between 1241 and 1440 px its bars and
    gaps tighten, so the project's name keeps its room. */
 @media (min-width: 1241px) and (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
-/* The machine's group wraps under the brand at 1240 px (1100 before the Week meter joined it). */
-@media (max-width: 1240px) { .top-inner { flex-wrap: wrap; row-gap: 12px; } .top-right { margin-left: 0; } }
+/* The machine's group wraps under the brand at 1240 px (1100 before the Week meter joined it),
+   and keeps to the right there, so the masthead's content spans the page's width as the cards
+   below do. */
+@media (max-width: 1240px) { .top-inner { flex-wrap: wrap; row-gap: 12px; } }
 /* A phone: the project under the name, and the machine's group wrapping onto rows of its own, so
    nothing in the masthead runs past the window's edge. */
 @media (max-width: 600px) {
@@ -297,8 +319,27 @@ button { font: inherit; }
   .meter .bar { width: 44px; }
   .status-bar { flex-wrap: wrap; gap: 4px 12px; }
   .status-bar #foot-paths { flex-basis: 100%; }
+  .status-bar .foot-health { white-space: normal; }
 }
 @media (max-width: 900px) { .views-tabs button { padding: 10px 8px 9px; font-size: 0.75rem; } }
+/* Below 1280 px the Look closer label goes and the rule between the groups stays. Below 1160 px
+   (a half-screen window, VS Code's side pane) the closer-look tabs show their icons, named in a
+   tooltip, and the open one keeps its name; the four home tabs keep theirs throughout. */
+@media (max-width: 1279px) { .views-label { display: none; } }
+@media (max-width: 1159px) {
+  .views-tools button { font-size: 0; gap: 0; padding-left: 8px; padding-right: 8px; }
+  .views-tools button i { font-size: 17px; }
+  .views-tools button[aria-current="page"] { font-size: 0.75rem; gap: 6px; }
+}
+/* A phone: the closer-look tabs take a row of their own under the home tabs, spread across it. */
+@media (max-width: 600px) {
+  .views-tabs { flex-wrap: wrap; overflow: visible; }
+  .views-group { flex: 1 1 100%; }
+  .views-tools { margin-left: 0; padding-left: 0; border-left: 0; border-top: 1px solid var(--border-muted); justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .views-tools::-webkit-scrollbar { display: none; }
+  .views-tools button { padding-left: 6px; padding-right: 6px; }
+  .views-tools button:first-of-type { padding-left: 0; }
+}
 
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer;
@@ -308,7 +349,7 @@ button { font: inherit; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--bg-surface); }
 .btn-primary:hover:not(:disabled) { color: var(--bg-surface); filter: brightness(1.08); }
-.head-right { display: inline-flex; align-items: center; gap: 12px; }
+.head-right { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 12px; margin-left: auto; min-width: 0; }
 .chip {
   padding: 1px 8px; border-radius: var(--r-full); border: 1px solid var(--border-muted); background: var(--bg-tag);
   color: var(--fg-muted); font: 500 0.6875rem var(--font-mono); cursor: pointer;
@@ -603,6 +644,18 @@ tbody tr.c-overlapping { box-shadow: inset 3px 0 0 var(--bad); }
 .cmp-table tr.is-changed th { color: var(--brand); }
 .cmp-table tr.is-incomparable td { color: var(--fg-subtle); }
 .cmp-table tbody tr { cursor: default; }
+/* Compare's test cases: in a narrow card the case name takes its own line, with A's and B's
+   results and the kind under it, each result labelled with its run. */
+.cmp-tests { container-type: inline-size; }
+.cmp-cases tbody tr { cursor: default; }
+@container (max-width: 560px) {
+  .cmp-cases thead { display: none; }
+  .cmp-cases tr { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-muted); }
+  .cmp-cases td { padding: 0; border: 0; }
+  .cmp-cases td.case-name { grid-column: 1 / -1; }
+  .cmp-cases td[data-run]::before { content: attr(data-run) " "; font: 600 0.625rem var(--font-mono); color: var(--fg-subtle); }
+  .cmp-cases td:last-child { justify-self: end; }
+}
 .related-list li { margin-bottom: 5px; }
 .related {
   width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: var(--r-md);
@@ -647,7 +700,7 @@ code { font: 500 0.75rem var(--font-mono); background: var(--bg-tag); padding: 0
   grid-template-areas: "hero hero" "activity side" "runs runs";
   max-width: var(--page-max); width: 100%; margin: 0 auto;
 }
-.hero { grid-area: hero; }
+.hero { grid-area: hero; container: run-hero / inline-size; }
 .activity { grid-area: activity; display: flex; flex-direction: column; }
 .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .runs { grid-area: runs; }
@@ -659,7 +712,8 @@ code { font: 500 0.75rem var(--font-mono); background: var(--bg-tag); padding: 0
   background: var(--bg-card); border: 1px solid var(--border-muted); border-radius: var(--r-lg);
   box-shadow: var(--shadow); padding: 16px 18px; min-width: 0;
 }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+/* A head too long for one line wraps: what sits on the right drops under the title, still right-aligned. */
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
 .card-head h3 { display: flex; align-items: center; gap: 8px; font: 600 1.15rem/1.1 var(--font-heading); }
 .card-head h3 i { color: var(--brand); font-size: 18px; }
 h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); }
@@ -668,6 +722,9 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 /* ---------- the run ---------- */
 
 .hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+/* A run's status and whether its work was checked, side by side, wrapping when narrow. */
+.hero-state { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+td .hero-state { justify-content: flex-start; }
 .eyebrow { margin: 0 0 4px; font: 600 0.6875rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
 .hero h2 { font: 600 2rem/1.1 var(--font-heading); }
 .hero-desc { margin: 6px 0 0; color: var(--fg-muted); max-width: 90ch; }
@@ -723,6 +780,16 @@ h4.sub { margin: 14px 0 6px; font: 600 0.6875rem var(--font-mono); letter-spacin
 .step.is-pending .step-title { color: var(--fg-muted); }
 .step-detail { margin: 0; font-size: 0.75rem; color: var(--fg-muted); line-height: 1.35; }
 .step-meta { margin: 6px 0 0; font: 500 0.6875rem var(--font-mono); color: var(--fg-subtle); }
+/* In a narrow card the phases stack, each dot beside its words and a rule down to the next. */
+@container run-hero (max-width: 560px) {
+  .rail { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 16px; }
+  .step { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; padding: 0; }
+  .step > :not(.step-dot) { grid-column: 2; }
+  .step-dot { grid-row: 1 / span 3; align-self: start; }
+  .step-title { margin-top: 6px; }
+  .step::before { top: 34px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+  .step-meta:empty { display: none; }
+}
 
 /* ---------- activity ---------- */
 
@@ -1290,17 +1357,21 @@ tbody tr.wf-more:hover { background: transparent; }
   transition: opacity 0.2s;
 }
 .us-grid.is-stale { opacity: 0.55; }
+/* No five-hour card (no figure has come): the same order without its area, so no hole. */
+.us-grid.no-five { grid-template-areas: "gauge" "pace" "proj" "model" "kind" "type" "burn" "daily" "heat" "weeks"; }
 .us-a-gauge { grid-area: gauge; } .us-a-pace { grid-area: pace; } .us-a-five { grid-area: five; }
 .us-a-burn { grid-area: burn; } .us-a-daily { grid-area: daily; } .us-a-heat { grid-area: heat; }
 .us-a-proj { grid-area: proj; } .us-a-model { grid-area: model; } .us-a-kind { grid-area: kind; }
 .us-a-type { grid-area: type; } .us-a-weeks { grid-area: weeks; }
 @media (min-width: 1100px) {
   .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "gauge five" "pace pace" "proj model" "kind type" "burn burn" "daily heat" "weeks weeks"; }
+  .us-grid.no-five { grid-template-areas: "gauge pace" "proj model" "kind type" "burn burn" "daily heat" "weeks weeks"; }
 }
 /* Four across from 1800 px: the four breakdowns side by side in one row, so none stands far
    taller than what it holds, and the weeks in a row of their own. */
 @media (min-width: 1800px) {
   .us-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "gauge pace pace five" "proj model kind type" "burn burn burn burn" "daily daily heat heat" "weeks weeks weeks weeks"; }
+  .us-grid.no-five { grid-template-areas: "gauge gauge pace pace" "proj model kind type" "burn burn burn burn" "daily daily heat heat" "weeks weeks weeks weeks"; }
 }
 /* Every card in the grid wears the page's card, charts included. */
 .us-grid > .us-card { background: var(--bg-card); border: 1px solid var(--border-muted); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px 12px; }
@@ -1350,7 +1421,7 @@ tbody tr.wf-more:hover { background: transparent; }
 .us-pace-card { container-type: inline-size; }
 .us-pace-card .kpis { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (min-width: 520px) { .us-pace-card .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1100px) and (max-width: 1799px) { .us-pace-card .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container (min-width: 1000px) { .us-pace-card .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .us-kpi { min-width: 0; }
 .us-kpi .kpi-value { font-size: 1.25rem; overflow-wrap: anywhere; }
 .us-kpi .kpi-value.is-words { font-size: 1rem; line-height: 1.3; }

@@ -1,18 +1,22 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Compare View (digiSpace Edition - v1.0)
+ *     - Title: Agent Watch Compare View (digiSpace Edition - v1.1)
  *     - File Name: compare.js
  *     - Relative Path: web/compare.js
  *     - Artifact Type: javascript
- *     - Version: 1.0.0
- *     - Date: 11/15/2026
- *     - Update: Sunday, November 15, 2026
+ *     - Version: 1.1.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.1.0 (12/12/2026) — Test cases are grouped as regressions,
+ *       recoveries and other changes, read from the earlier run to the later;
+ *       a case only one run has is listed apart as not compared, and two
+ *       runs with no case in common say so.
  *     - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
  *       version, for the audit's comparison stage (R05): two runs side by
  *       side, and the runs related to the first with the reasons.
@@ -52,6 +56,50 @@ function show(key, v) {
   return String(v);
 }
 
+// How each kind of test case reads; a case one run lacks is not a different result.
+const KIND = {
+  regression: { text: 'regression', cls: 'is-bad', tip: 'Passed in the earlier run, failed in the later one.' },
+  recovery: { text: 'recovery', cls: 'is-ok', tip: 'Failed in the earlier run, passed in the later one.' },
+  changed: { text: 'changed', cls: 'is-warn', tip: 'A different result in each run, such as passed and skipped.' },
+  'only-a': { text: 'only in A', cls: '', tip: 'Run B did not run this case, so there is nothing to compare it with.' },
+  'only-b': { text: 'only in B', cls: '', tip: 'Run A did not run this case, so there is nothing to compare it with.' },
+};
+const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
+
+function caseRows(list) {
+  return el('table', { class: 'cmp-cases' },
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Case' }), el('th', { scope: 'col', text: 'A' }), el('th', { scope: 'col', text: 'B' }), el('th', { scope: 'col', text: '' }))),
+    el('tbody', {}, ...list.slice(0, 200).map((t) => el('tr', {},
+    el('td', { class: 'mono case-name', text: t.name }),
+    el('td', { 'data-run': 'A' }, el('span', { class: `result r-${t.a || 'none'}`, text: t.a || 'not run' })),
+    el('td', { 'data-run': 'B' }, el('span', { class: `result r-${t.b || 'none'}`, text: t.b || 'not run' })),
+    el('td', {}, el('span', { class: `badge ${KIND[t.kind].cls}`.trim(), text: KIND[t.kind].text, title: KIND[t.kind].tip }))))));
+}
+
+/** The test cases of two runs: what changed between the cases both ran, then what only one ran. */
+export function testsSection(d) {
+  const c = d.testCounts;
+  const shared = d.testsShared;
+  const onlyOne = c['only-a'] + c['only-b'];
+  const head = (text) => el('h4', { class: 'sub', text });
+  if (!d.tests.length) return el('section', { class: 'inv-sec cmp-tests' }, head('Test cases'), el('p', { class: 'empty', text: 'Neither run has named test cases.' }));
+  const order = ['regression', 'recovery', 'changed'];
+  const moved = d.tests.filter((t) => order.includes(t.kind)).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind));
+  const parts = [];
+  if (c.regression) parts.push(plural(c.regression, 'regression'));
+  if (c.recovery) parts.push(plural(c.recovery, 'recovery', 'recoveries'));
+  if (c.changed) parts.push(plural(c.changed, 'other change'));
+  const title = shared
+    ? `Test cases: ${num(shared)} in both runs${parts.length ? `, ${parts.join(', ')}` : ''}${onlyOne ? `; ${num(onlyOne)} in one run only` : ''}`
+    : 'Test cases: none in both runs';
+  const body = [];
+  if (!shared) body.push(el('p', { class: 'empty', text: 'No shared test cases: the two runs ran different tests, so no result can be compared.' }));
+  else if (!moved.length) body.push(el('p', { class: 'empty', text: 'Every case in both runs has the same result.' }));
+  else body.push(el('p', { class: 'muted', text: `Read from the earlier run, ${d.earlier === 'a' ? 'A' : 'B'}, to the later one.` }), caseRows(moved));
+  if (onlyOne) body.push(el('details', {}, el('summary', { text: `In one run only (${num(onlyOne)}): not compared` }), caseRows(d.tests.filter((t) => t.kind === 'only-a' || t.kind === 'only-b'))));
+  return el('section', { class: 'inv-sec cmp-tests' }, head(title), ...body);
+}
+
 export function createCompareView(ctx) {
   let runs = [];
   let a = null;
@@ -84,11 +132,7 @@ export function createCompareView(ctx) {
         el('th', { scope: 'row', text: r.label }),
         el('td', { class: 'mono', text: show(r.key, r.a) }),
         el('td', { class: 'mono' }, show(r.key, r.b), !r.comparable ? el('span', { class: 'badge', text: 'not comparable', title: r.note }) : null)))));
-    const changedTests = d.tests.filter((t) => t.changed);
-    const tests = el('section', { class: 'inv-sec' }, el('h4', { class: 'sub', text: `Test cases: ${num(d.tests.length)}, ${num(changedTests.length)} with a different result` }),
-      changedTests.length ? el('table', {}, el('tbody', {}, ...changedTests.slice(0, 200).map((t) => el('tr', {}, el('td', { class: 'mono case-name', text: t.name }),
-        el('td', {}, el('span', { class: `result r-${t.a || 'none'}`, text: t.a || 'absent' })), el('td', {}, el('span', { class: `result r-${t.b || 'none'}`, text: t.b || 'absent' }))))))
-        : el('p', { class: 'empty', text: d.tests.length ? 'Every case has the same result in both runs.' : 'Neither run has named test cases.' }));
+    const tests = testsSection(d);
     const list = (title, items) => el('details', {}, el('summary', { text: `${title} (${num(items.length)})` }), el('ul', { class: 'mini-list mono' }, ...items.slice(0, 300).map((p) => el('li', { title: p, text: tail(p) }))));
     const files = el('section', { class: 'inv-sec' }, el('h4', { class: 'sub', text: 'Files read or edited' }),
       list('In both', d.files.both), list('Only in A', d.files.onlyA), list('Only in B', d.files.onlyB));

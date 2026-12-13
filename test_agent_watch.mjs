@@ -2,23 +2,34 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (digiSpace Edition - v1.18)
+ *     - Title: Agent Watch Test Suite (digiSpace Edition - v1.19)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.18.5
- *     - Date: 12/10/2026
- *     - Update: Thursday, December 10, 2026
+ *     - Version: 1.19.1
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.19.1 (12/12/2026) — logo-sync's samples carry the head (aw-head) and the favicon keeps
+ *       the head alone; each tab icon's address carries its file's stamp.
+ *     - 1.19.0 (12/12/2026) — Compare's test cases: regression, recovery and other
+ *       changes read from the earlier run to the later, either order of A and B; a case
+ *       one run lacks is not a different result; runs with no case in common. A session
+ *       restarted mid-turn; an agent's last test run, and whether a run's work was
+ *       checked; agents quiet for over an hour out of Live.
+ *     - 1.18.6 (12/11/2026) — The logo's rim counts as figure and must be coloured, and
+ *       logo-sync keeps a figure split across groups; a chart's Table choice is kept by
+ *       its key; fitLabel keeps a path's end and a name's start and end. The Done lane's
+ *       boundary is measured from just before the request, so a busy machine cannot fail it.
  *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Fixtures
  *       and examples take invented machine, path, workflow and project names,
  *       and the usage.json standby an invented plan; each check tests what it
  *       did.
- *     - 1.18.4 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *     - 1.18.4 (12/11/2026) — Checks
  *       for the PR review's fixes to 1.18.3: folderName on drive-letter,
  *       UNC and POSIX paths, and --project finding a POSIX folder whose name
  *       holds a backslash; the Timeline's axis labels within the track at 70
@@ -216,6 +227,7 @@
  * ----------------------------------------------------------------------------
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -225,7 +237,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { metaOf, toolSummary, readNew, listProjects, listAllProjects, createCollector, facts, listeningPorts, procListening, folderName } from './lib/collect.mjs';
 import { readNewAsync, createHealth, readJson } from './lib/read.mjs';
-import { freshAgent, ingestAgentLine, agentStats, argsOf, kindOf } from './lib/claude.mjs';
+import { freshAgent, ingestAgentLine, agentStats, argsOf, kindOf, lastTest } from './lib/claude.mjs';
 import { parseTestOutput, verdict, classify } from './lib/tests.mjs';
 import { createGit, parseLog } from './lib/git.mjs';
 import { redact, excerpt } from './lib/evidence.mjs';
@@ -239,7 +251,7 @@ import { profile } from './lib/profile.mjs';
 import { runInsights, projectTrends, bucketFor, KINDS } from './lib/insights.mjs';
 import { loadCriteria, writeStarter, evaluate, report, STARTER } from './lib/handoff.mjs';
 import { startServer, webFiles, hostName } from './lib/server.mjs';
-import { slugFor, readRegistry, alivePids, userKind, taskNote, freshSession, sessionLineFilter, ingestSessionLine, peek, createSessions } from './lib/sessions.mjs';
+import { slugFor, readRegistry, alivePids, userKind, taskNote, freshSession, sessionLineFilter, ingestSessionLine, peek, createSessions, currentTurnStart } from './lib/sessions.mjs';
 import { resolveProject, stamp, VERSION, REVIEW_EXIT } from './agent-watch.mjs';
 import * as RV from './lib/reviews.mjs';
 import * as RM from './web/reviews-model.js';
@@ -609,6 +621,14 @@ const IB = bundleFrom([
   const by = (type) => inc.filter((i) => i.type === type);
   check('incidents gathers a failing test run, a commit that did not happen and a failed call', inc.length === 3 && by('test-failure').length === 1 && by('commit-failed').length === 1 && by('tool-error').length === 1, JSON.stringify(inc.map((i) => `${i.type}:${i.cmd}`)));
   check('retries of the same command by the same agent are one incident, counted', by('tool-error')[0].occurrences === 2 && by('tool-error')[0].events.length === 2);
+  check('an agent keeps its last test run that said passed or failed, and a run takes the newest of its agents\'',
+    IB.agents[0].stats.testsLast?.outcome === 'passed' && IB.agents[0].stats.testsLast.t === Date.parse(T(25)) && lastTest(IB.agents.map((x) => x.stats.testsLast))?.t === Date.parse(T(65)) && lastTest([null, undefined]) === null);
+  {
+    const st = freshAgent('lt');
+    [use(0, 'l1', 'Bash', { command: 'npm test' }), res(5, 'l1', '2 passed, 0 failed'), use(20, 'l2', 'Bash', { command: 'npm test' }), res(25, 'l2', ' FAIL  adds\n\n1 passed, 1 failed', true)]
+      .forEach((o, i) => ingestAgentLine(st, JSON.stringify(o), i + 1));
+    check('a test run that failed after one that passed leaves the agent\'s last test run failed', st.testsLast?.outcome === 'failed' && st.testsPassed === 1 && st.testsFailed === 1);
+  }
   check('the same command coming back ok later is direct recovery evidence', by('test-failure')[0].recovered?.how === 'same-ok' && by('test-failure')[0].recovered.strength === 'direct');
   check('a failure nothing answered is unresolved, and the unresolved come first', !by('commit-failed')[0].recovered && !by('tool-error')[0].recovered && inc[inc.length - 1].type === 'test-failure');
   const ls = by('tool-error')[0];
@@ -731,7 +751,17 @@ const IB = bundleFrom([
   check('compare marks total against output tokens as not comparable, and says why', rowOf('tokens').comparable === false && /total tokens against output/.test(rowOf('tokens').note));
   check('compare marks what changed and what did not', rowOf('toolCalls').changed === true && rowOf('agents').changed === false && rowOf('errors').changed === true);
   check('compare lists the test cases whose result differs, and the files only one run touched',
-    cmp.testsChanged === 2 && cmp.tests.find((t) => t.name === 't3').a === null && cmp.files.onlyA.join() === '/w/a.js' && cmp.files.onlyB.join() === '/w/c.js' && cmp.files.both.join() === '/w/b.js');
+    cmp.testsChanged === 1 && cmp.tests.find((t) => t.name === 't3').a === null && cmp.files.onlyA.join() === '/w/a.js' && cmp.files.onlyB.join() === '/w/c.js' && cmp.files.both.join() === '/w/b.js');
+  const kindOf = (c, n) => c.tests.find((t) => t.name === n).kind;
+  check('compare reads a case from the earlier run to the later, and a case one run lacks is not a different result',
+    cmp.earlier === 'a' && kindOf(cmp, 't2') === 'recovery' && kindOf(cmp, 't3') === 'only-b' && cmp.tests.find((t) => t.name === 't3').changed === false && cmp.testsShared === 2 && cmp.testCounts.recovery === 1 && cmp.testCounts['only-b'] === 1 && cmp.testCounts.unchanged === 1);
+  const flip = compare(B, A);
+  check('swapping the two runs keeps the direction in time', flip.earlier === 'b' && kindOf(flip, 't2') === 'recovery' && kindOf(flip, 't3') === 'only-a');
+  const kinds = compare(ent('k1', 'w', 2000, { t: 'error', u: 'passed', v: 'passed' }), ent('k2', 'w', 1000, { t: 'passed', u: 'skipped', v: 'failed' }));
+  check('passed then failed is a regression, error then passed a recovery, passed then skipped another change',
+    kindOf(kinds, 'v') === 'regression' && kindOf(kinds, 't') === 'recovery' && kindOf(kinds, 'u') === 'changed' && kinds.testsChanged === 3);
+  const apart = compare(ent('x1', 'w', 2000, { p: 'passed' }), ent('x2', 'w', 1000, { q: 'failed' }));
+  check('two runs with no case in common share none and change none', apart.testsShared === 0 && apart.testsChanged === 0 && apart.testCounts['only-a'] === 1 && apart.testCounts['only-b'] === 1);
   const rel = related({ ...A, branch: 'x' }, [{ ...B, branch: 'x' }, ent('c', 'other', 10, {}, { files: [] })]);
   check('related suggests runs with the same workflow and branch, each reason said', rel.length === 1 && rel[0].id === 'b' && rel[0].reasons.some((r) => /same workflow/.test(r)) && rel[0].reasons.some((r) => /same branch/.test(r)));
   const eb = entryFromBundle({ ...IB, run: { ...IB.run, name: 'w', status: 'completed', agents: IB.agents, phases: [], totals: { tokens: 5, tokensKind: 'output', toolCalls: 8 } } });
@@ -880,7 +910,7 @@ check('a path outside the allow list is not found', (await get(P, '/lib/collect.
   // holds the sizes it declares, so the browser takes the drawing made for the size it wants.
   const html = fs.readFileSync(path.join(HERE, 'web', 'index.html'), 'utf8');
   const attr = (tag, name) => (new RegExp(`\\s${name}="([^"]*)"`).exec(tag) || [])[1];
-  const icons = [...html.matchAll(/<link rel="icon"[^>]*>/g)].map(([t]) => ({ href: attr(t, 'href'), sizes: attr(t, 'sizes'), type: attr(t, 'type') }));
+  const icons = [...html.matchAll(/<link rel="icon"[^>]*>/g)].map(([t]) => ({ href: attr(t, 'href'), file: attr(t, 'href').split('?')[0], sizes: attr(t, 'sizes'), type: attr(t, 'type') }));
   const answers = await Promise.all(icons.map((i) => get(P, `/${i.href}`)));
   check('every icon the page links answers 200 with the type its link names', icons.length === 5 && answers.every((a, n) => a.status === 200 && a.type === icons[n].type), icons.map((i, n) => `${i.href} ${answers[n].status} ${answers[n].type}`).join(', '));
   const held = (file) => {
@@ -888,7 +918,9 @@ check('a path outside the allow list is not found', (await get(P, '/lib/collect.
     if (file.endsWith('.png')) return [`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`];
     return Array.from({ length: b.readUInt16LE(4) }, (_, n) => `${b[6 + 16 * n] || 256}x${b[7 + 16 * n] || 256}`);
   };
-  check('each icon holds exactly the sizes its link declares, and none claims "any"', icons.every((i) => i.sizes && held(i.href).join(' ') === i.sizes) && !/<link rel="icon"[^>]*(sizes="any"|\.svg)/.test(html), icons.map((i) => `${i.href}: ${held(i.href).join(' ')}`).join('; '));
+  check('each icon holds exactly the sizes its link declares, and none claims "any"', icons.every((i) => i.sizes && held(i.file).join(' ') === i.sizes) && !/<link rel="icon"[^>]*(sizes="any"|\.svg)/.test(html), icons.map((i) => `${i.href}: ${held(i.file).join(' ')}`).join('; '));
+  const stampOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.join(HERE, 'web', file))).digest('hex').slice(0, 8);
+  check('each icon\'s address carries the stamp of its file, so a redrawn icon is fetched again', icons.every((i) => i.href === `${i.file}?v=${stampOf(i.file)}`), icons.map((i) => i.href).join(', '));
   const ico = fs.readFileSync(path.join(HERE, 'web', 'favicon.ico'));
   const entry = (n) => { const e = 6 + 16 * n; return ico.subarray(ico.readUInt32LE(e + 12), ico.readUInt32LE(e + 12) + ico.readUInt32LE(e + 8)); };
   const same = [[0, 16], [1, 24], [2, 32], [3, 48], [6, 256]].every(([n, s]) => entry(n).equals(fs.readFileSync(path.join(HERE, 'web', `favicon-${s}.png`))));
@@ -1127,10 +1159,10 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const master = pathsOf(fs.readFileSync(path.join(HERE, 'web', 'assets', 'agent-watch-logo.svg'), 'utf8'));
   const inline = pathsOf((/<!-- logo:[\s\S]*?<!-- \/logo -->/.exec(html) || [''])[0]);
   check('the page\'s logo is the master logo, shape for shape and class for class', master.length > 0 && inline.length === master.length && inline.every((p, i) => p.d === master[i].d && p.cls === master[i].cls), `${inline.length} inline, ${master.length} in the master`);
-  const figure = new Set(master.filter((p) => /aw-(suit|visor|cuff|eye)\b/.test(p.cls)).map((p) => p.d));
+  const figure = new Set(master.filter((p) => /aw-(suit|visor|rim|cuff|eye)\b/.test(p.cls)).map((p) => p.d));
   const fav = pathsOf(fs.readFileSync(path.join(HERE, 'web', 'favicon.svg'), 'utf8'));
   check('the favicon\'s figure is the master\'s figure', fav.length > 0 && fav.every((p) => figure.has(p.d)), `${fav.filter((p) => !figure.has(p.d)).length} of ${fav.length} favicon shapes are not in the master`);
-  const roles = ['aw-suit', 'aw-visor', 'aw-cuff', 'aw-eye', 'aw-flow', 'aw-arrow'];
+  const roles = ['aw-suit', 'aw-visor', 'aw-rim', 'aw-cuff', 'aw-eye', 'aw-flow', 'aw-arrow'];
   const uncoloured = roles.filter((r) => !new RegExp(`\\.brand-logo \\.${r}\\b[^{]*\\{[^}]*\\bfill:`).test(css) && !new RegExp(`\\.brand-logo \\.[\\w-]+, \\.brand-logo \\.${r}\\b[^{]*\\{[^}]*\\bfill:`).test(css));
   check('the stylesheet colours every part of the logo', uncoloured.length === 0, uncoloured.join(', '));
   check('logo-sync --check finds the page\'s copy and the favicon made from the master', logoSync({ check: true }).stale.length === 0);
@@ -1153,11 +1185,16 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('a one-column view is one column: its rule outranks the Live grid that comes later', /\.page\.page-one \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(css));
   check('Live is the service\'s state, first in the masthead\'s right-hand group, with the time of its last answer', /<div class="top-right">\s*<div class="meter service">\s*<span class="meter-label">Service<\/span>\s*<span class="pulse" id="pulse"[^>]*>[\s\S]*?id="pulse-text"[\s\S]*?id="pulse-time"/.test(html));
   check('the name stands over its line alone, the line fitted to the name\'s width with arrowheads between its words', /<div class="brand-text">\s*<h1>Agent Watch<\/h1>\s*<p class="brand-sub" id="brand-sub"><span>Claude<\/span><svg class="brand-arrow"[^>]*aria-hidden="true"[\s\S]*?<span>Code<\/span><svg class="brand-arrow"[^>]*aria-hidden="true"[\s\S]*?<span>workflows<\/span><\/p>/.test(html) && /function fitBrand\(\)/.test(appSrc) && /document\.fonts\?\.ready\.then\(fitBrand\)/.test(appSrc));
-  const tiny = drawingOf('<svg viewBox="0 0 9 9"><title>x</title><g transform="t1"><path class="aw-suit" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g><metadata><g/></metadata></svg>');
-  check('logo-sync keeps the master\'s groups, transforms and paint order', inlineOf(tiny) === '<svg class="brand-logo" viewBox="0 0 9 9" role="img" aria-labelledby="brand-logo-title"><title id="brand-logo-title">Agent Watch</title><g transform="t1"><path class="aw-suit" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g></svg>' && figureOf(tiny) === '<g transform="t1"><path fill="#C9A84C" d="M0"/></g>', inlineOf(tiny));
+  const tiny = drawingOf('<svg viewBox="0 0 9 9"><title>x</title><g transform="t1"><path class="aw-suit aw-head" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g><metadata><g/></metadata></svg>');
+  check('logo-sync keeps the master\'s groups, transforms and paint order', inlineOf(tiny) === '<svg class="brand-logo" viewBox="0 0 9 9" role="img" aria-labelledby="brand-logo-title"><title id="brand-logo-title">Agent Watch</title><g transform="t1"><path class="aw-suit aw-head" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g></svg>' && figureOf(tiny) === '<g transform="t1"><path fill="#C9A84C" d="M0"/></g>', inlineOf(tiny));
   let unnamed = '';
+  const split = drawingOf('<svg viewBox="0 0 9 9"><g transform="t1"><path class="aw-suit aw-head" d="M0"/><path class="aw-suit" d="M6"/><path class="aw-cuff" d="M3"/><g transform="t2"><path class="aw-rim" d="M4"/><path class="aw-eye" d="M5"/></g></g></svg>');
+  check('logo-sync keeps the head alone for the favicon, split across groups, runs sharing them', figureOf(split) === '<g transform="t1"><path fill="#C9A84C" d="M0"/></g><g transform="t1"><g transform="t2"><path fill="#F5F0E8" d="M4"/><path fill="#F5F0E8" d="M5"/></g></g>', figureOf(split));
   try { drawingOf('<svg viewBox="0 0 9 9"><path id="path9" d="M2"/></svg>'); } catch (err) { unnamed = err.message; }
   check('logo-sync refuses a shape no part class names, rather than guess', /path9/.test(unnamed), unnamed);
+  let headless = '';
+  try { figureOf(drawingOf('<svg viewBox="0 0 9 9"><path class="aw-suit" d="M0"/><path class="aw-visor" d="M1"/></svg>')); } catch (err) { headless = err.message; }
+  check('logo-sync refuses a master with no head for the favicon', /aw-head/.test(headless), headless);
 }
 
 /* ---------- sessions: every Claude Code session on the machine ---------- */
@@ -1301,6 +1338,25 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const bgs = Object.fromEntries((rv.detail?.background || []).map((b) => [b.id, b.status]));
   check('a background command launched before the session\'s process started reads as stopped, a later one as running',
     bgs.bgold === 'stopped' && bgs.bgnew === 'running' && /1 background task running/.test(rv.detail?.now?.text || ''), JSON.stringify({ bgs, now: rv.detail?.now?.text }));
+
+  // A process killed mid-turn, then continued: the transcript's last turn never closed, and its
+  // last tool call never got a result. The new process says busy from r0 + 900 s.
+  const KID = '0a1b2c3d-4444-4222-8333-944455556666';
+  const KREG = path.join(TMP, 'registry-killed');
+  write(path.join(RR, slugFor(RCWD), `${KID}.jsonl`), [
+    said({ type: 'user', timestamp: at(0), origin: { kind: 'human' }, message: { role: 'user', content: 'Build it' } }),
+    said({ type: 'assistant', timestamp: at(30), message: { content: [{ type: 'tool_use', id: 'k1', name: 'Bash', input: { command: 'npm run build' } }] } }),
+  ].join(''));
+  write(path.join(KREG, '202.json'), JSON.stringify({ pid: 202, sessionId: KID, cwd: RCWD, startedAt: r0 + 300 * 1000, kind: 'interactive', status: 'busy', statusUpdatedAt: r0 + 900 * 1000 }));
+  const ks = createSessions({ root: RR, registryDir: KREG, platform: 'linux', probe: () => true });
+  const kv = await ks.view({ session: KID });
+  check('after a restart mid-turn the clock runs from when the new process said busy, and the cut-off call is not running',
+    kv.detail?.now?.state === 'thinking' && kv.detail.now.since === r0 + 900 * 1000, JSON.stringify(kv.detail?.now));
+  const ka = (await ks.activity({ since: now - 12 * 3600e3 })).sessions.find((s) => s.id === KID);
+  check('the board times that turn the same way, with no action from before the restart',
+    ka?.state === 'working' && ka.turnStart === r0 + 900 * 1000 && ka.action?.kind === 'think', JSON.stringify(ka && { turnStart: ka.turnStart, action: ka.action }));
+  check('a turn start is kept when no process record says otherwise, or when it is after the process started',
+    currentTurnStart(5000, {}) === 5000 && currentTurnStart(5000, { startedAt: 4000 }) === 5000 && currentTurnStart(3000, { started: 4000, statusAt: 4500 }) === 4500 && currentTurnStart(3000, { startedAt: 4000, statusAt: 3500 }) === 4000 && currentTurnStart(null, { startedAt: 4000 }) === null);
 }
 
 /* ---------- the focus board: a run's identity, the lanes, Elsewhere and Follow activity ---------- */
@@ -1312,6 +1368,20 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('a long identity is cut to what fits, the rest as +N',
     M.identityLine(['build:P4a', 'build:P5', 'review:P4a', 'review:P5'], 'wf_x') === 'build:P4a · build:P5 · review:P4a +1'
     && M.identityLine(['map:core-and-everything-else', 'map:designs-and-the-rest-of-it', 'map:dev'], 'wf_x') === 'map:core-and-everything-else +2');
+  check('checked: a run\'s last test run decides, apart from how many passed or failed in all',
+    M.checkedOf(null) === null && M.checkedOf({ tests: 0 }).text === 'not tested'
+    && M.checkedOf({ tests: 3, testsPassed: 1, testsFailed: 2, testsLast: { t: 9, outcome: 'passed' } }).cls === 'is-ok'
+    && M.checkedOf({ tests: 3, testsPassed: 2, testsFailed: 1, testsLast: { t: 9, outcome: 'failed' } }).text === 'tests failed'
+    && M.checkedOf({ tests: 2, testsUnknown: 2, testsLast: null }).cls === 'is-warn'
+    && /In all, 1 passed and 2 failed/.test(M.checkedOf({ tests: 3, testsPassed: 1, testsFailed: 2, testsLast: { outcome: 'passed' } }).tip));
+  {
+    const T0 = Date.parse('2026-12-12T18:00:00Z');
+    const ag = (id, quietFor) => ({ kind: 'agent', id, label: id, session: 's1', status: 'running', started: T0 - 3 * 3600e3, last: T0 - quietFor, latest: { t: T0 - quietFor, text: 'x' } });
+    const st = { project: { slug: 'p' }, runs: [], work: { since: T0 - 12 * 3600e3, items: [ag('fresh', 60e3), ag('quiet', 20 * 60e3), ag('day-old', 24 * 3600e3)] } };
+    const b = M.boardOf(st, T0);
+    check('an agent quiet for over an hour leaves the Live count for a line of its own; one quiet for minutes stays, marked quiet',
+      b.counts.live === 2 && b.counts.stalled === 1 && b.stalled[0].id === 'day-old' && b.live.find((c) => c.id === 'quiet')?.quiet === true && M.liveIn(st, 'p', T0) === 2, JSON.stringify(b.counts));
+  }
   check('a run with no agents is known by its short id', M.identityLine([], 'wf_1384104d-e84') === '1384104d-e84' && M.identityLine(null, 'wf_abcd') === 'abcd');
   check('the picker reads name, runs and a live marker, and nothing about notices', M.pickerLabel({ name: 'Desktop', runs: 9 }, true) === 'Desktop · 9 runs · ● live' && M.pickerLabel({ name: 'Shop', runs: 1 }, false) === 'Shop · 1 run');
   const T = new Date(2026, 10, 19, 1, 48).getTime();
@@ -1455,8 +1525,10 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const SDIR = path.join(TMP, 'state-board');
   write(path.join(SDIR, 'private.json'), JSON.stringify({ projects: [PRIV, '../not a slug'] }));
   const bsrv = await startServer({ port: 0, root: BR, token: 'tok-b', version: VERSION, stateDir: SDIR, indexDelayMs: 60000, watch: false, registryDir: BREG, sessionOpts: { platform: 'win32', execFn: tasks } });
+  // The server reads its own clock: measure from just before the request, not the suite's start.
+  const askedAt = Date.now();
   const bstate = JSON.parse((await get(bsrv.port, `/api/state?project=${A}`)).body);
-  check('/api/state carries the project\'s own work with the boundary of its Done lane', bstate.work?.since <= now - 12 * 3600e3 + 5000 && bstate.work.items.some((x) => x.id === 'run1' && x.outTokens === 50) && bstate.work.items.some((x) => x.id === 'sh1'));
+  check('/api/state carries the project\'s own work with the boundary of its Done lane', bstate.work?.since <= askedAt - 12 * 3600e3 + 5000 && bstate.work.items.some((x) => x.id === 'run1' && x.outTokens === 50) && bstate.work.items.some((x) => x.id === 'sh1'));
   check('/api/state carries the other projects with work going, and never a private one', bstate.elsewhere?.[B]?.agents === 1 && bstate.elsewhere[B].name === 'beta' && !bstate.elsewhere[PRIV] && !bstate.elsewhere[A], JSON.stringify(bstate.elsewhere));
   check('private.json names the projects kept private, slugs only', JSON.stringify(bstate.private) === JSON.stringify([PRIV]));
   write(path.join(SDIR, 'private.json'), '{ not json');
@@ -2464,7 +2536,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   check('usage tokens: hourly buckets on the hour, local days from midnight', v1.tokens.hourly.every(([t]) => t % H === 0) && v1.tokens.daily.every((d) => new Date(d.t).getHours() === 0) && v1.tokens.daily.length >= 7 && v1.tokens.daily.length <= 9, v1.tokens.daily.length);
 
   // T12: names
-  check('usage names: the clients lane by its code, from _clients or clients, and nothing more of the path', U.clientCodeOf('D:\\code\\_clients') === null && U.clientCodeOf('D:\\code\\_clients\\ACM') === 'ACM' &&U.clientCodeOf('C:\\dev\\_clients\\ACM\\site') === 'ACM' && U.clientCodeOf('E:\\share\\clients\\ACM\\job') === 'ACM' && U.clientCodeOf('C:\\dev\\projects\\alpha') === null && proj['client ACM'] && !Object.keys(proj).some((n) => /site|_clients/.test(n)), Object.keys(proj).join(', '));
+  check('usage names: the clients lane by its code, from _clients or clients, and nothing more of the path', U.clientCodeOf('D:\\code\\_clients') === null && U.clientCodeOf('D:\\code\\_clients\\ACM') === 'ACM' &&U.clientCodeOf('F:\\work\\_clients\\ACM\\site') === 'ACM' && U.clientCodeOf('E:\\share\\clients\\ACM\\job') === 'ACM' && U.clientCodeOf('F:\\work\\projects\\alpha') === null && proj['client ACM'] && !Object.keys(proj).some((n) => /site|_clients/.test(n)), Object.keys(proj).join(', '));
   check('usage names: clientRoots replaces the segment rule', U.clientCodeOf('D:\\work\\acme\\x', ['D:/work']) === 'acme' && U.clientCodeOf('D:\\code\\_clients\\ACM\\site', ['D:/work']) === null);
   hiddenSlugs = ['C--work-beta'];
   const vPriv = u1.view();
@@ -2624,7 +2696,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     const L346 = CH.heatLayout({ width: 346, rows: 8, cols: 24, turned: true });
     const L610 = CH.heatLayout({ width: 610, rows: 8, cols: 24 });
     const L777 = CH.heatLayout({ width: 777, rows: 8, cols: 24 });
-    check('chart: heatLayout cells at 346 px turned (34 x 12), 610 px (20 x 22) and 777 px (27 x 22)', L346.cw === 34 && L346.ch === 12 && L346.width <= 346 && L610.cw === 20 && L610.ch === 22 && L777.cw === 27 && L777.width <= 777, JSON.stringify([L346, L610, L777].map((l) => [l.cw, l.ch, l.width])));
+    check('chart: heatLayout cells at 346 px turned (36 x 12), 610 px (20 x 22) and 777 px (27 x 22)', L346.cw === 36 && L346.ch === 12 && L346.width <= 346 && L610.cw === 20 && L610.ch === 22 && L777.cw === 27 && L777.width <= 777, JSON.stringify([L346, L610, L777].map((l) => [l.cw, l.ch, l.width])));
     const g = CH.burnGeometry({ width: 1000, height: 300, from: 0, to: 1000 });
     check('chart: burnGeometry puts the window\'s ends at the plot\'s edges and 0 to 100 % bottom to top', g.x(0) === 46 && g.x(1000) === 988 && g.y(0) === 274 && g.y(100) === 12 && g.y(150) === 12);
   }
@@ -2752,6 +2824,37 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
 }
 
 /* ---------- the PR review of 1.18.3 (1.18.4) ---------- */
+
+{
+  // Bar labels fit their column: a path keeps its end, a name its start and end.
+  const CH = await import('./web/chart.js');
+  const p = CH.fitLabel('agent-watch/test_agent_watch.mjs', 20);
+  const n = CH.fitLabel('cc-continue-probe-904678013', 15);
+  const same = CH.fitLabel('studio', 15) === 'studio';
+  check('chart: fitLabel keeps a path\'s end and a name\'s start and end, and leaves a short one alone', p === '\u2026est_agent_watch.mjs' && p.length === 20 && n === 'cc-cont\u20264678013' && n.length === 15 && same, JSON.stringify({ p, n }));
+}
+
+{
+  // A chart's Table choice is kept by its key, so a card built again (its weeks changed) opens as
+  // it was left; a browser's storage stands in as a map.
+  const CH = await import('./web/chart.js');
+  const kept = new Map();
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) } });
+  try {
+    const fresh = CH.tableChosen('Hour by day') === false;
+    CH.chooseTable('Hour by day', true);
+    const on = CH.tableChosen('Hour by day') === true && CH.tableChosen('By model') === false;
+    CH.chooseTable('Hour by day', false);
+    const off = CH.tableChosen('Hour by day') === false && !kept.has('agent-watch.tables');
+    kept.set('agent-watch.tables', 'not json');
+    const bad = CH.tableChosen('Hour by day') === false;
+    check('a chart\'s Table choice is kept by its key until it is turned off, and a damaged record reads as the chart', fresh && on && off && bad, JSON.stringify({ fresh, on, off, bad }));
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had);
+    else delete globalThis.localStorage;
+  }
+}
 
 {
   // The Timeline's axis labels, placed by the widths drawn: within the track at a phone's 70 px,

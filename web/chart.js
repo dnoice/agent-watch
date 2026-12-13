@@ -1,11 +1,11 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Charts (digiSpace Edition - v1.2)
+ *     - Title: Agent Watch Charts (digiSpace Edition - v1.3)
  *     - File Name: chart.js
  *     - Relative Path: web/chart.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.1
+ *     - Version: 1.3.0
  *     - Date: 12/11/2026
  *     - Update: Friday, December 11, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,7 +13,13 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.2.1 (12/11/2026) [dendogg + Anthropic - Claude Opus 5.5] —
+ *     - 1.3.0 (12/11/2026) — A chart's Table or Chart choice is kept by its key (its
+ *       title unless given one), across redraws, such as a change of weeks, and
+ *       reloads: tableChosen() and chooseTable(). A turned heat map's day columns widen
+ *       to 64 px, so it fills its card. hbars() widens its label column for longer labels, to
+ *       40 % of the chart, and cuts a label still longer to fit (fitLabel), so none runs
+ *       past its card.
+ *     - 1.2.1 (12/11/2026) —
  *       timeTicks() steps down to 1, 2 and 5 s, so the Timeline zoomed to
  *       its five seconds has a time on its axis.
  *     - 1.2.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -69,7 +75,7 @@
  * ----------------------------------------------------------------------------
  */
 
-import { el, fill, icon } from './core.js';
+import { el, fill, icon, store } from './core.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -191,18 +197,48 @@ export function tooltip(host) {
   };
 }
 
+/** Which charts show their table, by key, in the browser's storage under agent-watch.tables. */
+function tableChoices() {
+  try {
+    const v = JSON.parse(store.get('tables') || '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Whether the chart with this key was last left showing its table. */
+export function tableChosen(key) {
+  return tableChoices()[key] === 1;
+}
+
+/** Keep a chart's choice: its table (on) or its chart (off, the default, so nothing is kept). */
+export function chooseTable(key, on) {
+  const c = tableChoices();
+  if (on) c[key] = 1;
+  else delete c[key];
+  store.set('tables', Object.keys(c).length ? JSON.stringify(c) : null);
+}
+
 /**
  * A chart in its card: the title, an optional subtitle and legend, a note, and a toggle between the
  * chart and a table of the same numbers. render(width, tip) returns the SVG; it is drawn again when
- * the card's width changes.
+ * the card's width changes. The toggle's choice is kept by key, the title unless one is given, so a
+ * card built again, as when its weeks change, opens as it was left.
  */
-export function chartCard({ title, sub = null, legendItems = null, note = null, render, table, wide = false, empty = null }) {
+export function chartCard({ title, key = null, sub = null, legendItems = null, note = null, render, table, wide = false, empty = null }) {
   const body = el('div', { class: 'viz-body' });
   const card = el('section', { class: `viz-card${wide ? ' is-wide' : ''}` });
   const tip = tooltip(card);
-  let asTable = false;
+  const id = key || title;
+  let asTable = !!table && tableChosen(id);
   let lastW = 0;
-  const toggle = el('button', { type: 'button', class: 'viz-toggle', 'aria-pressed': 'false', title: 'Show these numbers as a table' }, icon('table'), 'Table');
+  const toggle = el('button', { type: 'button', class: 'viz-toggle', 'aria-pressed': 'false', title: 'Show these numbers as a table' });
+  const label = () => {
+    toggle.setAttribute('aria-pressed', String(asTable));
+    toggle.replaceChildren(icon(asTable ? 'chart-bar' : 'table'), asTable ? 'Chart' : 'Table');
+  };
+  label();
   const draw = () => {
     if (empty) {
       fill(body, el('p', { class: 'empty', text: empty }));
@@ -218,8 +254,8 @@ export function chartCard({ title, sub = null, legendItems = null, note = null, 
   };
   toggle.addEventListener('click', () => {
     asTable = !asTable;
-    toggle.setAttribute('aria-pressed', String(asTable));
-    toggle.replaceChildren(icon(asTable ? 'chart-bar' : 'table'), asTable ? 'Chart' : 'Table');
+    chooseTable(id, asTable);
+    label();
     tip.hide();
     draw();
   });
@@ -357,13 +393,35 @@ export function columns({ width, height = 200, series, rows, tip, time = null, b
   return svg;
 }
 
-/** Ranked horizontal bars, one row each, stacked by series, the total at the tip. */
+/** The bar labels' 11 px JetBrains Mono, as Chromium draws one character. */
+const LABEL_CH = 6.62;
+
+/**
+ * A label cut to fit max characters: a path keeps its end, where the file's name is, and any
+ * other label its start and end, an ellipsis between. Pure.
+ */
+export function fitLabel(text, max) {
+  const s = String(text ?? '');
+  if (s.length <= max) return s;
+  if (max < 2) return '\u2026';
+  if (s.includes('/') || s.includes('\\')) return `\u2026${s.slice(s.length - (max - 1))}`;
+  const head = Math.ceil((max - 1) / 2);
+  return `${s.slice(0, head)}\u2026${s.slice(s.length - (max - 1 - head))}`;
+}
+
+/**
+ * Ranked horizontal bars, one row each, stacked by series, the total at the tip. The label column
+ * widens past labelWidth for longer labels, to 40 % of the chart, and a label longer still is cut
+ * to fit, its whole text in the row's tooltip.
+ */
 export function hbars({ width, series, rows, tip, fmt = compact, labelWidth = 170, label = 'Chart', onPick = null }) {
   const rowH = 30;
   const height = rows.length * rowH + 8;
   const totals = rows.map((r) => series.reduce((s, k) => s + (r.values[k.key] || 0), 0));
   const max = Math.max(1, ...totals);
-  const left = Math.min(labelWidth, Math.floor(width * 0.4));
+  const longest = Math.max(0, ...rows.map((r) => String(r.label ?? '').length));
+  const left = Math.min(Math.max(labelWidth, Math.ceil(longest * LABEL_CH) + 14), Math.floor(width * 0.4));
+  const fits = Math.max(1, Math.floor((left - 14) / LABEL_CH));
   const right = 64;
   const pw = Math.max(20, width - left - right);
   const svg = S('svg', { class: 'viz', width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label });
@@ -371,7 +429,7 @@ export function hbars({ width, series, rows, tip, fmt = compact, labelWidth = 17
     const y = i * rowH + 6;
     const bh = 14;
     const g = S('g', { class: 'viz-row' });
-    const name = S('text', { x: left - 10, y: y + bh - 2, 'text-anchor': 'end', class: 'viz-label', text: r.label });
+    const name = S('text', { x: left - 10, y: y + bh - 2, 'text-anchor': 'end', class: 'viz-label', text: fitLabel(r.label, fits) });
     g.append(S('title', { text: r.full || r.label }), name);
     let acc = 0;
     const present = series.filter((s) => r.values[s.key] > 0);
@@ -749,7 +807,8 @@ export function heatLayout({ width, rows, cols = 24, turned = false }) {
   }
   const labelW = 40;
   const top = 20;
-  const px = Math.max(10, Math.min(36, Math.floor((width - labelW) / Math.max(1, rows))));
+  // Turned, the day columns widen with the card to 64 px, so the map fills it.
+  const px = Math.max(10, Math.min(64, Math.floor((width - labelW) / Math.max(1, rows))));
   const py = 14;
   return { turned, labelW, top, px, py, cw: px - 2, ch: py - 2, width: labelW + px * rows, height: top + py * cols };
 }

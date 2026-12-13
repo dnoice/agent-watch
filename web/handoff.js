@@ -1,18 +1,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Handoff View (digiSpace Edition - v1.1)
+ *     - Title: Agent Watch Handoff View (digiSpace Edition - v1.2)
  *     - File Name: handoff.js
  *     - Relative Path: web/handoff.js
  *     - Artifact Type: javascript
- *     - Version: 1.1.1
- *     - Date: 12/10/2026
- *     - Update: Thursday, December 10, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/12/2026
+ *     - Update: Saturday, December 12, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/12/2026) — The summary line calls its count provisional
+ *       while the criteria are the starter set, not adopted.
  *     - 1.1.1 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
  *       criteria command it shows is node agent-watch.mjs criteria, which works
  *       in any clone.
@@ -56,7 +58,8 @@ export function createHandoffView(ctx) {
       $('ho-run').textContent = 'No run to show.';
       return;
     }
-    $('ho-run').textContent = `${d.run.title} · ${num(d.satisfied)} of ${num(d.results.length)} satisfied`;
+    // A count against the starter set is provisional: nobody has adopted those criteria.
+    $('ho-run').textContent = `${d.run.title} · ${num(d.satisfied)} of ${num(d.results.length)} satisfied${d.criteria?.source === 'file' ? '' : ', provisional: starter criteria, not adopted'}`;
     const c = d.criteria;
     const src = c.source === 'file'
       ? el('p', { class: 'hint' }, 'Criteria from ', el('code', { text: c.path }), '. Edit that file to change what a finished run of this workflow must show.')

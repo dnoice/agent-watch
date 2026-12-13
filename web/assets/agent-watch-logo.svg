@@ -45,6 +45,7 @@
     - The page's copy in web/index.html and web/favicon.svg are made from
       this file; the suite checks their paths still match it
 -->
+
 <svg
    width="2919.0017"
    height="1991.0724"
@@ -57,7 +58,6 @@
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:cc="http://creativecommons.org/ns#"
    xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -68,21 +68,22 @@
      pagecolor="#ffffff"
      bordercolor="#000000"
      borderopacity="0.25"
-     inkscape:showpageshadow="2"
+     inkscape:showpageshadow="false"
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="px"
      showborder="false"
-     inkscape:zoom="0.06178301"
-     inkscape:cx="-4337.7621"
-     inkscape:cy="3625.5922"
+     inkscape:zoom="0.28711607"
+     inkscape:cx="1323.5066"
+     inkscape:cy="1062.2882"
      inkscape:window-width="2560"
      inkscape:window-height="1417"
      inkscape:window-x="-8"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer1" />
+     inkscape:current-layer="layer1"
+     borderlayer="false" />
   <defs
      id="defs1" />
   <g
@@ -90,306 +91,185 @@
      inkscape:groupmode="layer"
      id="layer1"
      transform="translate(842.35348,488.2041)">
+    <path
+       d="m 946.88624,825.67113 c 0,0.26345 0.15055,0.51184 0.15055,0.7226 0,0.18818 0.0753,0.34625 0.15054,0.48173 0,0.0979 0,0.18818 0,0.26345 0,-0.18818 0,-0.76475 -0.37636,-1.47004 z"
+       style="fill:#1b2a4a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+       class="aw-cuff"
+       inkscape:label="cuff"
+       id="path141" />
     <g
-       id="g269"
-       transform="matrix(7.5270805,0,0,7.5270805,-104175.62,-11757.463)">
+       id="g1">
+      <path class="aw-arrow aw-f4" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1470.7422,-397.13769 -94.625,0.0391 c -27.4287,0 -48.8125,21.38831 -48.8125,48.82226 0,27.4332 21.3763,48.8086 48.8125,48.8086 h 94.5254 c 1.7387,0 2.5368,-0.0762 2.5293,-0.0762 l 0.6016,-0.0742 0.6035,-0.0762 c 25.4867,-1.88478 45.0868,-22.46522 45.1094,-48.63086 0,-26.16036 -19.5929,-46.77281 -45.0645,-48.66211 h -0.076 -0.074 c -1.1064,-0.0903 -2.2873,-0.15039 -3.5293,-0.15039 z"
+         id="path72" />
+      <path class="aw-flow aw-f5" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1476.4082,-488.20215 -0.375,68.66993 c 37.0483,2.74738 66.0567,33.49473 66.0567,71.26562 0,37.78594 -29.0243,68.51991 -66.0801,71.25977 l 0.377,73.26171 9.25,-5.67578 198.0761,-136.54882 -198.0527,-136.56446 z"
+         id="path36" />
+      <path class="aw-flow aw-f0" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1157.6368,47.991213 c -13.0144,0 -23.5,10.483563 -23.5,23.503906 0,13.021097 10.4856,23.503906 23.5,23.503906 h 132.4765 c 13.0218,0 23.5078,-10.482809 23.5078,-23.503906 0,-13.020343 -10.486,-23.503906 -23.5078,-23.503906 z"
+         id="path71" />
+      <path class="aw-flow aw-f2" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1373.4766,47.465822 c -13.0218,0 -23.5,10.48281 -23.5,23.503906 0,13.020344 10.4782,23.501953 23.5,23.501953 h 108.9766 V 203.44434 c 0,13.02034 10.486,23.5039 23.5078,23.5039 13.0219,0 23.498,-10.48356 23.498,-23.5039 V 70.969728 c 0,-1.526747 -0.1426,-3.018757 -0.4179,-4.46289 -0.2754,-1.443872 -0.6819,-2.840067 -1.2071,-4.175782 -0.2625,-0.667955 -0.5548,-1.320933 -0.875,-1.957031 -0.9606,-1.908057 -2.1739,-3.664601 -3.5957,-5.228516 v -0.002 c -2.843,-3.126873 -6.5231,-5.479977 -10.6914,-6.71289 -2.1243,-0.627423 -4.3776,-0.964844 -6.7109,-0.964844 h -0.01 z"
+         id="path70" />
+      <path class="aw-flow aw-f0" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1120.8907,-154.5791 c -13.0144,0 -23.5,10.48596 -23.5,23.50781 V 1.405275 c 0,13.014322 10.4781,23.498047 23.5,23.498047 13.0218,0 23.5058,-10.483725 23.5058,-23.498047 V -131.07129 c 0,-13.02185 -10.484,-23.50781 -23.5058,-23.50781 z"
+         id="path69" />
+      <path class="aw-flow aw-f1" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1120.3633,-370.41894 c -1.6268,0 -3.2139,0.16463 -4.7461,0.47656 -5.3618,1.09218 -10.0508,3.99946 -13.3984,8.05859 v 0.002 c -2.3904,2.89885 -4.0978,6.38452 -4.8789,10.21484 -0.3121,1.53273 -0.4766,3.12032 -0.4766,4.74805 v 0.008 132.47656 c 0,13.02185 10.4856,23.5 23.5,23.5 13.0218,0 23.5059,-10.47815 23.5059,-23.5 V -323.4109 h 108.9707 c 13.0218,0 23.5058,-10.48596 23.5058,-23.50781 0,-13.02184 -10.484,-23.5 -23.5058,-23.5 z"
+         id="path35" />
+      <path class="aw-flow aw-f3" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1436.0489,426.63184 -73.2618,0.38281 5.6758,9.24805 136.5489,198.05664 136.5644,-198.05664 5.668,-9.24805 -68.6699,-0.35352 c -2.7474,37.04528 -33.4967,66.05274 -71.2676,66.05274 -37.7859,0 -68.5179,-29.02471 -71.2578,-66.08203 z"
+         id="path68" />
+      <path class="aw-arrow aw-f3" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1507.1953,277.90528 0.127,0.008 c -27.4287,0 -48.8047,21.37194 -48.8047,48.80664 v 94.53125 2.52734 l 0.074,0.58789 v 0.58789 c 1.8893,25.49197 22.4768,45.09148 48.6485,45.10352 26.149,0 46.7415,-19.59882 48.6308,-45.07422 v -0.12109 -0.10547 c 0.075,-1.2254 0.1524,-2.39439 0.1524,-3.51367 v -94.5293 c 0,-27.42868 -21.392,-48.80859 -48.8282,-48.80859 z"
+         id="path34" />
+      <path class="aw-arrow aw-f8" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1857.7676,1069.1592 -97.0683,0.037 c -28.8287,0 -50.7481,21.7043 -50.7481,48.8086 0,27.1042 21.9269,48.8242 50.7481,48.8242 h 97.1074 c 1.3097,0 2.5289,-0.075 3.7031,-0.1504 h 0.1504 0.074 c 26.7739,-1.933 46.8111,-22.8102 46.8262,-48.6484 0,-25.848 -20.0597,-46.7165 -46.8711,-48.6465 l -0.6016,-0.074 -0.6015,-0.074 c 0,0 -0.9274,-0.076 -2.7188,-0.076 z"
+         id="path67" />
+      <path class="aw-flow aw-f9" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1863.6914,973.47168 -0.375,73.26172 c 38.0645,2.7399 67.8789,33.4718 67.8789,71.2578 0,37.7709 -29.8002,68.5202 -67.8496,71.2676 l 0.377,68.6699 9.4902,-5.668 203.4356,-136.5644 -203.4649,-136.54884 z"
+         id="path33" />
+      <path class="aw-flow aw-f5" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1498.0118,960.66113 c -13.3757,0 -24.1387,10.47815 -24.1387,23.5 v 132.47657 0.01 c 0,1.6277 0.1678,3.2153 0.4883,4.7481 0.8019,3.8303 2.5549,7.3159 5.0097,10.2148 v 0 c 2.4555,2.8992 5.6148,5.2107 9.2266,6.6933 1.445,0.5929 2.9627,1.0533 4.5371,1.3652 1.5743,0.3121 3.2052,0.4747 4.877,0.4747 h 136.0742 c 13.3681,0 24.1386,-10.4762 24.1386,-23.4981 0,-13.0218 -10.7705,-23.5078 -24.1386,-23.5078 H 1522.1582 V 984.16113 c 0,-13.02185 -10.7708,-23.5 -24.1464,-23.5 z"
+         id="path66" />
+      <path class="aw-flow aw-f4" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1282.2637,916.54199 c -13.3756,0 -24.1484,10.48161 -24.1484,23.50196 0,13.02109 10.7728,23.5039 24.1484,23.5039 h 136.0664 c 13.3681,0 24.1387,-10.48281 24.1387,-23.5039 0,-13.02035 -10.7706,-23.50196 -24.1387,-23.50196 z"
+         id="path65" />
+      <path class="aw-flow aw-f2" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1060.5684,916.01465 c -0.231,0 -0.4542,0.0289 -0.6836,0.0352 -0.604,0.0161 -1.2089,0.0318 -1.8008,0.0898 -0.7848,0.077 -1.558,0.18792 -2.3183,0.33594 -6.6356,1.29358 -12.2729,5.21766 -15.7207,10.61719 -2.2982,3.60049 -3.625,7.85703 -3.625,12.42578 v 132.47464 c 0,13.0203 10.765,23.5039 24.1406,23.5039 13.3756,0 24.1465,-10.4836 24.1465,-23.5039 V 963.02246 h 111.9355 c 13.3681,0 24.1309,-10.48356 24.1309,-23.5039 0,-13.0211 -10.7628,-23.50391 -24.1309,-23.50391 z"
+         id="path64" />
+      <path class="aw-flow aw-f4" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1498.5528,744.82129 c -13.3756,0 -24.1387,10.48568 -24.1387,23.5 v 132.47656 c 0,13.02185 10.7631,23.50782 24.1387,23.50782 13.3756,0 24.1406,-10.48597 24.1406,-23.50782 V 768.32129 c 0,-13.01432 -10.765,-23.5 -24.1406,-23.5 z"
+         id="path32" />
+      <path class="aw-flow aw-f6" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1132.3692,1295.1807 c -2.8152,37.0573 -34.3837,66.082 -73.1934,66.082 -38.7945,0 -70.3785,-29.0056 -73.20116,-66.0508 l -70.52929,0.3535 5.81836,9.2461 140.26759,198.0567 140.2598,-198.0567 5.8261,-9.2461 z"
+         id="path63" />
+      <path class="aw-arrow aw-f4" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 1059.168,1146.4678 c -28.8287,0 -50.7637,21.7089 -50.7637,48.8086 v 94.5293 c 0,1.2412 -1e-4,2.4101 0.1504,3.5136 v 0.09 0.09 c 1.9119,25.163 23.1088,45.1081 50.5977,45.1172 27.5039,0 48.6779,-19.9579 50.5898,-45.1465 v -0.5722 l 0.074,-0.5567 v -2.5293 -94.5293 c 0,-27.1057 -21.9099,-48.8086 -50.7461,-48.8086 z"
+         id="path31" />
+      <path class="aw-flow aw-f6" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 101.92582,1295.1807 -75.24805,0.3847 5.826172,9.2461 140.251948,198.0567 140.2754,-198.0567 5.81835,-9.2461 -70.52929,-0.3535 c -2.82265,37.0452 -34.4066,66.0508 -73.20117,66.0508 -38.80963,0 -70.37824,-29.0247 -73.19336,-66.082 z"
+         id="path62" />
+      <path class="aw-arrow aw-f4" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 175.12113,1146.4678 c -28.8294,0.01 -50.73438,21.7072 -50.73438,48.8086 v 94.5293 2.5273 0.5567 0.5722 c 1.91188,25.1834 23.0859,45.1379 50.58985,45.1485 27.48137,0 48.65481,-19.9524 50.57422,-45.1192 v -0.09 -0.09 c 0.0753,-1.2261 0.15039,-2.3943 0.15039,-3.5136 v -94.5293 c 0,-27.0377 -21.83545,-48.7016 -50.56641,-48.8008 -0.005,0 -0.009,0 -0.0137,0 z"
+         id="path30" />
+      <path class="aw-arrow aw-f8" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -623.50387,1069.1963 c -1.78392,0 -2.67974,0.076 -2.73242,0.076 l -0.60156,0.074 -0.60157,0.076 c -26.80393,1.9292 -46.84237,22.7737 -46.85742,48.6308 0,25.8291 20.03672,46.6999 46.81055,48.6328 h 0.0762 0.15039 c 1.1667,0.098 2.40904,0.1504 3.71875,0.1504 h 97.0918 c 28.82872,0 50.74804,-21.7199 50.74804,-48.8242 0,-27.1043 -21.91932,-48.8066 -50.74804,-48.8066 z"
+         id="path61" />
+      <path class="aw-flow aw-f9" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -629.39645,973.47168 -9.49219,5.67578 -203.46484,136.54884 203.43359,136.5644 9.49219,5.668 0.37695,-68.6699 c -38.04939,-2.7474 -67.8496,-33.4967 -67.8496,-71.2676 0,-37.786 29.81445,-68.5179 67.8789,-71.2578 z"
+         id="path29" />
+      <path class="aw-flow aw-f5" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -263.71676,960.66113 c -13.37563,0 -24.14649,10.47815 -24.14649,23.5 v 108.97657 h -111.92773 c -13.3681,0 -24.13867,10.486 -24.13867,23.5078 0,13.0219 10.77057,23.4981 24.13867,23.4981 h 136.07422 c 1.67179,0 3.30268,-0.1626 4.87695,-0.4747 1.57441,-0.3119 3.09209,-0.7723 4.53711,-1.3652 3.61183,-1.4826 6.77108,-3.7941 9.22656,-6.6933 v 0 c 2.45482,-2.8989 4.20787,-6.3845 5.00977,-10.2148 0.32044,-1.5328 0.48828,-3.1204 0.48828,-4.7481 v -0.01 -132.47657 c 0,-13.02185 -10.76305,-23.5 -24.13867,-23.5 z"
+         id="path60" />
+      <path class="aw-flow aw-f4" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -184.04293,916.54199 c -13.36056,0 -24.13086,10.48161 -24.13086,23.50196 0,13.02109 10.7703,23.5039 24.13086,23.5039 h 136.074216 c 13.375622,0 24.148437,-10.48281 24.148437,-23.5039 0,-13.02035 -10.772815,-23.50196 -24.148437,-23.50196 z"
+         id="path59" />
+      <path class="aw-flow aw-f2" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 37.652379,916.01465 c -13.375623,0 -24.130859,10.48281 -24.130859,23.50391 0,13.02034 10.755236,23.5039 24.130859,23.5039 H 149.58793 v 108.97074 c 0,13.0203 10.77086,23.5039 24.14648,23.5039 13.37563,0 24.13867,-10.4836 24.13867,-23.5039 V 939.51856 c 0,-3.80805 -0.91934,-7.39916 -2.55664,-10.57422 -0.65486,-1.26932 -1.4259,-2.47198 -2.29687,-3.59571 -0.43531,-0.56173 -0.89645,-1.10442 -1.38086,-1.625 -3.87864,-4.16715 -9.27842,-6.96434 -15.36328,-7.58007 -0.83692,-0.0847 -1.68818,-0.12891 -2.54883,-0.12891 z"
+         id="path58" />
+      <path class="aw-flow aw-f4" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -264.25778,744.82129 c -13.37563,0 -24.14062,10.48568 -24.14062,23.5 v 132.47656 c 0,13.02185 10.76499,23.50782 24.14062,23.50782 13.37562,0 24.13868,-10.48597 24.13868,-23.50782 V 768.32129 c 0,-13.01432 -10.76306,-23.5 -24.13868,-23.5 z"
+         id="path28" />
+      <path class="aw-flow aw-f3" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -189.60543,426.63184 c -2.73986,37.05732 -33.47188,66.08203 -71.25782,66.08203 -37.77089,0 -68.52018,-29.00746 -71.26757,-66.05274 l -68.66993,0.35352 5.66797,9.24805 136.56446,198.05664 136.54882,-198.05664 5.67579,-9.24805 z"
+         id="path57" />
+      <path class="aw-arrow aw-f2" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -261.00973,277.91895 c -27.37243,0.0688 -48.68945,21.41633 -48.68945,48.80078 v 94.53125 c 0,1.24121 -1.5e-4,2.41095 0.15039,3.51367 v 0.10547 0.11914 c 1.8893,25.46637 22.49741,45.05691 48.64648,45.07422 26.16414,0 46.73542,-19.60554 48.61719,-45.10352 v -0.58593 l 0.0762,-0.5879 v -2.52929 -94.5293 c 0,-27.43074 -21.37027,-48.80243 -48.80078,-48.80859 z"
+         id="path27" />
+      <path class="aw-flow aw-f0" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -43.669886,47.991213 c -13.021849,0 -23.507813,10.483563 -23.507813,23.503906 0,13.021097 10.485964,23.503906 23.507813,23.503906 H 88.806676 c 13.014324,0 23.500004,-10.482809 23.500004,-23.503906 0,-13.020343 -10.48568,-23.503906 -23.500004,-23.503906 z"
+         id="path56" />
+      <path class="aw-flow aw-f2" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -259.51754,47.465822 c -0.80485,0 -1.59928,0.04093 -2.38281,0.119141 -5.2022,0.520931 -9.89484,2.723794 -13.52735,6.060546 -0.51853,0.476388 -1.0165,0.977036 -1.49023,1.498047 -0.94781,1.042282 -1.80338,2.1695 -2.55274,3.371094 -2.24834,3.606673 -3.54492,7.873968 -3.54492,12.455078 V 203.44434 c 0,13.02034 10.4762,23.5039 23.49805,23.5039 13.02185,0 23.50781,-10.48356 23.50781,-23.5039 V 94.471681 h 108.97656 c 13.02185,0 23.5,-10.481609 23.5,-23.501953 0,-13.021096 -10.47815,-23.503906 -23.5,-23.503906 h -132.47656 z"
+         id="path55" />
+      <path class="aw-flow aw-f0" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m 125.55472,-154.58105 c -13.02185,0 -23.50781,10.48401 -23.50781,23.50586 V 1.4033219 c 0,13.0143221 10.48596,23.4980471 23.50781,23.4980471 13.02185,0 23.49805,-10.483725 23.49805,-23.4980471 V -131.07519 c 0,-13.02185 -10.4762,-23.50586 -23.49805,-23.50586 z"
+         id="path54" />
+      <path class="aw-flow aw-f1" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -6.3964487,-370.4209 c -13.0218493,0 -23.5058593,10.47815 -23.5058593,23.5 0,13.02185 10.48401,23.50782 23.5058593,23.50782 H 102.57425 v 108.97656 c 0,13.02185 10.48401,23.5 23.50586,23.5 13.02185,0 23.5,-10.47815 23.5,-23.5 v -132.47656 -0.008 c 0,-0.81386 -0.0412,-1.6181 -0.12109,-2.41015 -1.04178,-10.29353 -8.66921,-18.58436 -18.62891,-20.61328 -1.53273,-0.31194 -3.12226,-0.47657 -4.75,-0.47657 z"
+         id="path26" />
+      <path class="aw-arrow aw-f3" inkscape:label="workflow arrowhead"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -224.21481,-397.09863 c -1.24196,0 -2.37789,0.0752 -3.48437,0.15039 h -0.15039 -0.15039 c -25.47916,1.8893 -45.08037,22.49213 -45.08789,48.64648 0,26.14757 19.62296,46.73241 45.11718,48.61719 l 0.60157,0.0762 0.60351,0.0742 c -0.15054,0 0.67706,0.0762 2.51367,0.0762 h 94.54688 c 27.43621,0 48.806638,-21.36173 48.806638,-48.79492 0,-27.43395 -21.377958,-48.82226 -48.806638,-48.82226 z"
+         id="path53" />
+      <path class="aw-flow aw-f5" inkscape:label="workflow path"
+         style="fill:#1b2a4a;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -229.96481,-488.2041 -9.25195,5.66797 -198.05274,136.56445 198.08399,136.54883 9.25,5.67383 0.37695,-73.25977 c -37.05582,-2.73986 -66.08789,-33.47382 -66.08789,-71.25976 0,-37.77089 29.00835,-68.51824 66.05664,-71.26563 z"
+         id="path25" />
+    </g>
+    <g
+       id="g69"
+       transform="translate(3918.5629,-1931.8243)">
       <path
-         d="m 13965.461,1657.2014 c -0.05,3.9647 -0.03,7.6199 0.08,10.3594 0.06,1.5596 0.162,2.8308 0.28,3.627 v 0.012 h 14.255 c 0.829,0 1.452,-0.1672 1.969,-0.4356 0.517,-0.2683 0.942,-0.6471 1.311,-1.1562 0.738,-1.0183 1.2,-2.5919 1.304,-4.2969 0.172,-2.8166 0.28,-5.5185 0.325,-8.1094 z"
-         style="fill:#1B2A4A;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -2975.5875,2616.8441 v 105.2768 0.09 h 146.9587 v -105.3648 z"
+         style="fill:#1b2a4a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
          class="aw-cuff"
          inkscape:label="cuff"
-         id="path140" />
-      <path
-         d="m 13859.19,1657.2014 c 0.05,2.59 0.153,5.2916 0.324,8.1094 0.105,1.7045 0.567,3.2786 1.305,4.2969 0.369,0.5091 0.793,0.8879 1.31,1.1562 0.517,0.2684 1.141,0.4356 1.969,0.4356 h 14.26 v -0.012 c 0.118,-0.7951 0.217,-2.0675 0.279,-3.627 0.11,-2.7393 0.122,-6.3942 0.08,-10.3594 z"
-         style="fill:#1B2A4A;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-cuff"
-         inkscape:label="cuff"
-         id="path139" />
-      <path
-         d="m 13893.242,1596.1428 c -8.187,3.6337 -15.814,7.3725 -21.638,13.5743 -7.218,7.6885 -12.355,21.251 -12.438,44.1015 h 19.494 c -0.107,-5.7006 -0.302,-11.6873 -0.48,-16.3945 -0.197,-5.1826 -0.198,-5.1821 -0.371,-8.8106 l -0.08,-1.7714 h 9.092 l -0.01,1.705 c -0.126,14.5416 -0.125,14.5423 -0.16,26.9668 -0.01,6.7545 0,12.927 0.06,15.6856 h 35.387 35.385 c 0.07,-2.7567 0.08,-8.9301 0.06,-15.6856 -0.03,-12.4241 -0.03,-12.4237 -0.162,-26.9648 l -0.02,-1.707 h 9.095 l -0.08,1.7714 c -0.172,3.6285 -0.173,3.628 -0.369,8.8106 -0.179,4.7072 -0.375,10.6939 -0.482,16.3945 h 19.494 c -0.08,-22.8505 -5.22,-36.4148 -12.438,-44.1035 -5.821,-6.1993 -13.447,-9.9359 -21.631,-13.5683 -1.719,1.3676 -3.9,2.9013 -6.521,4.3437 -17.449,9.5986 -37.637,6.4115 -51.176,-4.3477 z"
-         style="fill:#C9A84C;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-suit"
-         inkscape:label="suit"
-         id="path138" />
-      <path
-         d="m 13935.067,1555.5413 c -2.433,2e-4 -4.368,1.936 -4.368,4.3691 0,2.4326 1.936,4.367 4.368,4.3672 2.433,2e-4 4.369,-1.9346 4.369,-4.3672 0,-2.433 -1.936,-4.3693 -4.369,-4.3691 z"
-         style="fill:#F5F0E8;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-eye"
-         inkscape:label="eye"
-         id="path137" />
-      <path
-         d="m 13909.098,1555.5413 c -2.433,-6e-4 -4.369,1.9354 -4.369,4.3691 0,2.4332 1.936,4.3678 4.369,4.3672 2.433,-2e-4 4.366,-1.9346 4.367,-4.3672 0,-2.4331 -1.934,-4.3689 -4.367,-4.3691 z"
-         style="fill:#F5F0E8;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-eye"
-         inkscape:label="eye"
-         id="path136" />
-      <path
-         d="m 13907.01,1543.3714 c -9.189,0 -16.537,7.3476 -16.537,16.5371 0,9.1893 7.348,16.5371 16.537,16.5371 h 30.152 c 9.189,0 16.539,-7.3484 16.539,-16.5371 0,-9.189 -7.35,-16.5371 -16.539,-16.5371 z m 2.088,8.7871 c 4.277,4e-4 7.751,3.4749 7.75,7.7519 0,4.2761 -3.473,7.7496 -7.75,7.75 -4.277,10e-4 -7.751,-3.4729 -7.752,-7.75 0,-4.278 3.474,-7.7529 7.752,-7.7519 z m 25.969,0 c 4.278,-3e-4 7.753,3.4741 7.752,7.7519 0,4.2769 -3.475,7.7503 -7.752,7.75 -4.276,-4e-4 -7.749,-3.4739 -7.75,-7.75 0,-4.277 3.473,-7.7515 7.75,-7.7519 z"
-         class="aw-visor"
-         inkscape:label="visor"
-         id="path135"
-         style="fill:#1B2A4A;fill-opacity:1;stroke:none" />
-      <path
-         d="m 13922.071,1516.9729 c -23.737,0 -42.916,19.1916 -42.92,42.9297 0,12.7905 5.689,24.8537 15.431,32.9785 0.777,0.6484 1.583,1.273 2.414,1.8711 13.547,9.7562 35.644,12.2655 52.588,-1.8691 9.741,-8.1246 15.434,-20.1889 15.43,-32.9805 0,-23.7451 -19.191,-42.9302 -42.936,-42.9297 z m -15.061,23.0156 h 30.152 c 11.026,0 19.922,8.8936 19.922,19.92 0,11.0261 -8.896,19.9199 -19.922,19.9199 h -30.152 c -11.026,0 -19.92,-8.8934 -19.92,-19.9199 0,-11.0266 8.894,-19.92 19.92,-19.92 z"
-         style="fill:#C9A84C;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-suit"
-         inkscape:label="suit"
-         id="path134" />
-      <path
-         d="m 13878.239,1671.7464 c -0.04,0.08 -0.05,0.1435 -0.04,0.166 v -0.01 c 0,-0.01 0,-0.023 0.01,-0.039 0,-0.018 0.01,-0.041 0.02,-0.064 0,-0.017 0,-0.037 0,-0.057 z"
-         style="fill:#1B2A4A;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-cuff"
-         inkscape:label="cuff"
-         id="path142" />
-      <path
-         d="m 13965.907,1671.7151 c 0,0.035 0.02,0.068 0.02,0.096 0,0.025 0.01,0.046 0.02,0.064 0,0.013 0,0.025 0,0.035 0,-0.025 0,-0.1016 -0.05,-0.1953 z"
-         style="fill:#1B2A4A;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-cuff"
-         inkscape:label="cuff"
-         id="path141" />
-      <path
-         d="m 14063.797,1516.0583 -26.312,-18.143 -1.229,-0.753 -0.05,9.123 c 4.922,0.365 8.776,4.45 8.776,9.468 0,5.02 -3.856,9.103 -8.779,9.467 l 0.05,9.733 1.229,-0.754 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f5"
-         inkscape:label="workflow path"
-         id="path151" />
-      <path
-         class="aw-flow aw-f1"
-         inkscape:label="workflow path"
-         id="path152"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13992.077,1515.9333 v 17.6 c 0,1.73 -1.393,3.122 -3.123,3.122 -1.729,0 -3.122,-1.392 -3.122,-3.122 v -17.6 c 0,-1.73 1.393,-3.123 3.122,-3.123 1.73,0 3.123,1.393 3.123,3.123 z" />
-      <path
-         class="aw-flow aw-f0"
-         inkscape:label="workflow path"
-         id="path153"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13992.147,1544.6083 v 17.6 c 0,1.729 -1.393,3.122 -3.123,3.122 -1.73,0 -3.122,-1.393 -3.122,-3.122 v -17.6 c 0,-1.73 1.393,-3.123 3.122,-3.123 1.73,0 3.123,1.393 3.123,3.123 z" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path154"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14006.554,1519.0553 h -17.6 c -1.729,0 -3.122,-1.393 -3.122,-3.123 0,-1.73 1.393,-3.122 3.122,-3.122 h 17.6 c 1.73,0 3.123,1.392 3.123,3.122 0,1.73 -1.393,3.123 -3.123,3.123 z" />
-      <path
-         d="m 14040.056,1646.2932 18.143,-26.3125 0.753,-1.2285 -9.123,-0.047 c -0.365,4.9216 -4.45,8.7753 -9.468,8.7753 -5.02,0 -9.103,-3.8561 -9.467,-8.7793 l -9.733,0.051 0.754,1.2285 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f3"
-         inkscape:label="workflow path"
-         id="path156" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path157"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14040.181,1574.5727 h -17.6 c -1.73,0 -3.122,-1.3927 -3.122,-3.1225 0,-1.7299 1.392,-3.1226 3.122,-3.1226 h 17.6 c 1.73,0 3.123,1.3927 3.123,3.1226 0,1.7298 -1.393,3.1225 -3.123,3.1225 z" />
-      <path
-         class="aw-flow aw-f0"
-         inkscape:label="workflow path"
-         id="path158"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14011.506,1574.6426 h -17.6 c -1.729,0 -3.122,-1.3927 -3.122,-3.1226 0,-1.7298 1.393,-3.1225 3.122,-3.1225 h 17.6 c 1.73,0 3.123,1.3927 3.123,3.1225 0,1.7299 -1.393,3.1226 -3.123,3.1226 z" />
-      <path
-         class="aw-flow aw-f3"
-         inkscape:label="workflow path"
-         id="path159"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14037.059,1589.05 v -17.5998 c 0,-1.7299 1.393,-3.1225 3.123,-3.1225 1.73,0 3.122,1.3926 3.122,3.1225 v 17.5998 c 0,1.7298 -1.392,3.1225 -3.122,3.1225 -1.73,0 -3.123,-1.3927 -3.123,-3.1225 z" />
-      <path
-         d="m 13728.2,1710.246 27.027,18.143 1.261,0.753 0.05,-9.123 c -5.055,-0.365 -9.014,-4.45 -9.014,-9.468 0,-5.02 3.961,-9.103 9.018,-9.467 l -0.05,-9.733 -1.261,0.754 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f9"
-         inkscape:label="workflow path"
-         id="path167" />
-      <path
-         class="aw-flow aw-f5"
-         inkscape:label="workflow path"
-         id="path168"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13801.866,1710.371 v -17.6 c 0,-1.73 1.431,-3.122 3.208,-3.122 1.777,0 3.207,1.392 3.207,3.122 v 17.6 c 0,1.73 -1.43,3.123 -3.207,3.123 -1.777,0 -3.208,-1.393 -3.208,-3.123 z" />
-      <path
-         class="aw-flow aw-f4"
-         inkscape:label="workflow path"
-         id="path169"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13801.795,1681.696 v -17.6 c 0,-1.729 1.43,-3.122 3.207,-3.122 1.777,0 3.207,1.393 3.207,3.122 v 17.6 c 0,1.73 -1.43,3.123 -3.207,3.123 -1.777,0 -3.207,-1.393 -3.207,-3.123 z" />
-      <path
-         class="aw-flow aw-f6"
-         inkscape:label="workflow path"
-         id="path170"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13786.996,1707.249 h 18.078 c 1.777,0 3.207,1.393 3.207,3.123 0,1.73 -1.43,3.122 -3.207,3.122 h -18.078 c -1.776,0 -3.207,-1.392 -3.207,-3.122 0,-1.73 1.431,-3.123 3.207,-3.123 z" />
-      <path
-         d="m 13863.061,1761.6832 18.636,-26.3125 0.773,-1.2285 -9.37,-0.047 c -0.375,4.9216 -4.571,8.7753 -9.725,8.7753 -5.156,0 -9.35,-3.8561 -9.724,-8.7793 l -9.997,0.051 0.774,1.2285 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f6"
-         inkscape:label="workflow path"
-         id="path172" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path173"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13863.19,1689.9627 h -18.078 c -1.777,0 -3.206,-1.3927 -3.206,-3.1225 0,-1.7299 1.429,-3.1226 3.206,-3.1226 h 18.078 c 1.777,0 3.208,1.3927 3.208,3.1226 0,1.7298 -1.431,3.1225 -3.208,3.1225 z" />
-      <path
-         class="aw-flow aw-f4"
-         inkscape:label="workflow path"
-         id="path174"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13833.737,1690.0326 h -18.078 c -1.775,0 -3.206,-1.3927 -3.206,-3.1226 0,-1.7298 1.431,-3.1225 3.206,-3.1225 h 18.078 c 1.777,0 3.208,1.3927 3.208,3.1225 0,1.7299 -1.431,3.1226 -3.208,3.1226 z" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path175"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13859.983,1704.44 v -17.5998 c 0,-1.7299 1.431,-3.1225 3.208,-3.1225 1.777,0 3.207,1.3926 3.207,3.1225 v 17.5998 c 0,1.7298 -1.43,3.1225 -3.207,3.1225 -1.777,0 -3.208,-1.3927 -3.208,-3.1225 z" />
-      <path
-         d="m 13782.017,1516.058 26.312,-18.143 1.229,-0.753 0.05,9.123 c -4.922,0.365 -8.776,4.45 -8.776,9.468 0,5.02 3.857,9.103 8.78,9.467 l -0.05,9.733 -1.229,-0.754 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f5"
-         inkscape:label="workflow path"
-         id="path177" />
-      <path
-         class="aw-flow aw-f1"
-         inkscape:label="workflow path"
-         id="path178"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13853.737,1515.933 v 17.6 c 0,1.73 1.393,3.122 3.123,3.122 1.73,0 3.122,-1.392 3.122,-3.122 v -17.6 c 0,-1.73 -1.392,-3.123 -3.122,-3.123 -1.73,0 -3.123,1.393 -3.123,3.123 z" />
-      <path
-         class="aw-flow aw-f0"
-         inkscape:label="workflow path"
-         id="path179"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13853.667,1544.608 v 17.6 c 0,1.729 1.393,3.122 3.123,3.122 1.73,0 3.122,-1.393 3.122,-3.122 v -17.6 c 0,-1.73 -1.392,-3.123 -3.122,-3.123 -1.73,0 -3.123,1.393 -3.123,3.123 z" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path180"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13839.26,1519.055 h 17.6 c 1.73,0 3.122,-1.393 3.122,-3.123 0,-1.73 -1.392,-3.122 -3.122,-3.122 h -17.6 c -1.73,0 -3.123,1.392 -3.123,3.122 0,1.73 1.393,3.123 3.123,3.123 z" />
-      <path
-         d="m 13805.758,1646.2932 -18.143,-26.3125 -0.753,-1.2285 9.123,-0.047 c 0.365,4.9216 4.45,8.7753 9.468,8.7753 5.02,0 9.103,-3.8561 9.467,-8.7793 l 9.733,0.051 -0.754,1.2285 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f3"
-         inkscape:label="workflow path"
-         id="path182" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path183"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13805.633,1574.5727 h 17.6 c 1.73,0 3.122,-1.3927 3.122,-3.1225 0,-1.7299 -1.392,-3.1226 -3.122,-3.1226 h -17.6 c -1.73,0 -3.123,1.3927 -3.123,3.1226 0,1.7298 1.393,3.1225 3.123,3.1225 z" />
-      <path
-         class="aw-flow aw-f0"
-         inkscape:label="workflow path"
-         id="path184"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13834.308,1574.6426 h 17.6 c 1.729,0 3.122,-1.3927 3.122,-3.1226 0,-1.7298 -1.393,-3.1225 -3.122,-3.1225 h -17.6 c -1.73,0 -3.123,1.3927 -3.123,3.1225 0,1.7299 1.393,3.1226 3.123,3.1226 z" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path185"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13808.755,1589.05 v -17.5998 c 0,-1.7299 -1.393,-3.1225 -3.123,-3.1225 -1.73,0 -3.122,1.3926 -3.122,3.1225 v 17.5998 c 0,1.7298 1.392,3.1225 3.122,3.1225 1.73,0 3.123,-1.3927 3.123,-3.1225 z" />
-      <path
-         d="m 14116,1710.246 -27.027,18.143 -1.261,0.753 -0.05,-9.123 c 5.055,-0.365 9.014,-4.45 9.014,-9.468 0,-5.02 -3.961,-9.103 -9.018,-9.467 l 0.05,-9.733 1.261,0.754 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f9"
-         inkscape:label="workflow path"
-         id="path187" />
-      <path
-         class="aw-flow aw-f5"
-         inkscape:label="workflow path"
-         id="path188"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14042.334,1710.371 v -17.6 c 0,-1.73 -1.431,-3.122 -3.208,-3.122 -1.777,0 -3.207,1.392 -3.207,3.122 v 17.6 c 0,1.73 1.43,3.123 3.207,3.123 1.777,0 3.208,-1.393 3.208,-3.123 z" />
-      <path
-         class="aw-flow aw-f4"
-         inkscape:label="workflow path"
-         id="path189"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14042.405,1681.696 v -17.6 c 0,-1.729 -1.43,-3.122 -3.207,-3.122 -1.777,0 -3.207,1.393 -3.207,3.122 v 17.6 c 0,1.73 1.43,3.123 3.207,3.123 1.777,0 3.207,-1.393 3.207,-3.123 z" />
-      <path
-         class="aw-flow aw-f6"
-         inkscape:label="workflow path"
-         id="path190"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14057.204,1707.249 h -18.078 c -1.777,0 -3.207,1.393 -3.207,3.123 0,1.73 1.43,3.122 3.207,3.122 h 18.078 c 1.776,0 3.207,-1.392 3.207,-3.122 0,-1.73 -1.431,-3.123 -3.207,-3.123 z" />
+         id="path140"
+         sodipodi:nodetypes="cccccc" />
+      <path class="aw-suit" inkscape:label="suit"
+         id="path31-2"
+         style="fill:#c9a84c;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         d="m -3518.0176,2157.2812 c -61.6016,27.3413 -119.0031,55.4664 -162.8183,102.129 -54.3304,57.8735 -92.7631,159.9751 -93.3653,331.9726 h 146.959 l -0.4148,-100.9329 a 16.374801,16.374801 134.88226 0 1 16.3746,-16.4421 h 37.6735 a 16.442238,16.442238 45 0 1 16.4422,16.4422 v 231.7609 h 511.0208 V 2490.45 a 16.442238,16.442238 135 0 1 16.4422,-16.4422 h 38.156 a 16.374801,16.374801 45.117739 0 1 16.3746,16.4421 l -0.4148,100.9329 h 146.959 c -0.6022,-171.9975 -39.0348,-274.0991 -93.3652,-331.9726 -43.8152,-46.6626 -101.2168,-74.7877 -162.8184,-102.129 -12.9391,10.294 -29.3555,21.8384 -49.084,32.6954 -53.7922,29.5908 -111.0424,43.0371 -166.8965,43.0371 -0.2071,8e-4 -0.4158,0 -0.623,0 -0.2072,-4e-4 -0.4139,0 -0.6211,0 -55.8541,0 -113.1043,-13.4463 -166.8965,-43.0371 -19.7285,-10.857 -36.1449,-22.4014 -49.084,-32.6954 z"
+         sodipodi:nodetypes="cccccccccccccccccccccc" />
+      <path class="aw-suit aw-head" inkscape:label="head"
+         d="m -3302.1869,1561.4054 c -178.6703,0 -323.0324,144.4562 -323.0625,323.1348 0,96.2751 42.8216,187.0764 116.1504,248.2324 5.8485,4.8806 11.9149,9.5801 18.1699,14.0821 101.9694,73.4357 268.2951,92.3239 395.834,-14.0684 73.3213,-61.1545 116.1727,-151.9627 116.1426,-248.2461 0,-178.7313 -144.4511,-323.1385 -323.1817,-323.1348 z"
+         style="fill:#c9a84c;fill-rule:evenodd;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         id="path22" />
+      <path class="aw-rim" inkscape:label="visor rim"
+         d="m -3415.5863,1721.3123 c -82.9936,0 -149.9395,66.9413 -149.9395,149.9394 0,82.9974 66.9459,149.9375 149.9395,149.9375 h 226.9551 c 82.9936,0 149.955,-66.9431 149.955,-149.9375 0,-82.9966 -66.9614,-149.9394 -149.955,-149.9394 z"
+         style="fill:#ffffff;fill-opacity:1;stroke-width:7.52708"
+         id="path23" />
       <g
-         id="g268">
-        <path
-           d="m 14022.932,1509.2656 c -3.644,0 -6.485,2.8417 -6.485,6.4864 0,3.6446 2.84,6.4843 6.485,6.4843 h 12.558 c 0.231,0 0.337,-0.01 0.336,-0.01 l 0.08,-0.01 0.08,-0.01 c 3.386,-0.2504 5.99,-2.9847 5.993,-6.4609 0,-3.4755 -2.603,-6.2139 -5.987,-6.4649 h -0.01 -0.01 c -0.147,-0.012 -0.304,-0.02 -0.469,-0.02 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f4"
-         inkscape:label="workflow arrowhead"
-         id="path150" />
-        <path
-           d="m 14040.363,1598.9434 c -3.644,0 -6.484,2.8395 -6.484,6.4843 v 12.5586 c 0,0.2468 0,0.356 0,0.336 l 0.01,0.078 v 0.078 c 0.251,3.3867 2.986,5.9906 6.463,5.9922 v 0 c 3.474,0 6.21,-2.6038 6.461,-5.9883 v -0.016 -0.014 c 0.01,-0.1628 0.02,-0.3181 0.02,-0.4668 v -12.5586 c 0,-3.644 -2.842,-6.4843 -6.487,-6.4843 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f3"
-         inkscape:label="workflow arrowhead"
-         id="path155" />
-        <path
-           d="m 13757.275,1704.0684 c -0.237,0 -0.356,0.01 -0.363,0.01 l -0.08,0.01 -0.08,0.01 c -3.561,0.2563 -6.223,3.0257 -6.225,6.4609 v 0 c 0,3.4315 2.662,6.2042 6.219,6.461 h 0.01 0.02 c 0.155,0.013 0.32,0.02 0.494,0.02 h 12.899 c 3.83,0 6.742,-2.8855 6.742,-6.4864 0,-3.6009 -2.912,-6.4843 -6.742,-6.4843 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f8"
-         inkscape:label="workflow arrowhead"
-         id="path166" />
-        <path
-           d="m 13863.377,1714.334 c -3.831,0 -6.742,2.8833 -6.742,6.4844 v 12.5586 c 0,0.243 0,0.3519 0,0.3359 v 0.074 0.076 c 0.254,3.3457 3.067,5.9966 6.721,5.998 v 0 c 3.651,0 6.464,-2.6506 6.719,-5.9941 v -0.012 -0.012 c 0.01,-0.1629 0.02,-0.3181 0.02,-0.4668 v -12.5586 c 0,-3.6003 -2.914,-6.4844 -6.744,-6.4844 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f4"
-         inkscape:label="workflow arrowhead"
-         id="path171" />
-        <path
-           d="m 13810.322,1509.2656 c -0.165,0 -0.316,0.01 -0.463,0.02 h -0.02 -0.02 c -3.385,0.251 -5.989,2.9882 -5.99,6.4629 v 0 c 0,3.4738 2.607,6.2086 5.994,6.459 l 0.08,0.01 0.08,0.01 c -0.02,0 0.09,0.01 0.334,0.01 h 12.561 c 3.645,0 6.484,-2.8378 6.484,-6.4824 0,-3.6447 -2.84,-6.4864 -6.484,-6.4864 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f3"
-         inkscape:label="workflow arrowhead"
-         id="path176" />
-        <path
-           d="m 13805.451,1598.9434 c -3.645,0 -6.486,2.8403 -6.486,6.4843 v 12.5586 c 0,0.1649 0,0.3203 0.02,0.4668 v 0.014 0.016 c 0.251,3.3833 2.989,5.986 6.463,5.9883 v 0 c 3.476,0 6.209,-2.6047 6.459,-5.9922 v -0.078 l 0.01,-0.078 c 0,0 0,-0.1055 0,-0.336 v -12.5586 c 0,-3.6448 -2.84,-6.4843 -6.485,-6.4843 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f2"
-         inkscape:label="workflow arrowhead"
-         id="path181" />
-        <path
-           d="m 14074.025,1704.0684 c -3.83,0 -6.742,2.8834 -6.742,6.4843 0,3.6009 2.913,6.4864 6.742,6.4864 h 12.901 c 0.174,0 0.336,-0.01 0.492,-0.02 h 0.02 0.01 c 3.557,-0.2568 6.219,-3.0302 6.221,-6.4629 0,-3.434 -2.665,-6.2065 -6.227,-6.4629 l -0.08,-0.01 -0.08,-0.01 c 0,0 -0.123,-0.01 -0.361,-0.01 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f8"
-         inkscape:label="workflow arrowhead"
-         id="path186" />
-        <path
-           d="m 13980.824,1714.334 c -3.83,0 -6.744,2.8841 -6.744,6.4844 v 12.5586 c 0,0.1649 0,0.3202 0.02,0.4668 v 0.012 0.012 c 0.254,3.343 3.07,5.9929 6.722,5.9941 3.654,-5e-4 6.467,-2.6516 6.721,-5.998 v -0.076 l 0.01,-0.074 c 0,0.016 0,-0.093 0,-0.3359 v -12.5586 c 0,-3.6011 -2.911,-6.4844 -6.742,-6.4844 z"
-           style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-           class="aw-arrow aw-f4"
-         inkscape:label="workflow arrowhead"
-         id="path191" />
+         id="g23"
+         transform="translate(-3919.1498,2705.6413)">
+        <path class="aw-visor" inkscape:label="visor"
+           d="m 503.56449,-958.86614 c -69.16634,0 -124.47656,55.30646 -124.47656,124.47656 0,69.1686 55.31022,124.47461 124.47656,124.47461 h 226.95508 c 69.16634,0 124.49023,-55.31052 124.49023,-124.47461 0,-69.16634 -55.32389,-124.47656 -124.49023,-124.47656 z"
+           style="fill:#1b2a4a;stroke-width:7.52708"
+           id="path4-6" />
+        <path class="aw-eye" inkscape:label="eye"
+           id="path3-1"
+           style="fill:#ffffff;fill-opacity:1;stroke-width:7.52708"
+           d="m 519.28129,-892.72552 c -32.20085,-0.008 -58.35157,26.14876 -58.35157,58.34961 0.008,32.19408 26.15825,58.34149 58.35157,58.33399 32.19332,-0.003 58.33398,-26.14744 58.33398,-58.33399 0.008,-32.19332 -26.14066,-58.34661 -58.33398,-58.34961 z m 195.4707,0 c -32.19332,0.003 -58.33594,26.15629 -58.33594,58.34961 0.008,32.18655 26.15015,58.33099 58.33594,58.33399 32.19333,0.002 58.34961,-26.14142 58.34961,-58.33399 0.008,-32.19934 -26.14876,-58.35191 -58.34961,-58.34961 z" />
       </g>
       <path
-         d="m 13981.138,1761.6832 -18.635,-26.3125 -0.773,-1.2285 9.37,-0.047 c 0.375,4.9216 4.571,8.7753 9.725,8.7753 5.156,0 9.35,-3.8561 9.724,-8.7793 l 9.997,0.051 -0.774,1.2285 z"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         class="aw-flow aw-f6"
-         inkscape:label="workflow path"
-         id="path192" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path193"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13981.01,1689.9627 h 18.078 c 1.776,0 3.206,-1.3927 3.206,-3.1225 0,-1.7299 -1.43,-3.1226 -3.206,-3.1226 h -18.078 c -1.777,0 -3.208,1.3927 -3.208,3.1226 0,1.7298 1.431,3.1225 3.208,3.1225 z" />
-      <path
-         class="aw-flow aw-f4"
-         inkscape:label="workflow path"
-         id="path194"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 14010.463,1690.0326 h 18.077 c 1.776,0 3.207,-1.3927 3.207,-3.1226 0,-1.7298 -1.431,-3.1225 -3.207,-3.1225 h -18.077 c -1.777,0 -3.208,1.3927 -3.208,3.1225 0,1.7299 1.431,3.1226 3.208,3.1226 z" />
-      <path
-         class="aw-flow aw-f2"
-         inkscape:label="workflow path"
-         id="path195"
-         style="fill:#2A3D5F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
-         d="m 13984.217,1704.44 v -17.5998 c 0,-1.7299 -1.431,-3.1225 -3.208,-3.1225 -1.777,0 -3.207,1.3926 -3.207,3.1225 v 17.5998 c 0,1.7298 1.43,3.1225 3.207,3.1225 1.777,0 3.208,-1.3927 3.208,-3.1225 z" />
+         d="m -3627.2435,2616.8441 v 105.2768 0.09 h -146.9587 v -105.3648 z"
+         style="fill:#1b2a4a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;paint-order:markers fill stroke"
+         class="aw-cuff"
+         inkscape:label="cuff"
+         id="path32-1"
+         sodipodi:nodetypes="cccccc" />
     </g>
   </g>
   <metadata
