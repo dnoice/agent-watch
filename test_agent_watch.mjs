@@ -6,14 +6,16 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.19.1
- *     - Date: 12/12/2026
- *     - Update: Saturday, December 12, 2026
+ *     - Version: 1.19.2
+ *     - Date: 12/13/2026
+ *     - Update: Sunday, December 13, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub, whose one-hue checks sit beside
+ *       these; the client-code check's sample paths name no real machine.
  *     - 1.19.1 (12/12/2026) — logo-sync's samples carry the head (aw-head) and the favicon keeps
  *       the head alone; each tab icon's address carries its file's stamp.
  *     - 1.19.0 (12/12/2026) — Compare's test cases: regression, recovery and other
@@ -21,10 +23,14 @@
  *       one run lacks is not a different result; runs with no case in common. A session
  *       restarted mid-turn; an agent's last test run, and whether a run's work was
  *       checked; agents quiet for over an hour out of Live.
- *     - 1.18.6 (12/11/2026) — The logo's rim counts as figure and must be coloured, and
+ *     - 1.18.7 (12/11/2026) — The logo's rim counts as figure and must be coloured, and
  *       logo-sync keeps a figure split across groups; a chart's Table choice is kept by
  *       its key; fitLabel keeps a path's end and a name's start and end. The Done lane's
  *       boundary is measured from just before the request, so a busy machine cannot fail it.
+ *     - 1.18.6 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Checks
+ *       that no card or row whose edge wears a state colour is framed in
+ *       gold when hovered or chosen, that the chosen ring or bar takes the
+ *       edge's colour, and that VERSION is package.json's version.
  *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Fixtures
  *       and examples take invented machine, path, workflow and project names,
  *       and the usage.json standby an invented plan; each check tests what it
@@ -1063,6 +1069,9 @@ check('hostName reads a Host header\'s name without its port, and refuses what i
 
 const cli = (...a) => spawnSync(process.execPath, [path.join(HERE, 'agent-watch.mjs'), ...a], { encoding: 'utf8', env: { ...process.env, AGENT_WATCH_STATE: path.join(TMP, 'state') } });
 check('--version prints the version', cli('--version').stdout.trim() === VERSION);
+// 1.18.5 raised package.json and the headers but left VERSION at 1.18.4, so --version and
+// /api/health said 1.18.4: the code's version and the package's are one number.
+check('the code\'s VERSION is package.json\'s version', VERSION === JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')).version, `${VERSION} in agent-watch.mjs`);
 const help = cli('--help');
 check('--help lists the commands and options', help.status === 0 && /serve/.test(help.stdout) && /--project/.test(help.stdout));
 check('an unknown option exits 2 and says so', cli('serve', '--nope').status === 2 && /Unknown option/.test(cli('serve', '--nope').stderr));
@@ -1150,6 +1159,24 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const chosen = sheets.flatMap(([f, src]) => [...src.matchAll(/([^{}]*(?::checked|\[aria-pressed="true"\]|\[aria-current="true"\]|\.is-current|\.is-now)[^{}]*)\{([^}]*)\}/g)]
     .filter((m) => /background:\s*var\(--bg-(tag|alt)\)/.test(m[2]) && /(^|;)\s*color:\s*var\(--(ok|bad|warn|info|brand)\)/.test(m[2])).map((m) => `${f}: ${m[1].trim()}`));
   check('a chosen or pressed item on a raised tile has its words in a text colour, its state colour on the ring or icon', chosen.length === 0, chosen.join(' | '));
+  // One hue to a card: a card or row whose left edge wears a state colour is never framed in a
+  // second hue when hovered or chosen. A gold ring round a green-edged session card read as a clash;
+  // the chosen ring or bar is drawn in the edge's own colour (--tone) and a hover lifts it in grey.
+  const rules = sheets.flatMap(([f, src]) => [...src.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ f, sel: m[1].trim(), body: m[2] })));
+  const partsOf = (sel) => sel.split(/,(?![^(]*\))/).map((s) => (/\.([\w-]+)/.exec(s) || [])[1]).filter(Boolean);
+  const edged = new Set(rules.filter((r) => (/::before/.test(r.sel) && /background:\s*var\(--(ok|bad|warn|info|tone)\)/.test(r.body)) || /border-left-color:\s*var\(--(ok|bad|warn|info|tone)\)/.test(r.body) || /inset 3px 0 0 var\(--(ok|bad|warn|info|tone)\)/.test(r.body)).flatMap((r) => partsOf(r.sel)));
+  const framed = rules.filter((r) => /:hover|\[aria-pressed="true"\]|\[aria-current="true"\]|\.is-current|:checked/.test(r.sel)
+    && /(border(-color)?|box-shadow)\s*:[^;]*var\(--brand\)/.test(r.body.replace(/var\(--tone, var\(--brand\)\)/g, 'var(--tone)'))
+    && partsOf(r.sel).some((c) => edged.has(c)));
+  check('a card or row with a state colour on its edge is never framed in gold when hovered or chosen (one hue to a card)',
+    ['sess-card', 'lcard', 'dcard', 'rv-row', 'rv-item', 'is-collision', 'is-older'].every((c) => edged.has(c)) && framed.length === 0,
+    framed.map((r) => `${r.f}: ${r.sel}`).join(' | ') || `edged: ${[...edged].join(', ')}`);
+  const bodyOf = (f, sel) => rules.filter((r) => r.f === f && r.sel === sel).map((r) => r.body).join(';');
+  check('a chosen session card, live card, review option and table row take their edge\'s colour, gold only where the edge is grey',
+    /border-color: var\(--tone\)/.test(bodyOf('app.css', '.sess-card[aria-pressed="true"]')) && /--tone: var\(--brand\)/.test(bodyOf('app.css', '.sess-card'))
+    && /border-color: var\(--tone\)/.test(bodyOf('app.css', '.lcard.is-current'))
+    && /border-color: var\(--tone, var\(--brand\)\)/.test(bodyOf('reviews.css', '.rv-opt:has(input:checked)')) && /--tone: var\(--ok\)/.test(bodyOf('reviews.css', '.rv-item.is-answered'))
+    && /inset 3px 0 0 var\(--tone\)/.test(bodyOf('app.css', 'tbody tr[aria-current="true"] > :first-child')) && /--tone: var\(--brand\)/.test(bodyOf('app.css', 'tbody tr')));
   const appSrc = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
   const loose = fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith('.js') && x !== 'core.js').flatMap((f) => (fs.readFileSync(path.join(HERE, 'web', f), 'utf8').match(/replaceChildren\((?!\)|\.\.\.|el\(|icon\()[^\n]{0,40}/g) || []).map((m) => `${f}: ${m}`));
   check('no element is filled with what may be null (it would print "null"); fill() leaves it out', loose.length === 0 && !!appSrc, loose.join(' | '));

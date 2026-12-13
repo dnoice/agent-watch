@@ -4,17 +4,21 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.19.0
-    - Date: 12/12/2026
-    - Update: Saturday, December 12, 2026
+    - Version: 1.19.1
+    - Date: 12/13/2026
+    - Update: Sunday, December 13, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.1 (12/13/2026) — Merged with 1.18.6 from GitHub; the two HTML blocks are marked
+      for markdownlint.
     - 1.19.0 (12/12/2026) — The views as 1.19.0 has them: the checked badge, Compare's kinds of
       test case, agents quiet for over an hour out of Live, Replay, no recovery seen, a
       provisional Handoff count and Files opening on its first file.
+    - 1.18.6 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — One hue to a card: the
+      colour paragraph's chosen ring in the colour of a card's state edge; Testing's new checks.
     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — No name of one machine in a
       public repository: the npm line drops the tool collection's launcher, the standby default and
       the usage.json example are neutral ones, the header's logo is no longer credited by name, and
@@ -300,7 +304,9 @@ Colour in both themes is kept to lines, rings, rules, icons and words: a state (
 waiting) outlines its pill, rules the edge of its card or colours its text, and is never laid
 down as a translucent fill, which reads as mud over Sentinel's navy and falls short of the
 contrast text needs on either theme. What is selected or current is raised on the theme's own
-surface with a gold rule or ring. Text that does not fit is cut with an ellipsis inside its box:
+surface with a gold rule or ring; on a card or row whose edge already wears a state colour, the
+ring or bar is drawn in that colour instead, so a card carries one hue, and a hover lifts its
+frame in grey. Text that does not fit is cut with an ellipsis inside its box:
 on a session card the project and the session's name give way before the state word does.
 
 - **The header**, in the same column as the cards below it, so its edges line up with theirs:
@@ -931,13 +937,15 @@ index with its copies, kinds, sums, resume and rebuild, client codes, worktrees 
 projects, tokens per 1 %, earlier weeks, stale readings after a reset, a spent week, the
 five-hour window, the notices, `/api/usage`, the page's model, the charts' geometry and the
 grid), the stylesheets (no state colour laid down as a tinted fill, no chosen or pressed item
-with its words in a state colour on a raised tile, and a session card's project and name giving
-way before its state word), the Timeline's axis labels (within the track from a phone's width
-up, zoomed to seconds and across midnight), project names from drive-letter, UNC and POSIX
-paths, the screenshot script (its environment, an occupied port, a browser that will not start;
-that last one skipped where Playwright is not installed), the server's guards and the command
-line. Its fixtures' Windows paths read the same on any platform, so the suite also runs to the
-end off Windows. It prints one line per check and ends with `<n> passed, <m> failed`.
+with its words in a state colour on a raised tile, a session card's project and name giving
+way before its state word, and no gold frame round a card or row whose edge wears a state
+colour), the Timeline's axis labels (within the track from a phone's width up, zoomed to
+seconds and across midnight), project names from drive-letter, UNC and POSIX paths, the
+screenshot script (its environment, an occupied port, a browser that will not start; that last
+one skipped where Playwright is not installed), the server's guards and the command line (its
+version is package.json's). Its fixtures' Windows paths read the same on any platform, so the
+suite also runs to the end off Windows. It prints one line per check and ends with
+`<n> passed, <m> failed`.
 
 ## License
 

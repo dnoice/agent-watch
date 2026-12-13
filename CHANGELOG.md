@@ -4,18 +4,23 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.19.1
-    - Date: 12/12/2026
-    - Update: Saturday, December 12, 2026
+    - Version: 1.19.2
+    - Date: 12/13/2026
+    - Update: Sunday, December 13, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub; the release of 12/11 is
+      renumbered 1.18.7.
     - 1.19.1 (12/12/2026) — 1.19.0 takes the logo's hands and the head-only tab icon.
     - 1.19.0 (12/12/2026) — Added 1.19.0, the interface audit's first round.
-    - 1.18.6 (12/11/2026) — Added 1.18.6: the redrawn logo, the five-hour card's absence, the
+    - 1.18.7 (12/11/2026) — Added 1.18.7: the redrawn logo, the five-hour card's absence, the
       kept Table choice and the responsive pass.
+    - 1.18.6 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.6, one hue to a card;
+      app.css's 1.17.2 and 1.17.1 and reviews.css's 1.0.0 header entries rolled into the
+      closing section, reviews.css's under a heading of its own.
     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.5. The entries below
       name no person and no machine, folder, project or launcher of one machine.
     - 1.18.4 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Added 1.18.4, the review's fixes
@@ -162,7 +167,7 @@ ended, and the places where the page said more than it knew.
   1.2.0 makes it from the master's shape classed `aw-head`, and `favicon.ico` and the PNGs at
   16, 24, 32, 48, 192 and 256 were rendered again from `web/favicon.svg` 1.3.0.
 
-## 1.18.6 (12/11/2026)
+## 1.18.7 (12/11/2026)
 
 The redrawn logo, no empty five-hour card, charts that stay tables, and a responsive pass.
 The master,
@@ -182,7 +187,7 @@ light ring between the head and the visor.
 - **No five-hour card without a figure.** Some plans' status lines send no five-hour figure;
   where no reading has carried one, the Usage view leaves the card out instead of saying so,
   and the allotment's gauge takes its place at one, two and four columns (`web/usage.js`
-  1.2.0, `web/app.css` 1.17.6). A past week with no five-hour reading shows no card either.
+  1.2.0, `web/app.css` 1.17.7). A past week with no five-hour reading shows no card either.
   The card returns with the first figure.
 - **A chart stays a table.** A chart switched to its table went back to the chart whenever its
   card was built again, as when Hour by day changed from This week to Last 4 weeks. The choice
@@ -204,6 +209,33 @@ light ring between the head and the visor.
   is kept as drawn; a chart's Table choice is kept by its key; `fitLabel` cuts a label as
   described. The Done lane's boundary is measured from just before the request, where it was
   measured from the suite's start and failed when the machine was busy. 599 checks, all passing.
+
+## 1.18.6 (12/10/2026)
+
+[dendogg + Anthropic - Claude Opus 5.5] — One hue to a card: a gold ring round a session card
+whose left edge is green read as a clash, so a card or row whose edge wears a state colour is
+never framed in a second hue.
+
+- **The rule.** Such a card sets its edge colour as `--tone`. Chosen, it is ringed in `--tone`;
+  gold only where the edge is grey, which no colour can clash with. Hovered, its frame lifts to
+  `--fg-subtle`, a grey, instead of gold. Written once beside the colour tokens in `app.css`.
+- **Where it applies.** The Sessions view's cards (a working card's ring is green, a waiting
+  one's gold); the Now board's live cards (green, or orange once quiet) and done cards (a failed
+  one keeps its red frame under the pointer, with a shadow); the Reviews list's rows, whose
+  progress bar takes the edge's colour too (green once handed off); and a review item's chosen
+  option, ringed and its radio dot coloured in the item's edge colour, green once answered.
+- **A chosen row kept its colour hidden.** A chosen row's gold bar is drawn on its first cell,
+  over the row's own bar, so a chosen file two sessions touched, or a chosen older run, showed
+  gold and lost its orange, red or blue. The chosen bar now takes the row's own colour, and
+  gold where the row has none.
+- **The version.** 1.18.5 raised `package.json` and the headers but left `VERSION` in
+  `agent-watch.mjs` at 1.18.4, so `--version` and `/api/health` said 1.18.4. All read 1.18.6.
+- **Checks.** Three new ones: no gold hover or chosen frame on any card or row whose edge wears a
+  state colour, found by reading both stylesheets (the six such rules in 1.18.5 fail it); the
+  chosen session card, live card, review option and table row drawn in `--tone`; and `VERSION`
+  equal to `package.json`'s version. Suite: 599 checks, all passing.
+- **Screenshots.** All nine retaken, so the chosen cards in the Now, Sessions and Review shots
+  show the rule and every frame reads 1.18.6.
 
 ## 1.18.5 (12/10/2026)
 
@@ -1503,6 +1535,16 @@ the two before it. The entries that rolled out of them are kept here as they wer
 
 ### web/app.css
 
+- 1.17.2 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — A
+  state colour outlines, rules or colours text and is never a tinted
+  fill (the *-muted tokens are gone); a session card's
+  project and name give way before its state word; Elsewhere's list and
+  Compare's row headers stay in their cards; end ticks sit inside the axis.
+- 1.17.1 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+  Usage grid puts the breakdowns ahead of the charts, four across in
+  one row from 1800 px; the banner as running text; the shown week
+  marked by the house row bar; the weeks table's scroll shadows; the
+  gauge's dashed key; a halo behind the reference and now labels.
 - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
   Usage tab: its grid of named areas at four widths (and a 3200 px
   column from 3000 px for this view only), the gauge, pace tiles,
@@ -1689,3 +1731,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 - 1.0.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
   version, for the Insights view and the Timeline's axis: SVG charts
   with no library, drawn to the house chart rules.
+
+### web/reviews.css
+
+- 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
+  version: the Reviews view, the masthead's pill, the tab's count and a
+  session card's mark.

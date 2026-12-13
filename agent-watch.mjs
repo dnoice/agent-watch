@@ -7,17 +7,18 @@
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
  *     - Version: 1.19.0
- *     - Date: 12/12/2026
- *     - Update: Saturday, December 12, 2026
+ *     - Date: 12/13/2026
+ *     - Update: Sunday, December 13, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
- *     - 1.19.0 (12/12/2026) — Version 1.19.0, the interface audit's first round;
- *       no new command.
- *     - 1.18.6 (12/11/2026) — Version 1.18.6: the redrawn logo, with its rim; VERSION
- *       matches the release again (it read 1.18.4 through 1.18.5).
+ *     - 1.19.0 (12/13/2026) — Version 1.19.0: the interface audit's first round and the
+ *       redrawn logo with its rim, merged with 1.18.6 from GitHub; no new command.
+ *     - 1.18.6 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
+ *       1.18.6: one hue to a card in the page's styles; VERSION, which
+ *       1.18.5 left at 1.18.4, is raised with the package again.
  *     - 1.18.5 (12/10/2026) [dendogg + Anthropic - Claude Opus 5.5] — Version
  *       1.18.5: the usage lines drop the tool collection's launcher.
  *     - 1.18.4 (12/11/2026) — Version
