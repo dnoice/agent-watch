@@ -5,14 +5,16 @@
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.18.0
- *     - Date: 12/12/2026
- *     - Update: Saturday, December 12, 2026
+ *     - Version: 1.18.1
+ *     - Date: 12/14/2026
+ *     - Update: Monday, December 14, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.1 (12/14/2026) — The masthead is marked while its machine group has wrapped to a row of
+ *       its own, so the styles can spread that row across the page.
  *     - 1.18.0 (12/12/2026) — Beside the run's status, whether its work was
  *       checked: its last test run passed, failed, said neither, or none ran.
  *     - 1.17.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
@@ -685,6 +687,26 @@ function mastheadHeight() {
 mastheadHeight();
 window.addEventListener('resize', mastheadHeight);
 document.fonts?.ready.then(mastheadHeight);
+
+/**
+ * Marks the masthead while the machine's group has wrapped to a row of its own, so the styles
+ * can spread that row across the page's width instead of leaving it in the right-hand corner.
+ * The mark changes only how the row's parts are spaced, never whether the group wraps, so it
+ * cannot feed back on itself. A ResizeObserver sees the row change height when a pill appears
+ * or the window narrows.
+ */
+function markMastheadWrap() {
+  const row = document.querySelector('.top-inner');
+  const brand = row?.querySelector('.brand');
+  const group = row?.querySelector('.top-right');
+  if (!brand || !group) return;
+  const b = brand.getBoundingClientRect();
+  row.classList.toggle('is-wrapped', group.getBoundingClientRect().top > b.top + b.height / 2);
+  mastheadHeight();
+}
+markMastheadWrap();
+if (window.ResizeObserver) new ResizeObserver(markMastheadWrap).observe(document.querySelector('.top-inner'));
+document.fonts?.ready.then(markMastheadWrap);
 
 readHash();
 showView();

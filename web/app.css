@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.19.4
+    - Version: 1.19.5
     - Date: 12/14/2026
     - Update: Monday, December 14, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.5 (12/14/2026) — An empty pill's holder takes no gap, and a machine group on a row of
+      its own spreads its meters across that row in equal columns.
     - 1.19.4 (12/14/2026) — The masthead wraps by its content: the brand never shrinks under
       its name, the pills give way first, and the machine's group tightens so the row holds down
       to about 1,100 px.
@@ -313,7 +315,13 @@ button { font: inherit; }
    about 1,100 px, VS Code's side pane included: shorter bars and gaps below 1440 px, shorter
    still below 1240 px. Narrower than that, the group drops to a row of its own. */
 @media (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
-@media (max-width: 1240px) { .top-right { gap: 10px; } .meter .bar { width: 36px; } }
+@media (max-width: 1240px) { .top-inner { column-gap: 18px; } .context { padding-left: 18px; } .top-right { gap: 10px; } .meter .bar { width: 36px; } }
+/* When the group does have a row of its own (app.js marks it), its meters share that row in equal
+   columns with the bell and theme at its end, so the row spans the page as the cards below do. */
+@media (min-width: 601px) {
+  .top-inner.is-wrapped .top-right { flex-grow: 1; }
+  .top-inner.is-wrapped .top-right > .meter { flex: 1 1 0; }
+}
 /* A phone: the project under the name, and the machine's group wrapping onto rows of its own, so
    nothing in the masthead runs past the window's edge. */
 @media (max-width: 600px) {
@@ -1258,6 +1266,9 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
    when there is room; a hidden one takes none. */
 .else-pill-wrap:has(> .else-pill:not([hidden])), .rv-pill-wrap:has(> .rv-pill:not([hidden])) { flex: 1 1 150px; max-width: 300px; }
 .else-pill-wrap .else-pill, .rv-pill-wrap .rv-pill { min-width: 0; max-width: 100%; }
+/* An empty pill's holder leaves the row, so it takes no gap; it stays in the page, a live region
+   that announces the pill when it comes. */
+.else-pill-wrap:has(> .else-pill[hidden]), .rv-pill-wrap:has(> .rv-pill[hidden]) { position: absolute; }
 .else-pill-wrap { display: inline-flex; min-width: 0; }
 .else-pill {
   display: inline-flex; align-items: center; gap: 7px; max-width: 300px; padding: 4px 11px; border-radius: var(--r-full);
