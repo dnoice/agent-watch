@@ -1,18 +1,19 @@
 <!doctype html>
 <!--
 ✒ Metadata
-    - Title: Agent Watch Page (digiSpace Edition - v1.19)
+    - Title: Agent Watch Page (digiSpace Edition - v1.20)
     - File Name: index.html
     - Relative Path: web/index.html
     - Artifact Type: markup
-    - Version: 1.19.2
-    - Date: 12/14/2026
-    - Update: Monday, December 14, 2026
+    - Version: 1.20.0
+    - Date: 12/15/2026
+    - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.0 (12/15/2026) — The Promises tab and its panel.
     - 1.19.2 (12/14/2026) — The notices and theme buttons are a group of their own after the
       machine's meters, so a two-tier masthead keeps them on its top row.
     - 1.19.1 (12/12/2026) — Each tab icon's address carries a stamp of its file (?v= and the
@@ -159,6 +160,7 @@
       <button type="button" data-view="sessions"><i class="ph-duotone ph-terminal-window" aria-hidden="true"></i> Sessions</button>
       <button type="button" data-view="reviews"><i class="ph-duotone ph-list-checks" aria-hidden="true"></i> Reviews <span class="tab-count" id="reviews-tab-count" hidden></span></button>
       <button type="button" data-view="usage"><i class="ph-duotone ph-chart-donut" aria-hidden="true"></i> Usage</button>
+      <button type="button" data-view="promises"><i class="ph-duotone ph-seal-check" aria-hidden="true"></i> Promises</button>
       </div>
       <div class="views-group views-tools" role="group" aria-label="A closer look at a run">
       <span class="views-label" aria-hidden="true">Look closer</span>
@@ -512,6 +514,13 @@
       <section class="inv-sec" id="prof-rework"></section>
     </div>
     <ul class="hint prof-notes" id="prof-notes"></ul>
+  </section>
+</main>
+
+<main class="page page-one" id="view-promises" hidden>
+  <section class="card" aria-labelledby="pr-title">
+    <div class="card-head"><h3 id="pr-title"><i class="ph-duotone ph-seal-check" aria-hidden="true"></i> Promises</h3><span class="muted" id="pr-count"></span></div>
+    <div id="pr-body"></div>
   </section>
 </main>
 

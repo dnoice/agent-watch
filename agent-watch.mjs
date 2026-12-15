@@ -2,18 +2,19 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch (digiSpace Edition - v1.19)
+ *     - Title: Agent Watch (digiSpace Edition - v1.20)
  *     - File Name: agent-watch.mjs
  *     - Relative Path: agent-watch.mjs
  *     - Artifact Type: CLI
- *     - Version: 1.19.1
- *     - Date: 12/14/2026
- *     - Update: Monday, December 14, 2026
+ *     - Version: 1.20.0
+ *     - Date: 12/15/2026
+ *     - Update: Tuesday, December 15, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.20.0 (12/15/2026) — Version 1.20.0: the Promises tab.
  *     - 1.19.1 (12/14/2026) — Version 1.19.1: the masthead's fit in a narrow window.
  *     - 1.19.0 (12/13/2026) — Version 1.19.0: the interface audit's first round and the
  *       redrawn logo with its rim, merged with 1.18.6 from GitHub; no new command.
@@ -262,7 +263,7 @@ import { casesOf } from './lib/compare.mjs';
 import { fileMap } from './lib/files.mjs';
 import { loadCriteria, evaluate, report, writeStarter, TYPES } from './lib/handoff.mjs';
 
-export const VERSION = '1.19.1';
+export const VERSION = '1.20.0';
 const SELF = fileURLToPath(import.meta.url);
 const STATE_DIR = process.env.AGENT_WATCH_STATE
   || (process.platform === 'win32'

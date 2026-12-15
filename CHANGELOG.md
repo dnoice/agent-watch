@@ -1,17 +1,18 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Changelog (digiSpace Edition - v1.19)
+    - Title: Agent Watch Changelog (digiSpace Edition - v1.20)
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.19.5
-    - Date: 12/14/2026
-    - Update: Monday, December 14, 2026
+    - Version: 1.20.0
+    - Date: 12/15/2026
+    - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.0 (12/15/2026) — Added 1.20.0, the Promises tab.
     - 1.19.5 (12/14/2026) — 1.19.1 takes the two-tier masthead.
     - 1.19.4 (12/14/2026) — 1.19.1 takes the even second row and the empty pills' gaps.
     - 1.19.3 (12/14/2026) — Added 1.19.1, the masthead's fit in a narrow window.
@@ -119,6 +120,23 @@
 -->
 
 # agent-watch changelog
+
+## 1.20.0 (12/15/2026)
+
+The Promises tab.
+
+- **A list of the promises a session made as it stopped.** A Stop hook that watches for unkept
+  promises flags closing sentences such as "I'll add the row now"; a producer outside
+  agent-watch writes them to `promises/catalog.json` in the state folder, and the tab lists them
+  newest first, with what the hook decided, its hint and the session.
+- **A verdict on each.** Kept, Broken or False alarm, saved at once to `promises/verdicts.jsonl`
+  through the page's guarded write; pressing it again clears it. A rebuilt catalog never touches
+  the verdicts.
+- **Filters and counts.** By the hook's kind and by verdict, Unsorted first, with counts over the
+  whole catalog. On a phone each row stacks, and the five home tabs share the top row, the
+  narrowest phones keeping only the open tab's icon.
+- **Routes.** `GET /api/promises` and `POST /api/promises/verdict`, which refuses an id the
+  catalog does not hold, a verdict it does not know and a note over 500 characters.
 
 ## 1.19.1 (12/14/2026)
 

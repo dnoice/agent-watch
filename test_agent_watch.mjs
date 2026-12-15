@@ -2,18 +2,20 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Test Suite (digiSpace Edition - v1.19)
+ *     - Title: Agent Watch Test Suite (digiSpace Edition - v1.20)
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.19.3
- *     - Date: 12/14/2026
- *     - Update: Monday, December 14, 2026
+ *     - Version: 1.20.0
+ *     - Date: 12/15/2026
+ *     - Update: Tuesday, December 15, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.20.0 (12/15/2026) — The Promises routes: read with and without a catalog, a verdict
+ *       refused, saved, filtered and cleared.
  *     - 1.19.3 (12/14/2026) — The notices and theme buttons are checked as a group of their own
  *       after the meters, and the two-tier rules as kept to the top row and a full row beneath.
  *     - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub, whose one-hue checks sit beside
@@ -2013,6 +2015,30 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
   const ho = await send('/api/review/handoff', { id: open1.id }, ok);
   check('POST /api/review/handoff: the defaults applied, the record kept', ho.status === 200 && ho.body.review.status === 'handed-off' && ho.body.review.handoff.defaulted.join() === 'columns,legend');
   check('after the hand-off an answer is a 409, and /api/state counts none waiting', (await send('/api/review/answer', ans, ok)).status === 409 && JSON.parse((await get(RP, '/api/state')).body).reviews.waiting === 0);
+  /* Promises: a producer's catalog read, the page's verdicts appended beside it. */
+  const PRD = path.join(TMP, 'state-rv-srv', 'promises');
+  const noCat = JSON.parse((await get(RP, '/api/promises')).body);
+  check('/api/promises without a catalog says none is there, and carries the token', noCat.available === false && noCat.token === TOKEN);
+  fs.mkdirSync(PRD, { recursive: true });
+  const PID1 = 'a1b2c3d4e5f6';
+  const PID2 = '0f0f0f0f0f0f';
+  fs.writeFileSync(path.join(PRD, 'catalog.json'), JSON.stringify({ made: '2026-12-15T20:00:00+00:00', tool: 'fixture', records: 9, count: 2, items: [
+    { id: PID1, ts: '2026-12-15T19:00:00+00:00', decision: 'block', why: 'promise', sentence: "I'll add the row now.", match: "I'll add the row now.", session: RSID, cwd: '', hint: 'held open' },
+    { id: PID2, ts: '2026-12-14T19:00:00+00:00', decision: 'allow', why: 'user-gated', sentence: "Say which and I'll do it.", match: '', session: '', cwd: '', hint: '' },
+  ] }));
+  const pl1 = JSON.parse((await get(RP, '/api/promises')).body);
+  check('/api/promises: the items newest first, every one unsorted, counted by kind', pl1.available && pl1.items[0].id === PID1 && pl1.counts.unsorted === 2 && pl1.counts.byWhy['user-gated'] === 1);
+  check('POST /api/promises/verdict: a bad id or verdict is a 400, an unknown id a 404, the guard holds',
+    (await send('/api/promises/verdict', { id: 'nope', verdict: 'kept' }, ok)).status === 400
+    && (await send('/api/promises/verdict', { id: PID1, verdict: 'maybe' }, ok)).status === 400
+    && (await send('/api/promises/verdict', { id: 'ffffffffffff', verdict: 'kept' }, ok)).status === 404
+    && (await send('/api/promises/verdict', { id: PID1, verdict: 'kept' }, { ...ok, 'X-Agent-Watch-Write': 'nope' })).status === 403);
+  const pv = await send('/api/promises/verdict', { id: PID1, verdict: 'broken', note: 'never done' }, ok);
+  const pl2 = JSON.parse((await get(RP, '/api/promises?verdict=broken')).body);
+  check('POST /api/promises/verdict: saved, the item comes back, and the filter finds it', pv.status === 200 && pv.body.item.verdict === 'broken' && pl2.items.length === 1 && pl2.items[0].note === 'never done' && pl2.counts.unsorted === 1);
+  await send('/api/promises/verdict', { id: PID1, verdict: 'clear' }, ok);
+  const pl3 = JSON.parse((await get(RP, '/api/promises?verdict=unsorted')).body);
+  check('a verdict of clear takes it back, and the verdicts are a file of their own', pl3.items.length === 2 && fs.readFileSync(path.join(PRD, 'verdicts.jsonl'), 'utf8').trim().split('\n').length === 2);
   check('POST /api/review/close closes it; any other POST is still refused', (await send('/api/review/close', { id: open1.id }, ok)).body.review.status === 'closed' && (await send('/api/review/nope', {}, ok)).status === 405 && (await get(RP, '/api/reviews', { method: 'DELETE' })).status === 405);
 
   /* The page: reviews.js drawn into a small DOM, talking to the service above. */
@@ -2737,7 +2763,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     const app = fs.readFileSync(path.join(HERE, 'web', 'app.js'), 'utf8');
     const css = fs.readFileSync(path.join(HERE, 'web', 'app.css'), 'utf8');
     check('the page has the Usage tab after Reviews, its panel and the Week meter', /data-view="reviews"[\s\S]*?data-view="usage"/.test(html) && /id="view-usage"/.test(html) && /id="usage-meter"/.test(html) && html.indexOf('id="usage-meter"') > html.indexOf('id="mem"') && html.indexOf('id="usage-meter"') < html.indexOf('id="bell"'));
-    check('app.js lists the Usage view, reads #usage as #view=usage and names the view on the page', /usage: createUsageView\(ctx\)/.test(app) && /#usage\(\?:&\|\$\)/.test(app) && /dataset\.view = ui\.view/.test(app));
+    check('app.js lists the Usage and Promises views, reads #usage and #promises as their views and names the view on the page', /usage: createUsageView\(ctx\)/.test(app) && /#\(usage\|promises\)\(\?=&\|\$\)/.test(app) && /promises: createPromisesView\(ctx\)/.test(app) && /dataset\.view = ui\.view/.test(app));
     // From 1.18.1 the breakdowns come straight after the first row, ahead of the charts.
     const areas = ['"gauge pace pace five" "proj model kind type" "burn burn burn burn"', '"gauge five" "pace pace" "proj model" "kind type" "burn burn"', '"gauge" "five" "pace" "proj" "model" "kind" "type" "burn"'];
     check('app.css lays the Usage grid out at each width, and widens the column for it from 3000 px', areas.every((a) => css.includes(a)) && /@media \(min-width: 3000px\) \{ :root\[data-view="usage"\] \{ --page-max: 3200px; \} \}/.test(css), areas.filter((a) => !css.includes(a)).join(' '));

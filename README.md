@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (digiSpace Edition - v1.19)
+    - Title: Agent Watch Readme (digiSpace Edition - v1.20)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.19.1
-    - Date: 12/13/2026
-    - Update: Sunday, December 13, 2026
+    - Version: 1.20.0
+    - Date: 12/15/2026
+    - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.0 (12/15/2026) — The Promises tab: what it reads, the catalog's shape and the verdicts
+      file.
     - 1.19.1 (12/13/2026) — Merged with 1.18.6 from GitHub; the two HTML blocks are marked
       for markdownlint.
     - 1.19.0 (12/12/2026) — The views as 1.19.0 has them: the checked badge, Compare's kinds of
@@ -774,6 +776,54 @@ watchpoints' look or the open view's poll. The index keeps 84 days of hourly tot
 kind and model, and a hash of each reply's id to count it once across copies: no message, prompt
 or path is kept.
 
+## Promises
+
+The Promises tab, after Usage (`#promises` is its address, as `#usage` is Usage's), lists the closing sentences in which a
+Claude session promised to do something, as a Stop hook that watches for unkept promises flagged
+them, so each can be checked and given a verdict: **Kept**, **Broken** or **False alarm** (the
+hook was wrong to see a promise there). A verdict saves at once; pressing the same button again
+clears it.
+
+- **The counts** above the list cover the whole catalog: how many promises, how many still
+  unsorted, and how many of each verdict.
+- **Kind** filters by what the hook decided: a promise it held open, work it let the session wait
+  on, a step handed to the person, one tied to an event, an offer or question, or no action.
+- **Verdict** filters by verdict; **Unsorted** is the default, so the list is what is left to
+  check. The newest 300 that match are shown.
+
+agent-watch writes no catalog itself. A producer outside it writes `promises/catalog.json` in the
+state folder, whole and at once (a temporary file renamed into place), and the tab reads it again
+whenever it changes:
+
+```json
+{
+  "made": "2026-12-15T20:00:00+00:00",
+  "tool": "the producer's name",
+  "records": 3006,
+  "count": 729,
+  "items": [
+    {
+      "id": "a1b2c3d4e5f6",
+      "ts": "2026-12-15T19:00:00+00:00",
+      "decision": "block",
+      "why": "promise",
+      "sentence": "I'll add the row now.",
+      "match": "I'll add the row now.",
+      "session": "the session's id",
+      "cwd": "",
+      "hint": "what the hook told the session"
+    }
+  ]
+}
+```
+
+`id` is twelve lowercase hex characters, unique in the catalog; `why` is one of `promise`,
+`background-wait`, `user-gated`, `event-gated`, `legit-end` and `no-action`; `decision` is
+`block` or `allow`. The page's verdicts go to `promises/verdicts.jsonl` beside it, one line each
+(`{"id", "verdict", "by", "note", "at"}`), the latest per id standing and `clear` taking one back.
+A rebuilt catalog never touches them, and a producer may read them back. Without a catalog the tab
+says so and nothing else changes.
+
 ## The archive
 
 The service keeps an index of every run of each project it shows, in
@@ -820,7 +870,8 @@ The state folder is `%LOCALAPPDATA%\agent-watch` on Windows and `~/.local/state/
 elsewhere. It holds `state.json` (the background service's process id, port and stop token),
 `agent-watch.log` (its output), `archive/` (the index of every run, one file per project),
 `notices.json` (the last 200 notices), `criteria/` (completion criteria, one file per
-workflow), `reviews/` (one file per review) and `usage/index.json` (the Usage view's token
+workflow), `reviews/` (one file per review), `promises/` (a producer's `catalog.json` and the page's
+`verdicts.jsonl`, under [Promises](#promises)) and `usage/index.json` (the Usage view's token
 index: hourly totals and reply-id hashes, rebuilt from the transcripts if it is removed).
 Nothing is written in the checkout. The desktop
 app's log and records are read where the app keeps them and never copied, so following it adds
@@ -902,11 +953,12 @@ unless set) and `AGENT_WATCH_READ_PAUSE` (milliseconds after each megabyte read 
 | `lib/files.mjs` | The files a run touched, who touched each, the commits, and the collisions |
 | `lib/profile.mjs` | Where a run's time went, and the loops it repeated |
 | `lib/handoff.mjs` | Completion criteria, their evaluation, and the handoff report |
+| `lib/promises.mjs` | Promises: the producer's catalog read again when it changes, the verdicts appended beside it, the counts and filters |
 | `lib/insights.mjs` | The run in focus as series to chart, and the project's runs as trends |
 | `lib/sessions.mjs` | Every Claude on the machine: the registry, the process check, the desktop app's Code sessions and chats, a session's lines, its subagents and background commands, what it is doing now, and each project's work outside its runs for the board |
 | `lib/desktop.mjs` | The Claude desktop app: where it keeps its log and data, its log read as bridge events (never their words), its chats' folders and projects, and its Code sessions' records |
-| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/usage`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review writes behind their guard |
-| `web/` | The page: `index.html`, `app.css`, the tab icons `favicon.ico` and `favicon-16.png` to `favicon-256.png` (each exported from the drawing in `favicon-sizes.svg` made for its size), `favicon.svg` (the scalable icon, made from the logo's master), the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), `shots.js` (a picture opened in its row), and `usage.js` (the Usage view) with `usage-model.js` (measures, levels, bins and texts, tested in Node) |
+| `lib/server.mjs` | The HTTP side: the page, `/api/state` (with the board's `work`, `elsewhere` and `private`), `/api/archive`, `/api/search`, `/api/incidents`, `/api/investigate`, `/api/timeline`, `/api/notices`, `/api/tests`, `/api/compare`, `/api/related`, `/api/files`, `/api/file`, `/api/profile`, `/api/handoff`, `/api/insights`, `/api/sessions`, `/api/reviews`, `/api/usage`, `/api/promises`, `/api/review`, `/api/projects`, `/api/health`, `/api/workflow/agent`, `/api/workflow/script`, `/api/image`, `/api/stop`, and the page's review and promise-verdict writes behind their guard |
+| `web/` | The page: `index.html`, `app.css`, the tab icons `favicon.ico` and `favicon-16.png` to `favicon-256.png` (each exported from the drawing in `favicon-sizes.svg` made for its size), `favicon.svg` (the scalable icon, made from the logo's master), the logo's master `assets/agent-watch-logo.svg` (the page inlines it), and its modules: `core.js` (shared, with the page's one clock), `chart.js` (the SVG charts), `app.js` (the views and Live), `board.js` (the focus board and Elsewhere), `board-model.js` (what the board holds, tested in Node), `sessions.js`, `insights.js`, `archive.js`, `investigate.js`, `timeline.js`, `notices.js`, `tests.js`, `files.js`, `compare.js`, `profile.js`, `handoff.js`, `reviews.js` (the Reviews view, its pill and tab count) with `reviews-model.js` (what an answer means, shared with the service) and `reviews.css`, `workflow.js` (the Agents card) with `workflow-model.js` (what it shows, tested in Node), `shots.js` (a picture opened in its row), `promises.js` (the Promises view), and `usage.js` (the Usage view) with `usage-model.js` (measures, levels, bins and texts, tested in Node) |
 | `skills/agent-watch-review/SKILL.md` | The Claude Code skill that teaches a session to ask through a review: the format, an example, the commands, waiting and reading the answers back |
 | `logo-sync.mjs` | Remakes the page's logo and the favicon's figure from the master after it is edited in Inkscape; `--check` says whether they match it |
 | `test_agent_watch.mjs` | The suite, against a fake projects folder it builds and removes |

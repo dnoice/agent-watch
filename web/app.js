@@ -1,18 +1,19 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Page Script (digiSpace Edition - v1.18)
+ *     - Title: Agent Watch Page Script (digiSpace Edition - v1.19)
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.18.2
- *     - Date: 12/14/2026
- *     - Update: Monday, December 14, 2026
+ *     - Version: 1.19.0
+ *     - Date: 12/15/2026
+ *     - Update: Tuesday, December 15, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.19.0 (12/15/2026) — The Promises view is registered, with #promises as its short address.
  *     - 1.18.2 (12/14/2026) — The masthead's tiers are tested on its one-row layout, and again
  *       whenever any part changes size, so it returns to one row when a pill goes away.
  *     - 1.18.1 (12/14/2026) — The masthead is marked while its machine group has wrapped to a row of
@@ -85,6 +86,7 @@ import { createCompareView } from './compare.js';
 import { createProfileView } from './profile.js';
 import { createInsightsView } from './insights.js';
 import { createHandoffView } from './handoff.js';
+import { createPromisesView } from './promises.js';
 import { createSessionsView } from './sessions.js';
 import { createReviewsView } from './reviews.js';
 import { routeOf } from './reviews-model.js';
@@ -121,8 +123,9 @@ const ui = {
 function readHash() {
   // A review's own address, #reviews/<id>, as the review command prints it.
   const review = routeOf(location.hash);
-  // #usage is the Usage view's short address, as #reviews is the Reviews view's.
-  const short = /^#usage(?:&|$)/.test(location.hash) ? `view=usage${location.hash.slice(6)}` : null;
+  // #usage and #promises are their views' short addresses, as #reviews is the Reviews view's.
+  const sm = /^#(usage|promises)(?=&|$)/.exec(location.hash);
+  const short = sm ? `view=${sm[1]}${location.hash.slice(sm[0].length)}` : null;
   const p = review ? new URLSearchParams(review.id ? { view: 'reviews', review: review.id } : { view: 'reviews' }) : new URLSearchParams(short ?? location.hash.slice(1));
   ui.params = p;
   // A theme named in the address is shown, not kept: a screenshot can ask for either.
@@ -623,6 +626,7 @@ const views = {
   sessions: createSessionsView(ctx),
   reviews,
   usage: createUsageView(ctx),
+  promises: createPromisesView(ctx),
   insights: createInsightsView(ctx),
   archive: createArchiveView(ctx),
   investigate: createInvestigateView(ctx),

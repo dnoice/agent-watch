@@ -1,17 +1,19 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (digiSpace Edition - v1.19)
+    - Title: Agent Watch Styles (digiSpace Edition - v1.20)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.19.6
-    - Date: 12/14/2026
-    - Update: Monday, December 14, 2026
+    - Version: 1.20.0
+    - Date: 12/15/2026
+    - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.0 (12/15/2026) — The Promises tab: its filters, its table and its verdict buttons, one
+      row stacked on a phone; the five home tabs share a phone's top row.
     - 1.19.6 (12/14/2026) — Two tiers when the masthead wraps: the buttons on the top row's right,
       the meters on a full-width row beneath; gaps from two variables; the phone's project field
       shrink-wrapped.
@@ -355,7 +357,7 @@ button { font: inherit; }
 @media (max-width: 900px) { .views-tabs button { padding: 10px 8px 9px; font-size: 0.75rem; } }
 /* Below 1280 px the Look closer label goes and the rule between the groups stays. Below 1160 px
    (a half-screen window, VS Code's side pane) the closer-look tabs show their icons, named in a
-   tooltip, and the open one keeps its name; the four home tabs keep theirs throughout. */
+   tooltip, and the open one keeps its name; the five home tabs keep theirs throughout. */
 @media (max-width: 1279px) { .views-label { display: none; } }
 @media (max-width: 1159px) {
   .views-tools button { font-size: 0; gap: 0; padding-left: 8px; padding-right: 8px; }
@@ -370,7 +372,12 @@ button { font: inherit; }
   .views-tools::-webkit-scrollbar { display: none; }
   .views-tools button { padding-left: 6px; padding-right: 6px; }
   .views-tools button:first-of-type { padding-left: 0; }
+  /* The five home tabs share the row: tighter sides and gaps, spread across it. */
+  .views-home { justify-content: space-between; }
+  .views-home button { padding-left: 4px; padding-right: 4px; gap: 4px; }
 }
+/* The narrowest phones: the home tabs keep their names, and only the open one its icon. */
+@media (max-width: 380px) { .views-home button:not([aria-current="page"]) i { display: none; } }
 
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer;
@@ -719,6 +726,27 @@ details summary { cursor: pointer; font-size: 0.75rem; color: var(--fg-muted); m
 .rework-cmd { flex-basis: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .link-btn.plain { color: var(--brand); }
 .ho-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+/* Promises: filters, the sentence column taking the room, and three verdict buttons a row. */
+.pr-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 4px 0 10px; }
+.pr-filters .select-field { flex: 0 1 17rem; min-width: 0; }
+.pr-table td { vertical-align: top; }
+td.pr-when { white-space: nowrap; color: var(--fg-muted); }
+.pr-decision { font-size: .85em; margin-top: 4px; }
+td.pr-sentence { width: 100%; min-width: 18rem; }
+td.pr-sentence p { margin: 0 0 4px; }
+.pr-session { font-size: .85em; }
+.pr-buttons { display: flex; gap: 6px; flex-wrap: nowrap; }
+.pr-verdict { white-space: nowrap; }
+.pr-verdict[aria-pressed="true"].is-ok { border-color: var(--ok); color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.pr-verdict[aria-pressed="true"].is-bad { border-color: var(--bad); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.pr-verdict[aria-pressed="true"].is-warn { border-color: var(--warn); color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+@media (max-width: 760px) {
+  .pr-table thead { display: none; }
+  .pr-table tr { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border-muted); }
+  .pr-table td { display: block; border: 0; padding: 0; }
+  td.pr-sentence { min-width: 0; }
+  .pr-buttons { flex-wrap: wrap; }
+}
 .ho-actions a { text-decoration: none; }
 .ho-preview { max-height: 480px; }
 code { font: 500 0.75rem var(--font-mono); background: var(--bg-tag); padding: 0 4px; border-radius: var(--r-sm); overflow-wrap: anywhere; }
