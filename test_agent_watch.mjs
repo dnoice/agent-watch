@@ -6,14 +6,16 @@
  *     - File Name: test_agent_watch.mjs
  *     - Relative Path: test_agent_watch.mjs
  *     - Artifact Type: test
- *     - Version: 1.19.2
- *     - Date: 12/13/2026
- *     - Update: Sunday, December 13, 2026
+ *     - Version: 1.19.3
+ *     - Date: 12/14/2026
+ *     - Update: Monday, December 14, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.19.3 (12/14/2026) — The notices and theme buttons are checked as a group of their own
+ *       after the meters, and the two-tier rules as kept to the top row and a full row beneath.
  *     - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub, whose one-hue checks sit beside
  *       these; the client-code check's sample paths name no real machine.
  *     - 1.19.1 (12/12/2026) — logo-sync's samples carry the head (aw-head) and the favicon keeps
@@ -1211,6 +1213,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'web')).filter((x) => x.endsWith(
     /@supports \(appearance: base-select\)[\s\S]*::picker\(select\)/.test(css) && /appearance: none/.test(fallback) && css.split('appearance: none').length === fallback.split('appearance: none').length);
   check('a one-column view is one column: its rule outranks the Live grid that comes later', /\.page\.page-one \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(css));
   check('Live is the service\'s state, first in the masthead\'s right-hand group, with the time of its last answer', /<div class="top-right">\s*<div class="meter service">\s*<span class="meter-label">Service<\/span>\s*<span class="pulse" id="pulse"[^>]*>[\s\S]*?id="pulse-text"[\s\S]*?id="pulse-time"/.test(html));
+  check('the notices and theme buttons are a group of their own after the meters, kept on the top row when the masthead is two tiers', /<\/button>\s*<\/div>\s*<div class="top-actions">\s*<div class="bell-wrap">[\s\S]*?id="theme"/.test(html) && /\.top-inner\.is-wrapped \.top-actions \{ order: 1; margin-left: auto;/.test(css) && /\.top-inner\.is-wrapped \.top-right \{\s*order: 2; flex: 1 0 100%;/.test(css));
   check('the name stands over its line alone, the line fitted to the name\'s width with arrowheads between its words', /<div class="brand-text">\s*<h1>Agent Watch<\/h1>\s*<p class="brand-sub" id="brand-sub"><span>Claude<\/span><svg class="brand-arrow"[^>]*aria-hidden="true"[\s\S]*?<span>Code<\/span><svg class="brand-arrow"[^>]*aria-hidden="true"[\s\S]*?<span>workflows<\/span><\/p>/.test(html) && /function fitBrand\(\)/.test(appSrc) && /document\.fonts\?\.ready\.then\(fitBrand\)/.test(appSrc));
   const tiny = drawingOf('<svg viewBox="0 0 9 9"><title>x</title><g transform="t1"><path class="aw-suit aw-head" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g><metadata><g/></metadata></svg>');
   check('logo-sync keeps the master\'s groups, transforms and paint order', inlineOf(tiny) === '<svg class="brand-logo" viewBox="0 0 9 9" role="img" aria-labelledby="brand-logo-title"><title id="brand-logo-title">Agent Watch</title><g transform="t1"><path class="aw-suit aw-head" d="M0"/><g><path class="aw-arrow aw-f3" d="M1"/></g></g></svg>' && figureOf(tiny) === '<g transform="t1"><path fill="#C9A84C" d="M0"/></g>', inlineOf(tiny));

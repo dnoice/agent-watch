@@ -5,7 +5,7 @@
  *     - File Name: app.js
  *     - Relative Path: web/app.js
  *     - Artifact Type: javascript
- *     - Version: 1.18.1
+ *     - Version: 1.18.2
  *     - Date: 12/14/2026
  *     - Update: Monday, December 14, 2026
  *     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,8 @@
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.18.2 (12/14/2026) — The masthead's tiers are tested on its one-row layout, and again
+ *       whenever any part changes size, so it returns to one row when a pill goes away.
  *     - 1.18.1 (12/14/2026) — The masthead is marked while its machine group has wrapped to a row of
  *       its own, so the styles can spread that row across the page.
  *     - 1.18.0 (12/12/2026) — Beside the run's status, whether its work was
@@ -689,23 +691,34 @@ window.addEventListener('resize', mastheadHeight);
 document.fonts?.ready.then(mastheadHeight);
 
 /**
- * Marks the masthead while the machine's group has wrapped to a row of its own, so the styles
- * can spread that row across the page's width instead of leaving it in the right-hand corner.
- * The mark changes only how the row's parts are spaced, never whether the group wraps, so it
- * cannot feed back on itself. A ResizeObserver sees the row change height when a pill appears
- * or the window narrows.
+ * Marks the masthead as two tiers when its parts no longer fit one row: the buttons then stay
+ * on the top row and the meters take a full-width row beneath. The test is made on the one-row
+ * layout, with the mark taken off and the layout read before the next paint, so the mark's own
+ * layout never decides whether it stays. A ResizeObserver sees the row change when a pill
+ * appears or the window narrows.
  */
 function markMastheadWrap() {
   const row = document.querySelector('.top-inner');
   const brand = row?.querySelector('.brand');
-  const group = row?.querySelector('.top-right');
-  if (!brand || !group) return;
+  if (!brand) return;
+  row.classList.remove('is-wrapped');
   const b = brand.getBoundingClientRect();
-  row.classList.toggle('is-wrapped', group.getBoundingClientRect().top > b.top + b.height / 2);
+  const mid = b.top + b.height / 2;
+  const wrapped = ['.top-right', '.top-actions'].some((sel) => {
+    const el = row.querySelector(sel);
+    return el && el.getBoundingClientRect().top > mid;
+  });
+  row.classList.toggle('is-wrapped', wrapped);
   mastheadHeight();
 }
 markMastheadWrap();
-if (window.ResizeObserver) new ResizeObserver(markMastheadWrap).observe(document.querySelector('.top-inner'));
+// Each part is watched as well as the row: once the row is two tiers, a pill that goes away or a
+// shorter project name leaves the row's height as it was, so only the part's own size shows it.
+if (window.ResizeObserver) {
+  const watchMast = new ResizeObserver(markMastheadWrap);
+  const mast = document.querySelector('.top-inner');
+  [mast, ...mast.children].forEach((part) => watchMast.observe(part));
+}
 document.fonts?.ready.then(markMastheadWrap);
 
 readHash();

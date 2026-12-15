@@ -4,7 +4,7 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.19.5
+    - Version: 1.19.6
     - Date: 12/14/2026
     - Update: Monday, December 14, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.6 (12/14/2026) — Two tiers when the masthead wraps: the buttons on the top row's right,
+      the meters on a full-width row beneath; gaps from two variables; the phone's project field
+      shrink-wrapped.
     - 1.19.5 (12/14/2026) — An empty pill's holder takes no gap, and a machine group on a row of
       its own spreads its meters across that row in equal columns.
     - 1.19.4 (12/14/2026) — The masthead wraps by its content: the brand never shrinks under
@@ -165,12 +168,14 @@ button { font: inherit; }
 :root { --page-max: 1680px; --page-pad: 22px; }
 .masthead { position: sticky; top: 0; z-index: 5; }
 .top { background: var(--head-bg); color: var(--head-text); border-bottom: 1px solid var(--head-line); }
-/* The masthead is one row while its parts fit at their own widths, and the machine's group drops
-   to a row of its own, kept to the right, the moment they don't: no fixed breakpoint, so a long
+/* The masthead is one row while its parts fit at their own widths. The moment they don't, it
+   becomes two tiers: the brand, the project, the pills and the notices and theme buttons on top,
+   and the machine's meters on a full-width row beneath. No fixed breakpoint decides it, so a long
    project name or the activity pill moves it as soon as they need the room. The brand never
    shrinks under its name; the pills give way first, down to a short label. */
 .top-inner {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px var(--page-pad);
+  --col-gap: 24px; --group-gap: 18px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px var(--col-gap); padding: 12px var(--page-pad);
   max-width: var(--page-max); margin: 0 auto;
 }
 .brand { display: flex; align-items: center; gap: 14px; flex: none; }
@@ -257,8 +262,14 @@ button { font: inherit; }
 .context-value i { position: absolute; right: 2px; pointer-events: none; color: var(--head-gold); font-size: 13px; }
 .context:hover select, .context-value select:focus-visible { color: var(--head-gold); }
 
-/* The machine: CPU and memory in the same label-over-value rhythm, then notices and the theme. */
-.top-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+/* The machine: the service, CPU, memory and the week in one label-over-value rhythm. The notices
+   and theme buttons are a group of their own after it, set off by a rule at the same gap. */
+.top-right { margin-left: auto; display: flex; align-items: center; gap: var(--group-gap); }
+.top-actions {
+  display: flex; align-items: center; gap: 10px; flex: none; align-self: stretch;
+  margin-left: calc(var(--group-gap) - var(--col-gap)); padding-left: var(--group-gap);
+  border-left: 1px solid var(--head-line);
+}
 .meter { display: flex; flex-direction: column; gap: 6px; color: var(--head-sub); }
 .meter-label { font: 500 0.625rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
 .meter-row { display: flex; align-items: center; gap: 8px; font: 500 0.6875rem/1 var(--font-mono); }
@@ -314,12 +325,16 @@ button { font: inherit; }
 /* The machine's group tightens as the window narrows, so the masthead stays one row down to
    about 1,100 px, VS Code's side pane included: shorter bars and gaps below 1440 px, shorter
    still below 1240 px. Narrower than that, the group drops to a row of its own. */
-@media (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
-@media (max-width: 1240px) { .top-inner { column-gap: 18px; } .context { padding-left: 18px; } .top-right { gap: 10px; } .meter .bar { width: 36px; } }
-/* When the group does have a row of its own (app.js marks it), its meters share that row in equal
-   columns with the bell and theme at its end, so the row spans the page as the cards below do. */
+@media (max-width: 1440px) { .top-inner { --group-gap: 12px; } .meter .bar { width: 44px; } }
+@media (max-width: 1240px) { .top-inner { --col-gap: 18px; --group-gap: 10px; } .context { padding-left: 18px; } .meter .bar { width: 36px; } }
+/* Two tiers (app.js marks them): the notices and theme buttons stay on the top row at its right
+   edge, and the meters take the row beneath, under a rule, in equal columns across the page's
+   width as the cards below do. */
 @media (min-width: 601px) {
-  .top-inner.is-wrapped .top-right { flex-grow: 1; }
+  .top-inner.is-wrapped .top-actions { order: 1; margin-left: auto; padding-left: 0; border-left: 0; }
+  .top-inner.is-wrapped .top-right {
+    order: 2; flex: 1 0 100%; margin-left: 0; padding-top: 12px; border-top: 1px solid var(--head-line);
+  }
   .top-inner.is-wrapped .top-right > .meter { flex: 1 1 0; }
 }
 /* A phone: the project under the name, and the machine's group wrapping onto rows of its own, so
@@ -327,7 +342,9 @@ button { font: inherit; }
 @media (max-width: 600px) {
   .masthead { position: static; }
   .top-inner { column-gap: 16px; }
-  .context { padding-left: 0; border-left: 0; }
+  .brand { order: -2; }
+  .top-actions { order: -1; margin-left: auto; padding-left: 0; border-left: 0; }
+  .context { flex: 1 0 100%; align-items: flex-start; padding-left: 0; border-left: 0; }
   .top-right { flex-wrap: wrap; gap: 10px 14px; width: 100%; }
   .top-rule { display: none; }
   .meter .bar { width: 44px; }

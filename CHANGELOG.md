@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.19.4
+    - Version: 1.19.5
     - Date: 12/14/2026
     - Update: Monday, December 14, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,7 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.5 (12/14/2026) — 1.19.1 takes the two-tier masthead.
     - 1.19.4 (12/14/2026) — 1.19.1 takes the even second row and the empty pills' gaps.
     - 1.19.3 (12/14/2026) — Added 1.19.1, the masthead's fit in a narrow window.
     - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub; the release of 12/11 is
@@ -131,9 +132,16 @@ The masthead's fit in a narrow window, such as VS Code's side pane.
   1,440 and 1,240 px, and drops to a row of its own only when the row's parts no longer fit
   at their own widths, not at a fixed width. An empty pill's holder no longer takes a gap of
   its own, which had pushed the row past VS Code's side pane by a few pixels.
-- **An even second row.** When the machine's group does have a row of its own, its meters
-  share that row in equal columns, the bell and theme at its end, instead of sitting in the
-  right-hand corner under an empty space.
+- **Two tiers when it wraps.** The notices and theme buttons are a group of their own. When the
+  masthead no longer fits one row, they stay on the top row at its right edge, beside the brand,
+  the project and the pills, and the service, CPU, memory and week meters take a full-width row
+  beneath, under a rule, in equal columns. Before, the buttons went down with the meters and
+  left the top row ending in empty space.
+- **It unwraps on its own.** Whether the masthead is one row or two is tested on the one-row
+  layout, and again whenever any of its parts changes size, so a pill that goes away brings it
+  back to one row.
+- **The phone's project field.** Under the name on a phone, the project's caret sits after its
+  name rather than at the window's edge.
 
 ## 1.19.0 (12/12/2026)
 
