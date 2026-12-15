@@ -4,14 +4,17 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.19.3
-    - Date: 12/13/2026
-    - Update: Sunday, December 13, 2026
+    - Version: 1.19.4
+    - Date: 12/14/2026
+    - Update: Monday, December 14, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.4 (12/14/2026) — The masthead wraps by its content: the brand never shrinks under
+      its name, the pills give way first, and the machine's group tightens so the row holds down
+      to about 1,100 px.
     - 1.19.3 (12/13/2026) — Merged with 1.17.5 from GitHub, one hue to a card; this file's
       1.17.5 and 1.17.6 of 12/11 are renumbered 1.17.6 and 1.17.7.
     - 1.19.2 (12/12/2026) — The logo's hands (aw-cuff) take the suit's gold.
@@ -160,11 +163,15 @@ button { font: inherit; }
 :root { --page-max: 1680px; --page-pad: 22px; }
 .masthead { position: sticky; top: 0; z-index: 5; }
 .top { background: var(--head-bg); color: var(--head-text); border-bottom: 1px solid var(--head-line); }
+/* The masthead is one row while its parts fit at their own widths, and the machine's group drops
+   to a row of its own, kept to the right, the moment they don't: no fixed breakpoint, so a long
+   project name or the activity pill moves it as soon as they need the room. The brand never
+   shrinks under its name; the pills give way first, down to a short label. */
 .top-inner {
-  display: flex; align-items: center; gap: 24px; padding: 12px var(--page-pad);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px var(--page-pad);
   max-width: var(--page-max); margin: 0 auto;
 }
-.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 14px; flex: none; }
 /* The name over its line as one block. The line's words have the logo's arrowheads between
    them, like the flowchart they name: app.js sets the line to the name's measured width and the
    words and arrows spread evenly across it, so both edges sit flush and the gaps carry the
@@ -302,13 +309,11 @@ button { font: inherit; }
    1440 px, so every tab shows at 1280 px without scrolling. */
 @media (max-width: 1599px) { .views-tabs button, .views-tools button { padding-left: 8px; padding-right: 8px; } .views-tools { margin-left: 8px; padding-left: 8px; } }
 @media (max-width: 1440px) { .views-run { display: none; } }
-/* The Week meter makes the machine's group a meter longer: between 1241 and 1440 px its bars and
-   gaps tighten, so the project's name keeps its room. */
-@media (min-width: 1241px) and (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
-/* The machine's group wraps under the brand at 1240 px (1100 before the Week meter joined it),
-   and keeps to the right there, so the masthead's content spans the page's width as the cards
-   below do. */
-@media (max-width: 1240px) { .top-inner { flex-wrap: wrap; row-gap: 12px; } }
+/* The machine's group tightens as the window narrows, so the masthead stays one row down to
+   about 1,100 px, VS Code's side pane included: shorter bars and gaps below 1440 px, shorter
+   still below 1240 px. Narrower than that, the group drops to a row of its own. */
+@media (max-width: 1440px) { .top-right { gap: 12px; } .meter .bar { width: 44px; } }
+@media (max-width: 1240px) { .top-right { gap: 10px; } .meter .bar { width: 36px; } }
 /* A phone: the project under the name, and the machine's group wrapping onto rows of its own, so
    nothing in the masthead runs past the window's edge. */
 @media (max-width: 600px) {
@@ -1248,7 +1253,11 @@ button.sess-item-btn:hover { background: var(--bg-hover); border-color: var(--bo
 .else-switch { flex: none; padding: 3px 9px; }
 .else-none { color: var(--fg-muted); font-size: 0.75rem; font-style: italic; }
 
-/* The masthead's pill: work started in another project, until it is looked at. */
+/* The masthead's pill: work started in another project, until it is looked at. A showing pill
+   (this one or the Reviews pill) asks for 150 px when the row is laid out and grows to 300 px
+   when there is room; a hidden one takes none. */
+.else-pill-wrap:has(> .else-pill:not([hidden])), .rv-pill-wrap:has(> .rv-pill:not([hidden])) { flex: 1 1 150px; max-width: 300px; }
+.else-pill-wrap .else-pill, .rv-pill-wrap .rv-pill { min-width: 0; max-width: 100%; }
 .else-pill-wrap { display: inline-flex; min-width: 0; }
 .else-pill {
   display: inline-flex; align-items: center; gap: 7px; max-width: 300px; padding: 4px 11px; border-radius: var(--r-full);

@@ -4,14 +4,15 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.19.2
-    - Date: 12/13/2026
-    - Update: Sunday, December 13, 2026
+    - Version: 1.19.3
+    - Date: 12/14/2026
+    - Update: Monday, December 14, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.19.3 (12/14/2026) — Added 1.19.1, the masthead's fit in a narrow window.
     - 1.19.2 (12/13/2026) — Merged with 1.18.6 from GitHub; the release of 12/11 is
       renumbered 1.18.7.
     - 1.19.1 (12/12/2026) — 1.19.0 takes the logo's hands and the head-only tab icon.
@@ -116,6 +117,18 @@
 -->
 
 # agent-watch changelog
+
+## 1.19.1 (12/14/2026)
+
+The masthead's fit in a narrow window, such as VS Code's side pane.
+
+- **Nothing runs into the project's name.** With the activity pill showing, between about
+  1,280 and 1,520 px the brand shrank under its own name, which ran up to 41 px into the
+  project's. The brand now keeps its width, and the pills give way first, down to a short
+  label.
+- **One row down to about 1,100 px.** The machine's group tightens its bars and gaps below
+  1,440 and 1,240 px, and drops to a row of its own only when the row's parts no longer fit
+  at their own widths, not at a fixed width.
 
 ## 1.19.0 (12/12/2026)
 
