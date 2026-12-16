@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!--
 ✒ Metadata
-    - Title: Agent Watch Logo (dd1 Tools Edition - v1.1)
+    - Title: Agent Watch Logo (digiSpace Edition - v1.1)
     - File Name: agent-watch-logo.svg
     - Relative Path: web/assets/agent-watch-logo.svg
     - Artifact Type: illustration
-    - Version: 1.1.0
-    - Date: 11/15/2026
-    - Update: Sunday, November 15, 2026
+    - Version: 1.1.1
+    - Date: 12/15/2026
+    - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.1.1 (12/15/2026) — The title reads digiSpace Edition, as every other file's does,
+      in place of a folder name of one machine.
     - 1.1.0 (11/15/2026) [dendogg + Anthropic - Claude Opus 5.5] — Recolored
       in the Fire Watch palette at Dennis's request: the suit in the
       header's gold (#C9A84C), the visor and cuffs in its navy (#1B2A4A),
@@ -278,7 +280,7 @@
       <cc:Work
          rdf:about="">
         <dc:title>Agent Watch Logo</dc:title>
-        <dc:date>2026-11-15</dc:date>
+        <dc:date>2026-12-15</dc:date>
         <dc:creator>
           <cc:Agent>
             <dc:title>Dennis 'dendogg' Smaltz</dc:title>

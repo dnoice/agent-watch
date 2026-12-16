@@ -4,7 +4,7 @@
     - File Name: CHANGELOG.md
     - Relative Path: CHANGELOG.md
     - Artifact Type: docs
-    - Version: 1.20.0
+    - Version: 1.20.1
     - Date: 12/15/2026
     - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.1 (12/15/2026) — The 1.18.0, 1.18.2 and 1.18.5 entries name no script, session or
+      launcher of one machine; web/usage.js's 1.0.0 header entry rolled into the closing
+      section, under a heading of its own, with no tag and no name.
     - 1.20.0 (12/15/2026) — Added 1.20.0, the Promises tab.
     - 1.19.5 (12/14/2026) — 1.19.1 takes the two-tier masthead.
     - 1.19.4 (12/14/2026) — 1.19.1 takes the even second row and the empty pills' gaps.
@@ -287,8 +290,8 @@ never framed in a second hue.
 README, the code's examples, the suite and the page no longer name one machine, its folders,
 projects, tool collection or launcher, and personal names stay in the file headers.
 
-- **The Handoff view's command.** It told you to run `digi agent-watch criteria`, a launcher only
-  one machine has; it now shows `node agent-watch.mjs criteria`, which works in any clone.
+- **The Handoff view's command.** It told you to run the command through a launcher only one
+  machine has; it now shows `node agent-watch.mjs criteria`, which works in any clone.
 - **The standby sentence.** With no `usage.json`, the Usage view at 100 % now reads "Claude Code
   pauses until the reset."; the old default named one person's standby assistant. `standby` in
   `usage.json` still sets it.
@@ -435,8 +438,8 @@ Linux.
 
 ## 1.18.2 (12/09/2026)
 
-[dendogg + Anthropic - Claude Opus 5.5] — The projection's rate, found by the environment session
-when it checked the Usage tab after the workflow. The burn rate took any span of an hour or
+[dendogg + Anthropic - Claude Opus 5.5] — The projection's rate, found by another session when it
+checked the Usage tab after the workflow. The burn rate took any span of an hour or
 more as the recent rate, so with readings from only 7:24 AM the tab stretched 90 minutes of
 work across five days and showed the week running out on Monday at about 12:18 AM. The README
 says the week's average stands in while the readings are younger than 24 hours; now it does,
@@ -500,7 +503,7 @@ stands in until the reset, so the week's figure, its pace and when it would run 
 the tab leads with.
 
 - **Where the percentage comes from.** Claude Code hands the status line the account's rate
-  limits each time it draws it. The status line (`statusline-command.sh` 1.12.0, outside this
+  limits each time it draws it. The status line's command (outside this
   repository) now keeps one line per change in `~/.claude/state/usage/rate-limits.jsonl`: the
   weekly and five-hour percentages, their resets and the model. Those readings cover every
   Claude surface on the account. A window's figure is its highest reading, since usage only
@@ -1519,7 +1522,8 @@ the collection rather than a one-off.
 ## Earlier header entries of the page's files
 
 The page's files ship to the browser on every load, so their headers keep the current entry and
-the two before it. The entries that rolled out of them are kept here as they were written.
+the two before it. The entries that rolled out of them are kept here as they were written, but
+one rolled out after 12/10/2026 says only what changed, with no tag and no name.
 
 ### web/app.js
 
@@ -1781,3 +1785,9 @@ the two before it. The entries that rolled out of them are kept here as they wer
 - 1.0.0 (11/19/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
   version: the Reviews view, the masthead's pill, the tab's count and a
   session card's mark.
+
+### web/usage.js
+
+- 1.0.0 (12/09/2026) — First version, the Usage tab: the weekly allotment's gauge, pace and
+  projection, the five-hour window, the week's burn against even pace, tokens by day, hour,
+  project, model, kind and type, and the earlier weeks.

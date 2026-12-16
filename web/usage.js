@@ -5,14 +5,16 @@
  *     - File Name: usage.js
  *     - Relative Path: web/usage.js
  *     - Artifact Type: javascript
- *     - Version: 1.2.0
- *     - Date: 12/11/2026
- *     - Update: Friday, December 11, 2026
+ *     - Version: 1.2.1
+ *     - Date: 12/15/2026
+ *     - Update: Tuesday, December 15, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.1 (12/15/2026) — The empty state and How to read this say a status line command
+ *       keeps the readings, without the name and version of one machine's script.
  *     - 1.2.0 (12/11/2026) — No five-hour card when no reading carried a five-hour figure,
  *       as on a plan whose status line sends none, or for a past week without one; the
  *       card returns with the first figure. The week's burn chart keeps its Table choice
@@ -24,11 +26,7 @@
  *       breakdowns ahead of the charts; one tokens per 1 % on the page; the
  *       gauge's key, plain level line and room for its labels; the status
  *       row's times filled at once; the five-hour card's cause.
- *     - 1.0.0 (12/09/2026) [dendogg + Anthropic - Claude Opus 5.5] — First
- *       version, the Usage tab Dennis asked for on 12/09/2026: the weekly
- *       allotment's gauge, pace and projection, the five-hour window, the
- *       week's burn against even pace, tokens by day, hour, project, model,
- *       kind and type, and the earlier weeks.
+ *     Earlier entries: see CHANGELOG.md
  *
  * ✒ Description:
  *     The Usage tab: how much of the week's allotment is used, how fast it
@@ -80,7 +78,7 @@ const LEVEL_LINE = { ok: 'Within the allotment', high: 'High: 75 % or more used'
 const hourShort = (h) => (h === 0 ? '12a' : h === 12 ? '12p' : h < 12 ? `${h}a` : `${h - 12}p`);
 
 const EMPTY = {
-  'no-file': 'No usage reading yet. The status line keeps them from version 1.12.0 of statusline-command.sh; the first appears the next time a Claude Code session in a terminal draws its status line.',
+  'no-file': 'No usage reading yet. A status line command keeps them in ~/.claude/state/usage/rate-limits.jsonl; the first appears the next time a Claude Code session in a terminal draws its status line.',
   'no-limits': 'Claude Code sent no usage limits. It sends them only on a subscription, after a session\'s first reply.',
   rate: 'Needs two readings at least an hour apart.',
   tokens: 'No Claude Code reply on this machine this week. Desktop chats and cloud sessions count toward the percentage but leave no transcript here.',
@@ -793,7 +791,7 @@ export function createUsageView(ctx) {
     $('us-grid').classList.toggle('no-five', !five);
     fill($('us-grid'), gaugeCard(), paceCard(), five, projCard(), modelCard(), kindCard(), typeCard(), burnCard(), dailyCard(), heatCard(), weeksCard());
     fill($('us-how'), how([
-      'The percentages are the status line\'s readings: Claude Code sends them with every status line it draws, and statusline-command.sh keeps one line in ~/.claude/state/usage/rate-limits.jsonl each time a value changes.',
+      'The percentages are the status line\'s readings: Claude Code sends them with every status line it draws, and the status line\'s command keeps one line in ~/.claude/state/usage/rate-limits.jsonl each time a value changes.',
       'They cover every Claude surface on the account: this machine\'s terminals, the desktop app and cloud sessions.',
       'Inside a window usage only grows, so a lower reading from an idle session is stale and the highest reading so far is the value.',
       'The tokens are this machine\'s Claude Code transcripts, each reply counted once by its id across every file; desktop chats and cloud sessions leave no transcript here, and Claude Code\'s own small helper calls are not in them.',

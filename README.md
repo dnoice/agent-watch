@@ -4,7 +4,7 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.20.0
+    - Version: 1.20.1
     - Date: 12/15/2026
     - Update: Tuesday, December 15, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.20.1 (12/15/2026) — Usage says the status line's command keeps the readings, without
+      the name and version of one machine's script.
     - 1.20.0 (12/15/2026) — The Promises tab: what it reads, the catalog's shape and the verdicts
       file.
     - 1.19.1 (12/13/2026) — Merged with 1.18.6 from GitHub; the two HTML blocks are marked
@@ -722,8 +724,8 @@ The review's format, an example, and how a session waits and reads the answers b
 
 The Usage tab, after Reviews (`#usage` is its address), watches the weekly usage allotment. Its
 percentage is the status line's: Claude Code hands the status line the account's rate limits
-each time it draws it, and `statusline-command.sh` (1.12.0 on, outside this repository) keeps a
-line in `~/.claude/state/usage/rate-limits.jsonl` each time a value changes. Those readings
+each time it draws it, and the status line's command (outside this repository) keeps a line in
+`~/.claude/state/usage/rate-limits.jsonl` each time a value changes. Those readings
 cover every Claude surface on the account. The tokens beside them are this machine's, from every
 Claude Code transcript, each reply counted once.
 
