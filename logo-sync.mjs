@@ -2,18 +2,19 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Agent Watch Logo Sync (digiSpace Edition - v1.2)
+ *     - Title: Agent Watch Logo Sync (digiSpace Edition - v1.3)
  *     - File Name: logo-sync.mjs
  *     - Relative Path: logo-sync.mjs
  *     - Artifact Type: script
- *     - Version: 1.2.0
- *     - Date: 12/12/2026
- *     - Update: Saturday, December 12, 2026
+ *     - Version: 1.3.0
+ *     - Date: 12/17/2026
+ *     - Update: Thursday, December 17, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.3.0 (12/17/2026) — The chest badge (aw-badge) is a part of the master, for its 2.0.0.
  *     - 1.2.0 (12/12/2026) — The favicon shows the head alone, the suit's shape classed aw-head,
  *       with its rim, visor and eyes; the cuffs take the suit's gold.
  *     - 1.1.0 (12/11/2026) — The redrawn master of 12/11/2026: a rim part (aw-rim, the
@@ -32,7 +33,7 @@
  *
  * ✒ Key Features:
  *     - Reads the parts from the master's own classes (aw-suit, aw-visor,
- *       aw-rim, aw-cuff, aw-eye, aw-flow, aw-arrow, and aw-f0 to aw-f9 on the paths)
+ *       aw-rim, aw-cuff, aw-eye, aw-badge, aw-flow, aw-arrow, and aw-f0 to aw-f9 on the paths)
  *       and keeps its groups, transforms and paint order
  *     - Refuses a master with a shape no class names, rather than guess
  *     - --check changes nothing and exits 1 when either copy is stale
@@ -59,7 +60,7 @@ const PAGE = path.join(HERE, 'web', 'index.html');
 const FAVICON = path.join(HERE, 'web', 'favicon.svg');
 const START = '<!-- logo: made from assets/agent-watch-logo.svg by logo-sync.mjs; do not edit by hand -->';
 const END = '<!-- /logo -->';
-const ROLES = ['suit', 'visor', 'rim', 'cuff', 'eye', 'flow', 'arrow'];
+const ROLES = ['suit', 'visor', 'rim', 'cuff', 'eye', 'badge', 'flow', 'arrow'];
 const FIGURE = { suit: '#C9A84C', visor: '#0B1220', rim: '#F5F0E8', cuff: '#C9A84C', eye: '#F5F0E8' };
 /** The favicon shows the head alone: the suit's shape classed aw-head, with the visor, rim and eyes. */
 const inFavicon = (it) => (it.role === 'suit' ? it.cls.split(/\s+/).includes('aw-head') : ['visor', 'rim', 'eye'].includes(it.role));

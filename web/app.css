@@ -1,10 +1,10 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (digiSpace Edition - v1.21)
+    - Title: Agent Watch Styles (digiSpace Edition - v1.22)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.21.0
+    - Version: 1.22.0
     - Date: 12/17/2026
     - Update: Thursday, December 17, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -12,6 +12,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.22.0 (12/17/2026) — The logo 2.0.0 in the session channel logo's box, 44 by 48 px, its
+      chest eye in the visor's navy and its four corners lit in turn.
     - 1.21.0 (12/17/2026) — The masthead's logo draws its figure at the session channel's
       size: 88 by 60 px, the extra 12 px taken from the band's padding, so the band keeps its
       height.
@@ -199,14 +201,13 @@ button { font: inherit; }
 .brand-arrow { flex: none; width: 0.5em; height: 0.7em; fill: var(--head-gold); }
 
 /* The logo is the master figure, inlined from assets/agent-watch-logo.svg so the page can colour
-   and move its parts. The paths rest in the header's light slate and the arrowheads in its
-   parchment; a gold wave runs outward from the figure band by band (aw-f0 nearest, aw-f9 the
-   far arrows) for as long as the page is in view, and the eyes blink now and then. The global
-   reduced-motion rule below stops both and leaves the resting colours. */
-/* The figure is drawn at the same scale as the session channel's: 0.030135 px a drawing unit,
-   35 px tall in both mastheads. The arrows round it make this logo taller than the channel's, so
-   it takes 6 px of the band's padding above and below and the band keeps its height. */
-.brand-logo { flex: none; width: 88px; height: 60px; margin-block: -6px; overflow: visible; }
+   and move its parts. It is drawn on the session channel logo's canvas, so it takes the same
+   box and its figure stands at the same size in both mastheads. The viewfinder's corners rest
+   in the header's light slate and a gold pulse runs round them in turn (aw-f0 to aw-f3) for as
+   long as the page is in view; the eye on the chest is the visor's navy, and the eyes blink now
+   and then. The global reduced-motion rule below stops both and leaves the resting colours. */
+.brand-logo { flex: none; width: 44.35px; height: 48px; overflow: visible; }
+.brand-logo .aw-badge { fill: var(--head-visor); }
 .brand-logo .aw-suit { fill: var(--head-gold); }
 .brand-logo .aw-visor { fill: var(--head-visor); }
 .brand-logo .aw-rim { fill: var(--head-text); }

@@ -1,17 +1,19 @@
 <!--
 ✒ Metadata
-    - Title: Agent Watch Readme (digiSpace Edition - v1.20)
+    - Title: Agent Watch Readme (digiSpace Edition - v1.21)
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.20.1
-    - Date: 12/15/2026
-    - Update: Tuesday, December 15, 2026
+    - Version: 1.21.0
+    - Date: 12/17/2026
+    - Update: Thursday, December 17, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.21.0 (12/17/2026) — The header's logo 2.0.0: the figure in a viewfinder's corners with
+      an eye on its chest.
     - 1.20.1 (12/15/2026) — Usage says the status line's command keeps the readings, without
       the name and version of one machine's script.
     - 1.20.0 (12/15/2026) — The Promises tab: what it reads, the catalog's shape and the verdicts
@@ -314,9 +316,10 @@ frame in grey. Text that does not fit is cut with an ellipsis inside its box:
 on a session card the project and the session's name give way before the state word does.
 
 - **The header**, in the same column as the cards below it, so its edges line up with theirs:
-  The logo, with a gold wave running out along its paths for as long as the page is in
-  view and its eyes blinking now and then (still, when the system asks for reduced motion);
-  the name over its line, Claude Code ▸ workflows with the logo's arrowheads between the words,
+  The logo, the figure framed in a viewfinder's corners with an eye on its chest, the same size
+  as the session channel's, a gold pulse running round the corners for as long as the page is
+  in view and its eyes blinking now and then (still, when the system asks for reduced motion);
+  the name over its line, Claude Code ▸ workflows with arrowheads between the words,
   fitted to the name's width; the project, chosen from the masthead; then, on the right, the
   service's state (Live with a beating green dot and the time of the last answer, red as Not
   answering when it stops), the CPU and memory meters, the Week meter (the weekly allotment's
