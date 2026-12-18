@@ -1,17 +1,20 @@
 /*
 ✒ Metadata
-    - Title: Agent Watch Styles (digiSpace Edition - v1.20)
+    - Title: Agent Watch Styles (digiSpace Edition - v1.21)
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.20.0
-    - Date: 12/15/2026
-    - Update: Tuesday, December 15, 2026
+    - Version: 1.21.0
+    - Date: 12/17/2026
+    - Update: Thursday, December 17, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.21.0 (12/17/2026) — The masthead's logo draws its figure at the session channel's
+      size: 88 by 60 px, the extra 12 px taken from the band's padding, so the band keeps its
+      height.
     - 1.20.0 (12/15/2026) — The Promises tab: its filters, its table and its verdict buttons, one
       row stacked on a phone; the five home tabs share a phone's top row.
     - 1.19.6 (12/14/2026) — Two tiers when the masthead wraps: the buttons on the top row's right,
@@ -200,7 +203,10 @@ button { font: inherit; }
    parchment; a gold wave runs outward from the figure band by band (aw-f0 nearest, aw-f9 the
    far arrows) for as long as the page is in view, and the eyes blink now and then. The global
    reduced-motion rule below stops both and leaves the resting colours. */
-.brand-logo { flex: none; width: 70px; height: 48px; overflow: visible; }
+/* The figure is drawn at the same scale as the session channel's: 0.030135 px a drawing unit,
+   35 px tall in both mastheads. The arrows round it make this logo taller than the channel's, so
+   it takes 6 px of the band's padding above and below and the band keeps its height. */
+.brand-logo { flex: none; width: 88px; height: 60px; margin-block: -6px; overflow: visible; }
 .brand-logo .aw-suit { fill: var(--head-gold); }
 .brand-logo .aw-visor { fill: var(--head-visor); }
 .brand-logo .aw-rim { fill: var(--head-text); }
