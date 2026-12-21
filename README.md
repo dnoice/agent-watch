@@ -4,14 +4,15 @@
     - File Name: README.md
     - Relative Path: README.md
     - Artifact Type: docs
-    - Version: 1.21.0
-    - Date: 12/17/2026
-    - Update: Thursday, December 17, 2026
+    - Version: 1.21.1
+    - Date: 12/20/2026
+    - Update: Sunday, December 20, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.21.1 (12/20/2026) — The header's logo is described without naming another tool.
     - 1.21.0 (12/17/2026) — The header's logo 2.0.0: the figure in a viewfinder's corners with
       an eye on its chest.
     - 1.20.1 (12/15/2026) — Usage says the status line's command keeps the readings, without
@@ -316,8 +317,8 @@ frame in grey. Text that does not fit is cut with an ellipsis inside its box:
 on a session card the project and the session's name give way before the state word does.
 
 - **The header**, in the same column as the cards below it, so its edges line up with theirs:
-  The logo, the figure framed in a viewfinder's corners with an eye on its chest, the same size
-  as the session channel's, a gold pulse running round the corners for as long as the page is
+  The logo, the figure framed in a viewfinder's corners with an eye on its chest, at a set
+  size, a gold pulse running round the corners for as long as the page is
   in view and its eyes blinking now and then (still, when the system asks for reduced motion);
   the name over its line, Claude Code ▸ workflows with arrowheads between the words,
   fitted to the name's width; the project, chosen from the masthead; then, on the right, the

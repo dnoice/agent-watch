@@ -5,16 +5,17 @@
     - File Name: agent-watch-logo.svg
     - Relative Path: web/assets/agent-watch-logo.svg
     - Artifact Type: illustration
-    - Version: 2.0.0
-    - Date: 12/17/2026
-    - Update: Thursday, December 17, 2026
+    - Version: 2.0.1
+    - Date: 12/20/2026
+    - Update: Sunday, December 20, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
-    - 2.0.0 (12/17/2026) — On the session channel logo's canvas: the same figure at the same
-      place, an eye on its chest where the channel's figure wears its speech bubbles (aw-badge),
+    - 2.0.1 (12/20/2026) — Its notes name no other tool.
+    - 2.0.0 (12/17/2026) — On a shared canvas: the same figure at the same
+      place, an eye on its chest (aw-badge),
       and four viewfinder corners round it (aw-flow, aw-f0 to aw-f3) in place of the branching
       workflow paths and arrowheads. The figure's own shapes are unchanged.
     - 1.1.1 (12/15/2026) — The title reads digiSpace Edition, as every other file's does,
@@ -34,7 +35,7 @@
 
 ✒ Description:
     The Agent Watch mark: an agent framed in a viewfinder's corners, an eye on
-    its chest, drawn on the session channel logo's canvas so the two figures match. This colourway is for light backgrounds; the
+    its chest, drawn on a shared canvas so its figures match. This colourway is for light backgrounds; the
     page header draws its own copy, coloured and animated by the page's
     stylesheet, and the favicon is the figure alone on the navy tile.
 

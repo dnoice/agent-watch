@@ -4,17 +4,18 @@
     - File Name: app.css
     - Relative Path: web/app.css
     - Artifact Type: stylesheet
-    - Version: 1.22.0
-    - Date: 12/17/2026
-    - Update: Thursday, December 17, 2026
+    - Version: 1.22.1
+    - Date: 12/20/2026
+    - Update: Sunday, December 20, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
-    - 1.22.0 (12/17/2026) — The logo 2.0.0 in the session channel logo's box, 44 by 48 px, its
+    - 1.22.1 (12/20/2026) — Its comments name no other tool.
+    - 1.22.0 (12/17/2026) — The logo 2.0.0 in a 44 by 48 px box, its
       chest eye in the visor's navy and its four corners lit in turn.
-    - 1.21.0 (12/17/2026) — The masthead's logo draws its figure at the session channel's
+    - 1.21.0 (12/17/2026) — The masthead's logo draws its figure at a set
       size: 88 by 60 px, the extra 12 px taken from the band's padding, so the band keeps its
       height.
     - 1.20.0 (12/15/2026) — The Promises tab: its filters, its table and its verdict buttons, one
@@ -201,8 +202,8 @@ button { font: inherit; }
 .brand-arrow { flex: none; width: 0.5em; height: 0.7em; fill: var(--head-gold); }
 
 /* The logo is the master figure, inlined from assets/agent-watch-logo.svg so the page can colour
-   and move its parts. It is drawn on the session channel logo's canvas, so it takes the same
-   box and its figure stands at the same size in both mastheads. The viewfinder's corners rest
+   and move its parts. It is drawn on a shared canvas, so it takes the same
+   box and its figure stands at the same size wherever it is drawn. The viewfinder's corners rest
    in the header's light slate and a gold pulse runs round them in turn (aw-f0 to aw-f3) for as
    long as the page is in view; the eye on the chest is the visor's navy, and the eyes blink now
    and then. The global reduced-motion rule below stops both and leaves the resting colours. */
